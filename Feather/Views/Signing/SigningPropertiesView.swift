@@ -21,6 +21,7 @@ struct SigningPropertiesView: View {
 	var title: String
 	var initialValue: String 
 	var certificateIdentifier: String? = nil
+	var currentIdentifier: String? = nil
 	@Binding var bindingValue: String?
 	
 	// MARK: Body
@@ -37,6 +38,17 @@ struct SigningPropertiesView: View {
 					.disabled(text == certificateIdentifier)
 				} footer: {
 					Text(verbatim: .localized("Signs the app as %@, so it can use features tied to that identifier, such as push notifications. Apps with the same identifier replace each other when installed.", arguments: certificateIdentifier))
+				}
+			}
+			
+			if let currentIdentifier {
+				Section {
+					Button(.localized("Update This Copy of Feather"), systemImage: "arrow.triangle.2.circlepath") {
+						text = currentIdentifier
+					}
+					.disabled(text == currentIdentifier)
+				} footer: {
+					Text(verbatim: .localized("Signs it as %@, so installing it replaces the Feather you're using now and keeps its data. Use the certificate this copy was signed with.", arguments: currentIdentifier))
 				}
 			}
 		}

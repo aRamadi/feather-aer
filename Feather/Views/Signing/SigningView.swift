@@ -35,6 +35,12 @@ struct SigningView: View {
 		return certificates[_temporaryCertificate]
 	}
 	
+	/// Whether this is a copy of Feather, and so could update the one in use.
+	private var _isFeather: Bool {
+		app.identifier == Bundle.main.bundleIdentifier
+			|| app.identifier?.hasPrefix("thewonderofyou.Feather") == true
+	}
+	
 	/// The bundle identifier the selected certificate's profile was made for, or
 	/// `nil` if it's a wildcard and so doesn't name a specific one.
 	private func _certificateIdentifier() -> String? {
@@ -193,6 +199,7 @@ extension SigningView {
 					title: .localized("Identifier"),
 					initialValue: _temporaryOptions.appIdentifier ?? (app.identifier ?? ""),
 					certificateIdentifier: _certificateIdentifier(),
+					currentIdentifier: _isFeather ? Bundle.main.bundleIdentifier : nil,
 					bindingValue: $_temporaryOptions.appIdentifier
 				)
 			}

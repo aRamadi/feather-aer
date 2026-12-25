@@ -48,7 +48,7 @@ struct ServerView: View {
 					Section {
 						Toggle(.localized("Use Custom Domain"), systemImage: "globe", isOn: $_useCustomDomain)
 					} footer: {
-						Text(.localized("Uses your own certificate for %@. Turn this off to use the local certificate instead.", arguments: _customDomain))
+						Text(verbatim: .localized("Uses your own certificate for %@. Turn this off to use the local certificate instead.", arguments: _customDomain))
 					}
 				}
 				

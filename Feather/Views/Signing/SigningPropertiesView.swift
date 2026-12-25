@@ -36,7 +36,7 @@ struct SigningPropertiesView: View {
 					}
 					.disabled(text == certificateIdentifier)
 				} footer: {
-					Text(.localized("Signs the app as %@, so it can use features tied to that identifier, such as push notifications. Apps with the same identifier replace each other when installed.", arguments: certificateIdentifier))
+					Text(verbatim: .localized("Signs the app as %@, so it can use features tied to that identifier, such as push notifications. Apps with the same identifier replace each other when installed.", arguments: certificateIdentifier))
 				}
 			}
 		}

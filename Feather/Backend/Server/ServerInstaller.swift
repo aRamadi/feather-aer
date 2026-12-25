@@ -24,6 +24,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private var _server: Application?
+	private var _setupError: Error?
 
 	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) throws {
 		self.app = app
@@ -39,7 +40,12 @@ class ServerInstaller: Identifiable, ObservableObject {
 	}
 	
 	private func _setup() throws {
-		self._server = try? setupApp(port: port)
+		do {
+			self._server = try setupApp(port: port)
+		} catch {
+			// Reported by `checkReady()`, once an install is attempted.
+			self._setupError = error
+		}
 	}
 		
 	private func _configureRoutes() throws {
@@ -84,6 +90,22 @@ class ServerInstaller: Identifiable, ObservableObject {
 			default:
 				return Response(status: .notFound)
 			}
+		}
+	}
+	
+	/// Throws if iOS would be unable to install from this server. Without this
+	/// the install would wait forever, as iOS doesn't tell us it failed.
+	func checkReady() throws {
+		if let _setupError {
+			throw _setupError
+		}
+		
+		guard getServerMethod() == 0, Self.activeCustomCertificate() == nil else {
+			return
+		}
+		
+		guard try Self.isLocalCertificateTrusted() else {
+			throw ServerInstallerError(description: .localized("The local certificate isn't trusted yet. Go to Settings > Installation in Feather and follow the steps under Install Local Certificate."))
 		}
 	}
 	

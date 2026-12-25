@@ -51,19 +51,19 @@ extension ServerInstaller {
 				? (Self.getLocalAddress() ?? localhost)
 				: localhost
 		} else {
-			return Self.serverHostname
+			return Self.activeCustomCertificate()?.hostname ?? LocalCA.hostname
 		}
 	}
 	
-	func tls() throws -> TLSConfiguration? {		
-		let (crt, pem) = try Self.createServerCert()
+	func tls() throws -> TLSConfiguration? {
+		let certificate = try Self.activeCustomCertificate() ?? Self.localCertificate()
 		
 		return try TLSConfiguration.makeServerConfiguration(
-			certificateChain: NIOSSLCertificate.fromPEMFile(crt.path).map {
+			certificateChain: NIOSSLCertificate.fromPEMFile(certificate.crt.path).map {
 				NIOSSLCertificateSource.certificate($0)
 			},
 			privateKey: .privateKey(
-				try NIOSSLPrivateKey(file: pem.path, format: .pem)
+				try NIOSSLPrivateKey(file: certificate.pem.path, format: .pem)
 			)
 		)
 	}

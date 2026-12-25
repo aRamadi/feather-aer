@@ -153,6 +153,8 @@ struct InstallPreviewView: View {
 				
 				if await !isSharing {
 					if await _installationMethod == 0 {
+						try await installer.checkReady()
+						
 						await MainActor.run {
 							installer.packageUrl = packageUrl
 							viewModel.status = .ready

@@ -21,6 +21,8 @@ class ServerInstaller: Identifiable, ObservableObject {
 	private var _needsShutdown = false
 	
 	var packageUrl: URL?
+	/// Set when installing over ourselves.
+	var selfUpdate: SelfUpdateHandOff?
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private var _server: Application?
@@ -72,9 +74,20 @@ class ServerInstaller: Identifiable, ObservableObject {
 				
 				self._updateStatus(.sendingPayload)
 				
+				// Asking for just the size doesn't count as downloading it.
+				let selfUpdate = req.method == .GET ? self.selfUpdate : nil
+				let range = Self._requestedRange(req, of: packageUrl)
+				selfUpdate?.began(range)
+				
 				return req.fileio.streamFile(
 					at: packageUrl.path
 				) { result in
+					if case .success = result {
+						selfUpdate?.ended(range, delivered: true)
+					} else {
+						selfUpdate?.ended(range, delivered: false)
+					}
+					
 					switch result {
 					case .success:
 						self._updateStatus(.installing)
@@ -91,6 +104,34 @@ class ServerInstaller: Identifiable, ObservableObject {
 				return Response(status: .notFound)
 			}
 		}
+	}
+	
+	nonisolated private static func _requestedRange(_ req: Request, of file: URL) -> Range<Int> {
+		let size = packageSize(file)
+		
+		guard
+			let header = req.headers.range,
+			header.unit == .bytes,
+			header.ranges.count == 1,
+			let range = header.ranges.first
+		else {
+			return 0..<size
+		}
+		
+		switch range {
+		case .start(let start):
+			return min(max(start, 0), size)..<size
+		case .tail(let length):
+			return max(size - max(length, 0), 0)..<size
+		case .within(let start, let end):
+			let lower = min(max(start, 0), size)
+			return lower..<max(lower, min(end + 1, size))
+		}
+	}
+	
+	nonisolated static func packageSize(_ file: URL) -> Int {
+		let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
+		return (attributes?[.size] as? NSNumber)?.intValue ?? 0
 	}
 	
 	/// Throws if iOS would be unable to install from this server. Without this

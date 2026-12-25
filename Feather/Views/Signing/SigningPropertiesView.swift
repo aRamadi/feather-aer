@@ -20,6 +20,7 @@ struct SigningPropertiesView: View {
 	
 	var title: String
 	var initialValue: String 
+	var certificateIdentifier: String? = nil
 	@Binding var bindingValue: String?
 	
 	// MARK: Body
@@ -27,6 +28,17 @@ struct SigningPropertiesView: View {
 		NBList(title) {
 			TextField(initialValue, text: $text)
 				.textInputAutocapitalization(.none)
+			
+			if let certificateIdentifier {
+				Section {
+					Button(.localized("Use Certificate's Bundle ID"), systemImage: "checkmark.seal") {
+						text = certificateIdentifier
+					}
+					.disabled(text == certificateIdentifier)
+				} footer: {
+					Text(.localized("Signs the app as %@, so it can use features tied to that identifier, such as push notifications. Apps with the same identifier replace each other when installed.", arguments: certificateIdentifier))
+				}
+			}
 		}
 		.toolbar {
 			NBToolbarButton(

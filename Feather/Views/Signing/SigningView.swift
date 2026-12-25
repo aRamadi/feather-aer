@@ -35,6 +35,22 @@ struct SigningView: View {
 		return certificates[_temporaryCertificate]
 	}
 	
+	/// The bundle identifier the selected certificate's profile was made for, or
+	/// `nil` if it's a wildcard and so doesn't name a specific one.
+	private func _certificateIdentifier() -> String? {
+		guard
+			let cert = _selectedCert(),
+			let entitlements = Storage.shared.getProvisionFileDecoded(for: cert)?.Entitlements,
+			let applicationIdentifier = entitlements["application-identifier"]?.value as? String,
+			let separator = applicationIdentifier.firstIndex(of: ".")
+		else {
+			return nil
+		}
+		
+		let identifier = String(applicationIdentifier[applicationIdentifier.index(after: separator)...])
+		return identifier.isEmpty || identifier.contains("*") ? nil : identifier
+	}
+	
 	var app: AppInfoPresentable
 	
 	init(app: AppInfoPresentable) {
@@ -176,6 +192,7 @@ extension SigningView {
 				SigningPropertiesView(
 					title: .localized("Identifier"),
 					initialValue: _temporaryOptions.appIdentifier ?? (app.identifier ?? ""),
+					certificateIdentifier: _certificateIdentifier(),
 					bindingValue: $_temporaryOptions.appIdentifier
 				)
 			}

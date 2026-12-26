@@ -11,6 +11,8 @@ public final class AppleTVInstaller: @unchecked Sendable {
 	public enum Progress: Sendable {
 		case sending(Double)
 		case installing(Double)
+		/// Something worth putting in a log.
+		case step(String)
 	}
 	
 	private static let _directory = "PublicStaging"
@@ -31,7 +33,9 @@ public final class AppleTVInstaller: @unchecked Sendable {
 		on record: AppleTVRecord,
 		hostName: String
 	) async throws {
+		_onProgress(.step("Looking for the Apple TV on the network"))
 		let service = try await AppleTVBrowser.find(record)
+		_onProgress(.step("Found it, connecting"))
 		
 		try await withTaskCancellationHandler {
 			try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
@@ -61,6 +65,7 @@ public final class AppleTVInstaller: @unchecked Sendable {
 		hostName: String
 	) throws {
 		let tunnel = try AppleTVTunnel(to: service, record: record, hostName: hostName)
+		_onProgress(.step("Connected"))
 		try _checkCancelled()
 		
 		var files: OpaquePointer?
@@ -72,11 +77,13 @@ public final class AppleTVInstaller: @unchecked Sendable {
 		defer { try? AppleTVTunnel.check(afc_remove_path(files, path)) }
 		
 		try _send(package, to: path, using: files)
+		_onProgress(.step("The Apple TV has the whole app"))
 		try _checkCancelled()
 		
 		_onProgress(.installing(0))
 		var installer: OpaquePointer?
 		try AppleTVTunnel.check(installation_proxy_connect_rsd(tunnel.adapter, tunnel.handshake, &installer))
+		_onProgress(.step("Asked the Apple TV to install it"))
 		defer { installation_proxy_client_free(installer) }
 		
 		try AppleTVTunnel.check(installation_proxy_install_with_callback(

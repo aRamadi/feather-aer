@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.17.0
+
+- Install Log, in Settings and on the install sheet, lists each step of an install with its time, what the Apple TV reports, and any error. You can copy it to share.
+- A warning when an install makes no progress for two minutes.
+
 ## 2.16.1
 
 - Fixed importing apps shared or opened from other apps, such as Telegram, when nothing happened after Feather opened. If it still can't, it says why.

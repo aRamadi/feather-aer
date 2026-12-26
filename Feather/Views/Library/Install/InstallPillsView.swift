@@ -36,7 +36,7 @@ struct InstallPillsView: View {
 
 // MARK: - View
 private struct InstallPillView: View {
-	let task: InstallTask
+	@ObservedObject var task: InstallTask
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	
 	init(task: InstallTask) {
@@ -61,9 +61,12 @@ private struct InstallPillView: View {
 								NBBadge("tvOS")
 							}
 						}
-						Label(viewModel.statusLabel, systemImage: viewModel.statusImage)
+						Label(
+							task.isStalled ? .localized("No Progress") : viewModel.statusLabel,
+							systemImage: task.isStalled ? "exclamationmark.triangle.fill" : viewModel.statusImage
+						)
 							.font(.caption)
-							.foregroundColor(.secondary)
+							.foregroundColor(task.isStalled ? .orange : .secondary)
 							.lineLimit(1)
 					}
 					

@@ -26,6 +26,10 @@ final class InstallTask: ObservableObject, Identifiable {
 	
 	/// Nothing is left to show, so the sheet should close.
 	@Published private(set) var isFinished = false
+	/// Nothing has happened for a while. It may still finish.
+	@Published private(set) var isStalled = false
+	/// Archiving an app isn't logged.
+	let logID: UUID?
 	
 	private let _isIdevice: Bool
 	private let _serverMethod: Int
@@ -37,6 +41,8 @@ final class InstallTask: ObservableObject, Identifiable {
 	private var _polling: Task<Void, Never>?
 	private var _promptTimeout: Task<Void, Never>?
 	private var _status: AnyCancellable?
+	private var _watching: Task<Void, Never>?
+	private var _loggedStatus: String?
 	private weak var _webview: SFSafariViewController?
 	
 	init(app: AppInfoPresentable, isSharing: Bool, appleTV: AppleTVRecord? = nil) {
@@ -51,6 +57,7 @@ final class InstallTask: ObservableObject, Identifiable {
 		self._useShareSheet = defaults.bool(forKey: "Feather.useShareSheetForArchiving")
 		self.isSelfUpdate = appleTV == nil && !isSharing && !_isIdevice && SelfUpdate.isCurrentApp(app)
 		self.viewModel = InstallerStatusViewModel(isIdevice: _isIdevice || appleTV != nil)
+		self.logID = isSharing ? nil : UUID()
 	}
 	
 	/// Whether iOS, or we, are still working on it.
@@ -71,6 +78,8 @@ final class InstallTask: ObservableObject, Identifiable {
 	
 	// MARK: Start
 	func start() {
+		_startLog()
+		
 		guard isSelfUpdate else {
 			_run()
 			return
@@ -106,6 +115,8 @@ final class InstallTask: ObservableObject, Identifiable {
 			// Published before it's set, so handle it once it has been.
 			DispatchQueue.main.async { self?._statusChanged(status) }
 		}
+		
+		_watch()
 		
 		_work = Task { [weak self] in
 			do {
@@ -173,20 +184,43 @@ final class InstallTask: ObservableObject, Identifiable {
 	private func _install(_ package: URL, on appleTV: AppleTVRecord) async throws {
 		viewModel.status = .connecting
 		
+		let logID = logID
+		let size = (try? package.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+		_log("The package is \(ByteCountFormatter.string(fromByteCount: Int64(size), countStyle: .file))")
+		
 		let installer = AppleTVInstaller { [weak viewModel = self.viewModel] progress in
 			DispatchQueue.main.async {
+				if case .step(let text) = progress {
+					InstallLogs.shared.add(text, to: logID)
+					return
+				}
 				guard let viewModel, !viewModel.isCompleted else { return }
 				switch progress {
 				case .sending(let value):
 					if case .connecting = viewModel.status { viewModel.status = .sendingPayload }
+					if Int(value * 4) > Int(viewModel.uploadProgress * 4) {
+						InstallLogs.shared.add("Sent \(Int(value * 100))%", to: logID)
+					}
 					viewModel.uploadProgress = value
 				case .installing(let value):
 					if case .sendingPayload = viewModel.status { viewModel.status = .installing }
+					if value != viewModel.installProgress {
+						InstallLogs.shared.add("The Apple TV says it's \(Int(value * 100))% done", to: logID)
+					}
 					viewModel.installProgress = value
+				case .step:
+					break
 				}
 			}
 		}
-		try await installer.install(package, on: appleTV, hostName: AppleTVStore.shared.hostName)
+		do {
+			try await installer.install(package, on: appleTV, hostName: AppleTVStore.shared.hostName)
+		} catch {
+			// It carries on by itself after being stopped here.
+			if isFinished, !(error is CancellationError) { _log("After it was stopped: \(error)") }
+			throw error
+		}
+		if isFinished { _log("After it was stopped, the Apple TV said it's installed") }
 		
 		viewModel.installProgress = 1
 		viewModel.status = .completed(.success(()))
@@ -206,6 +240,16 @@ final class InstallTask: ObservableObject, Identifiable {
 	private func _statusChanged(_ status: InstallerStatusViewModel.InstallerStatus) {
 		guard !isFinished else { return }
 		
+		let label = viewModel.statusLabel
+		if label != _loggedStatus {
+			_loggedStatus = label
+			switch status {
+			case .completed: InstallLogs.shared.finish(.installed, "Installed", id: logID)
+			case .broken(let error): InstallLogs.shared.finish(.failed, "Error: \(error)", id: logID)
+			default: _log("\(label)…")
+			}
+		}
+		
 		switch status {
 		case .ready:
 			_openPrompt()
@@ -215,6 +259,7 @@ final class InstallTask: ObservableObject, Identifiable {
 		case .installing where !_isIdevice && appleTV == nil:
 			_pollProgress()
 		case .completed, .broken:
+			isStalled = false
 			_polling?.cancel()
 		default:
 			break
@@ -241,6 +286,7 @@ final class InstallTask: ObservableObject, Identifiable {
 		_promptTimeout = Task { [weak self] in
 			try? await Task.sleep(nanoseconds: 180 * 1_000_000_000)
 			guard !Task.isCancelled, let self, self.isWaitingForPrompt else { return }
+			self._log("Nobody answered iOS's Install prompt")
 			self.stop()
 		}
 	}
@@ -273,6 +319,7 @@ final class InstallTask: ObservableObject, Identifiable {
 					return
 				} else if Date().timeIntervalSince(started) > 300 {
 					// iOS never reported any progress, so there's nothing to show.
+					self?._log("iOS never reported any progress")
 					self?.stop()
 					return
 				}
@@ -282,8 +329,125 @@ final class InstallTask: ObservableObject, Identifiable {
 		}
 	}
 	
+	// MARK: Log
+	private func _log(_ text: String) {
+		InstallLogs.shared.add(text, to: logID)
+	}
+	
+	private func _startLog() {
+		guard let logID else { return }
+		
+		InstallLogs.shared.start(InstallLog(
+			id: logID,
+			date: Date(),
+			name: name,
+			identifier: identifier,
+			version: app.version,
+			isAppleTV: appleTV != nil,
+			privateName: appleTV?.name
+		))
+		
+		let method = appleTV != nil ? "Apple TV" : _isIdevice ? "idevice" : "server \(_serverMethod)"
+		_log("Feather \(Bundle.main.version), iOS \(UIDevice.current.systemVersion), method: \(method)")
+		
+		guard let url = Storage.shared.getAppDirectory(for: app) else {
+			_log("The app's files weren't found")
+			return
+		}
+		Task {
+			let signature = await Task.detached(priority: .userInitiated) { Self._signature(of: url) }.value
+			signature.forEach { _log($0) }
+		}
+	}
+	
+	/// What the app was really signed with.
+	nonisolated private static func _signature(of app: URL) -> [String] {
+		guard
+			let info = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist")),
+			let executable = info["CFBundleExecutable"] as? String,
+			let data = LCGetMachOEntitlements(app.appendingPathComponent(executable).path),
+			let file = try? EntitlementsFile(data: data)
+		else {
+			return ["Its signature couldn't be read"]
+		}
+		func list(_ key: String) -> String {
+			let values = file.values[key] as? [String] ?? []
+			return values.isEmpty ? "none" : values.joined(separator: ", ")
+		}
+		return [
+			"Bundle ID: \(info["CFBundleIdentifier"] as? String ?? "none")",
+			"Signed for: \(file.values["application-identifier"] as? String ?? "none")",
+			"Shared groups: \(list(SharedGroups.key))",
+			"Keychain groups: \(list(SigningRecord.keychainKey))",
+			"Fix Shared App Data: \(info[SharedGroupsFix.infoKey] != nil ? "on" : "off")"
+		]
+	}
+	
+	func showLog() {
+		let view = NavigationStack { InstallLogView(id: logID, isSheet: true) }
+		UIApplication.topViewController()?.present(UIHostingController(rootView: view), animated: true)
+	}
+	
+	// MARK: Stalls
+	/// Neither iOS nor an Apple TV has to say that it gave up, so notice when nothing happens.
+	private func _watch() {
+		guard !isSharing else { return }
+		
+		_watching = Task { [weak self] in
+			var watch = StallWatch()
+			
+			while !Task.isCancelled {
+				guard let self, self.isActive else { return }
+				
+				switch watch.check(self.isWaitingForPrompt ? nil : self._progress) {
+				case .none:
+					break
+				case .paused(let seconds):
+					self._log("iOS paused Feather for \(seconds) seconds")
+				case .resumed:
+					self._log("It's making progress again")
+				case .stalled:
+					self._log("Nothing has happened for \(Int(watch.limit)) seconds")
+					self._warnAboutStall(minutes: Int(watch.limit / 60))
+				}
+				if self.isStalled != watch.isStalled { self.isStalled = watch.isStalled }
+				
+				try? await Task.sleep(nanoseconds: 5_000_000_000)
+			}
+		}
+	}
+	
+	private var _progress: String {
+		"\(viewModel.statusLabel) \(viewModel.packageProgress) \(viewModel.uploadProgress) \(viewModel.installProgress)"
+	}
+	
+	private func _warnAboutStall(minutes: Int) {
+		// Something else is being asked, and the install shows a warning too.
+		guard let top = UIApplication.topViewController(), !(top is UIAlertController) else { return }
+		
+		let advice: String = appleTV != nil
+			? .localized("It may still finish, so check if the app is on your Apple TV. If it isn't, stop this, restart the Apple TV and try again.")
+			: .localized("It may still finish, so check your Home Screen. If the app isn't there, stop this and try again.")
+		
+		UIAlertController.showAlert(
+			title: .localized("%@ Hasn't Made Progress", arguments: name),
+			message: .localized("Nothing has happened for %lld minutes.", arguments: minutes) + " " + advice,
+			actions: [
+				UIAlertAction(title: .localized("View Log"), style: .default) { [weak self] _ in
+					// Once the alert is gone, as it can't be shown on top of it.
+					DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { self?.showLog() }
+				},
+				UIAlertAction(title: .localized("Stop"), style: .destructive) { [weak self] _ in
+					self?.stop()
+				},
+				UIAlertAction(title: .localized("Keep Waiting"), style: .cancel)
+			]
+		)
+	}
+	
 	// MARK: End
 	private func _fail(_ message: String) {
+		InstallLogs.shared.finish(.failed, "Error: \(message)", id: logID)
 		viewModel.status = .broken(ServerInstallerError(description: message))
 		InstallManager.shared.statusChanged(of: self)
 		
@@ -304,6 +468,8 @@ final class InstallTask: ObservableObject, Identifiable {
 		guard !isFinished else { return }
 		isFinished = true
 		
+		InstallLogs.shared.finish(.stopped, "Stopped", id: logID)
+		_watching?.cancel()
 		_work?.cancel()
 		_polling?.cancel()
 		_promptTimeout?.cancel()

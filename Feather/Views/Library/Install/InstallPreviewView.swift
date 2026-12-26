@@ -99,7 +99,11 @@ private struct InstallPreviewContentView: View {
 	
 	@ViewBuilder
 	private func _status() -> some View {
-		Label(viewModel.statusLabel, systemImage: viewModel.statusImage)
+		Label(
+			task.isStalled ? .localized("No Progress") : viewModel.statusLabel,
+			systemImage: task.isStalled ? "exclamationmark.triangle.fill" : viewModel.statusImage
+		)
+			.foregroundColor(task.isStalled ? .orange : .primary)
 			.padding()
 			.labelStyle(.titleAndIcon)
 			.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
@@ -114,6 +118,14 @@ private struct InstallPreviewContentView: View {
 					UIApplication.openApp(with: task.identifier)
 				} label: {
 					NBButton("Open", systemImage: "", style: .text)
+				}
+				.padding()
+				.compatTransition()
+			} else if task.logID != nil {
+				Button {
+					task.showLog()
+				} label: {
+					NBButton("Log", systemImage: "", style: .text)
 				}
 				.padding()
 				.compatTransition()

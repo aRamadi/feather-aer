@@ -60,7 +60,7 @@ final class AppleTVTunnel {
 		guard let error else { return }
 		defer { idevice_error_free(error) }
 		let message = error.pointee.message.map { String(cString: $0) } ?? ""
-		throw AppleTVError(message.isEmpty ? "Error \(error.pointee.code)" : message)
+		throw AppleTVError(message.isEmpty ? "Error \(error.pointee.code)" : "\(message) (error \(error.pointee.code))")
 	}
 	
 	static func withAddress<T>(_ address: Data, _ body: (UnsafePointer<sockaddr>, socklen_t) throws -> T) throws -> T {

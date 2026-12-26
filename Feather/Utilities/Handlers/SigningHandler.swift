@@ -124,6 +124,10 @@ final class SigningHandler: NSObject {
 				)
 			}
 			
+			if _options.separateKeychain {
+				try _separateKeychain(with: appCertificate)
+			}
+			
 			let entitlements = try _entitlements(with: appCertificate).values
 			_record = SigningRecord(
 				date: Date(),
@@ -519,6 +523,32 @@ extension SigningHandler {
 		
 		_sharedGroup = groups.first
 		file.values[SharedGroups.key] = groups
+		try _use(file)
+	}
+	
+	private func _separateKeychain(with certificate: CertificatePair) throws {
+		var file = try _entitlements(with: certificate)
+		let key = SigningRecord.keychainKey
+		guard
+			let signed = _options.appIdentifier ?? _app.identifier,
+			let groups = KeychainSeparation.groups(
+				current: file.values[key] as? [String] ?? [],
+				own: EntitlementsFile(app: _app)?.values[key] as? [String] ?? [],
+				original: _app.identifier,
+				signed: signed
+			)
+		else {
+			return
+		}
+		guard EntitlementsFile(certificate: certificate)?.allows(groups, for: key) == true else {
+			throw KeychainSeparation.Failure.notAllowed
+		}
+		file.values[key] = groups
+		try _use(file)
+	}
+	
+	/// Signs the app with these entitlements.
+	private func _use(_ file: EntitlementsFile) throws {
 		let url = _uniqueWorkDir
 			.appendingPathComponent(UUID().uuidString)
 			.appendingPathExtension("plist")

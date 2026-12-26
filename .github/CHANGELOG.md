@@ -2,6 +2,10 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.16.0
+
+- Separate Keychain, in signing Properties, keeps an app's saved logins apart from other apps signed with the same certificate. It stays on for updates of apps signed with it. Turning it on for an app you already have signs you out of it once.
+
 ## 2.15.0
 
 - Signing History, in Settings, lists the bundle ID, keychain groups and shared groups each app was signed with. When you sign an app again, you can use the same ones with a tap.

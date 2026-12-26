@@ -172,6 +172,17 @@ struct SigningOptionsView: View {
 			Text(.localized("This option merges entitlements with the embedded entitlements from the app you're signing."))
 		}
 		
+		Section {
+			_toggle(
+				.localized("Separate Keychain"),
+				systemImage: "key",
+				isOn: $options.separateKeychain,
+				temporaryValue: temporaryOptions?.separateKeychain
+			)
+		} footer: {
+			Text(.localized("Keeps the app's saved logins apart from other apps signed with the same certificate, so they can't read each other's and copies don't share accounts. Turning this on or off for an app you already have signs you out of it once."))
+		}
+		
 		NBSection(.localized("Shared App Data")) {
 			_toggle(
 				.localized("Fix Shared App Data"),

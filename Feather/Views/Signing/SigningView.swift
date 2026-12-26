@@ -25,6 +25,7 @@ struct SigningView: View {
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	@State private var _extensions: [AppExtension] = []
+	@State private var _didLoad = false
 	@State private var _groups: [SharedGroups.Group] = []
 	/// Which groups other apps have.
 	@State private var _groupUses: [SharedGroupUse] = []
@@ -185,6 +186,17 @@ struct SigningView: View {
 		}
 		.onAppear {
 			let signed: [Signed] = (try? Storage.shared.context.fetch(Signed.fetchRequest())) ?? []
+			if !_didLoad {
+				_didLoad = true
+				// Or an update would lose its logins.
+				if
+					let last = _history.last(identifier: app.identifier, name: app.name, isAppleTV: _isAppleTVApp),
+					KeychainSeparation.isSeparate(last.keychainGroups, identifier: last.signedIdentifier)
+				{
+					_temporaryOptions.separateKeychain = true
+				}
+			}
+			
 			_groupUses = signed
 				.compactMap { Storage.shared.getAppDirectory(for: $0) }
 				.compactMap { SharedGroupUse(signed: $0) } + SharedGroupUse.saved

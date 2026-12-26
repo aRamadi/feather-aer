@@ -119,6 +119,8 @@ struct Options: Codable, Equatable {
 	var fixSharedGroups: Bool
 	/// The app group to use for that, or any if it's `nil`
 	var sharedGroup: String?
+	/// If the app should have a keychain group of its own, and not the one all apps signed with the certificate have
+	var separateKeychain: Bool
 	/// Forcefully rename string files for App name
 	var changeLanguageFilesForCustomDisplayName: Bool
 	/// If tweaks should be injected into all app extensions (PlugIns and Extensions)
@@ -171,6 +173,7 @@ struct Options: Codable, Equatable {
 		removeProvisioning: false,
 		addProfileToExtensions: false,
 		fixSharedGroups: false,
+		separateKeychain: false,
 		changeLanguageFilesForCustomDisplayName: false,
 		injectIntoExtensions: false,
 		mergeEntitlements: false,

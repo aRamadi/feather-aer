@@ -20,6 +20,7 @@ struct SigningView: View {
 	@State private var _isFilePickerPresenting = false
 	@State private var _isImagePickerPresenting = false
 	@State private var _isSigning = false
+	@State private var _signingProgress = 0.0
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	
@@ -58,9 +59,11 @@ struct SigningView: View {
 	}
 	
 	var app: AppInfoPresentable
+	private let _isAppleTVApp: Bool
 	
 	init(app: AppInfoPresentable) {
 		self.app = app
+		self._isAppleTVApp = AppleTVCheck.isAppleTVApp(app)
 		let storedCert = UserDefaults.standard.integer(forKey: "feather.selectedCert")
 		__temporaryCertificate = State(initialValue: AppleTVCheck.certificateIndex(for: app, default: storedCert))
 	}
@@ -86,13 +89,19 @@ struct SigningView: View {
 						.frame(height: UIDevice.current.userInterfaceIdiom == .pad ? 60 : 80)
 						.rotationEffect(.degrees(180))
 						.overlay {
-							Button {
-								_start()
-							} label: {
-								NBSheetButton(title: .localized("Start Signing"), style: .prominent)
-									.padding()
+							Group {
+								if _isSigning {
+									_progressBar()
+								} else {
+									Button {
+										_start()
+									} label: {
+										NBSheetButton(title: .localized("Start Signing"), style: .prominent)
+											.padding()
+									}
+									.buttonStyle(.plain)
+								}
 							}
-							.buttonStyle(.plain)
 							.offset(y: UIDevice.current.userInterfaceIdiom == .pad ? -20 : -40)
 						}
 				}
@@ -218,18 +227,40 @@ extension SigningView {
 		NBSection(.localized("Signing")) {
 			if let cert = _selectedCert() {
 				NavigationLink {
-					CertificatesView(selectedCert: $_temporaryCertificate)
+					CertificatesView(selectedCert: $_temporaryCertificate, appleTVOnly: _isAppleTVApp)
 				} label: {
 					CertificatesCellView(
 						cert: cert
 					)
 				}
 			} else {
-				Text(.localized("No Certificate"))
+				Text(_isAppleTVApp ? .localized("No Apple TV Certificate") : .localized("No Certificate"))
 					.font(.footnote)
 					.foregroundColor(.disabled())
 			}
+		} footer: {
+			if _isAppleTVApp {
+				Text(.localized("This is an Apple TV app, so only certificates with a tvOS profile are shown."))
+			}
 		}
+	}
+	
+	@ViewBuilder
+	private func _progressBar() -> some View {
+		VStack(spacing: 8) {
+			ProgressView(value: _signingProgress)
+				.animation(.smooth, value: _signingProgress)
+			Text(verbatim: "\(String.localized("Signing")) \(Int(_signingProgress * 100))%")
+				.font(.footnote)
+				.monospacedDigit()
+				.foregroundStyle(.secondary)
+		}
+		.padding(.horizontal, 20)
+		.frame(maxWidth: .infinity)
+		.frame(height: 50)
+		.background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+		.padding()
+		.accessibilityElement(children: .combine)
 	}
 	
 	@ViewBuilder
@@ -292,8 +323,10 @@ extension SigningView {
 			_selectedCert() != nil || _temporaryOptions.signingOption != .default
 		else {
 			UIAlertController.showAlertWithOk(
-				title: .localized("No Certificate"),
-				message: .localized("Please go to settings and import a valid certificate"),
+				title: _isAppleTVApp ? .localized("No Apple TV Certificate") : .localized("No Certificate"),
+				message: _isAppleTVApp
+					? .localized("This is an Apple TV app, so it needs a certificate with a tvOS profile. Import one in Settings, then try again.")
+					: .localized("Please go to settings and import a valid certificate"),
 				isCancel: true
 			)
 			return
@@ -301,13 +334,15 @@ extension SigningView {
 
 		let generator = UIImpactFeedbackGenerator(style: .light)
 		generator.impactOccurred()
+		_signingProgress = 0
 		_isSigning = true
 		
 		FR.signPackageFile(
 			app,
 			using: _temporaryOptions,
 			icon: appIcon,
-			certificate: _selectedCert()
+			certificate: _selectedCert(),
+			progress: { _signingProgress = max(_signingProgress, $0) }
 		) { error in
 			if let error {
 				let ok = UIAlertAction(title: .localized("Dismiss"), style: .cancel) { _ in

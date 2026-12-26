@@ -49,12 +49,16 @@ enum FR {
 		using options: Options,
 		icon: UIImage?,
 		certificate: CertificatePair?,
+		progress: ((Double) -> Void)? = nil,
 		completion: @escaping (Error?) -> Void
 	) {
 		Task.detached {
 			let handler = SigningHandler(app: app, options: options)
 			handler.appCertificate = certificate
 			handler.appIcon = icon
+			handler.onProgress = { value in
+				DispatchQueue.main.async { progress?(value) }
+			}
 			
 			do {
 				try await handler.copy()

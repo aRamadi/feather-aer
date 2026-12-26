@@ -49,6 +49,13 @@ final class FRAppIconLoader: ObservableObject {
 		task?.cancel()
 		task = Task {
 			let generated = await Task.detached(priority: .userInitiated) {
+				if
+					let info = NSDictionary(contentsOf: bundleURL.appendingPathComponent("Info.plist")),
+					AppleTVCheck.isAppleTVApp(info),
+					let icon = FRCreateAppleTVIcon(bundleURL)
+				{
+					return UIImage(cgImage: icon)
+				}
 				return iconTest(bundleURL)
 			}.value
 
@@ -89,8 +96,12 @@ struct FRAppIconView: View {
 	var body: some View {
 		Group {
 			if let image = loader.image {
-				Image(uiImage: image)
-					.appIconStyle(size: size)
+				if image.size.width > image.size.height * 1.2 {
+					_wideIcon(image)
+				} else {
+					Image(uiImage: image)
+						.appIconStyle(size: size)
+				}
 			} else {
 				Image("App_Unknown")
 					.appIconStyle(size: size)
@@ -102,6 +113,17 @@ struct FRAppIconView: View {
 		.onDisappear {
 			loader.cancel()
 		}
+	}
+	
+	/// Apple TV icons are wide, so keep their shape inside the usual square.
+	private func _wideIcon(_ image: UIImage) -> some View {
+		let shape = RoundedRectangle(cornerRadius: size * 0.12, style: .continuous)
+		return Image(uiImage: image)
+			.resizable()
+			.scaledToFit()
+			.clipShape(shape)
+			.overlay { shape.strokeBorder(Color.primary.opacity(0.15), lineWidth: 1) }
+			.frame(width: size, height: size)
 	}
 	
 	private func _load() {

@@ -28,6 +28,8 @@ final class SigningHandler: NSObject {
 	// throw an error
 	var appIcon: UIImage?
 	var appCertificate: CertificatePair?
+	/// Called from a background thread with how much is done, from 0 to 1.
+	var onProgress: ((Double) -> Void)?
 	
 	init(app: AppInfoPresentable, options: Options = OptionsManager.shared.options) {
 		self._app = app
@@ -49,6 +51,7 @@ final class SigningHandler: NSObject {
 		try _fileManager.copyItem(at: appUrl, to: movedAppURL)
 		_movedAppPath = movedAppURL
 		Logger.misc.info("[\(self._uuid)] Moved Payload to: \(movedAppURL.path)")
+		onProgress?(0.05)
 	}
 	
 	func modify() async throws {
@@ -108,7 +111,9 @@ final class SigningHandler: NSObject {
 			try await _mergeEntitlements(for: movedAppPath, with: _options)
 		}
 		
+		onProgress?(0.1)
 		let handler = ZsignHandler(appUrl: movedAppPath, options: _options, cert: appCertificate)
+		handler.onProgress = { [onProgress] in onProgress?(0.1 + $0 * 0.88) }
 		try await handler.disinject()
 		
 		if
@@ -130,6 +135,7 @@ final class SigningHandler: NSObject {
 		if let error = handler.hadError {
 			throw error
 		}
+		onProgress?(1)
 	}
 	
 	func move() async throws {

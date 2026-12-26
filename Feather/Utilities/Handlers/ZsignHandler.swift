@@ -11,6 +11,8 @@ import UIKit
 
 final class ZsignHandler {
 	var hadError: Error?
+	/// Called while signing with how much is done, from 0 to 1.
+	var onProgress: ((Double) -> Void)?
 	
 	private var _appUrl: URL
 	private var _options: Options
@@ -51,6 +53,7 @@ final class ZsignHandler {
 			p12Password: cert.password ?? "",
 			entitlementsPath: _options.appEntitlementsFile?.path ?? "",
 			removeProvision: !_options.removeProvisioning,
+			progress: onProgress,
 			completion: { success in
 				if !success {
 					self.hadError = SigningFileHandlerError.signFailed

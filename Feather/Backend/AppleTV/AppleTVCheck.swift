@@ -37,6 +37,16 @@ enum AppleTVCheck {
 		profile.Platform.contains { ["tvos", "appletvos"].contains($0.lowercased()) }
 	}
 	
+	static func covers(_ certificate: CertificatePair) -> Bool {
+		let key = certificate.uuid.map { "certificate \($0)" as NSString }
+		if let key, let known = _cache.object(forKey: key) { return known.boolValue }
+		
+		guard let profile = Storage.shared.getProvisionFileDecoded(for: certificate) else { return false }
+		let result = covers(profile)
+		if let key { _cache.setObject(NSNumber(value: result), forKey: key) }
+		return result
+	}
+	
 	/// Why `app` probably won't open on `device`, or `nil` if it looks fine.
 	static func problem(with app: AppInfoPresentable, on device: AppleTVRecord) -> String? {
 		guard
@@ -60,12 +70,15 @@ enum AppleTVCheck {
 		return nil
 	}
 	
-	/// The certificate to start with when signing `app`, by its place in the list.
+	/// The certificate to start with when signing `app`, by its place in the list,
+	/// or -1 if it's an Apple TV app and none of them are for tvOS.
 	static func certificateIndex(for app: AppInfoPresentable, default index: Int) -> Int {
 		guard isAppleTVApp(app) else { return index }
-		let covering = Storage.shared.getAllCertificates().enumerated().filter {
-			Storage.shared.getProvisionFileDecoded(for: $0.element).map(covers) == true
-		}.map(\.offset)
-		return covering.contains(index) ? index : covering.first ?? index
+		let covering = Storage.shared.getAllCertificates().enumerated().filter { covers($0.element) }
+		if covering.contains(where: { $0.offset == index }) { return index }
+		
+		// Prefer one that still works.
+		let usable = covering.first { !$0.element.revoked && ($0.element.expiration ?? .distantFuture) > Date() }
+		return (usable ?? covering.first)?.offset ?? -1
 	}
 }

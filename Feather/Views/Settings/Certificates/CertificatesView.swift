@@ -31,15 +31,20 @@ struct CertificatesView: View {
 		_bindingSelectedCert ?? $_storedSelectedCert
 	}
 	
-	init(selectedCert: Binding<Int>? = nil) {
+	private let _appleTVOnly: Bool
+	
+	init(selectedCert: Binding<Int>? = nil, appleTVOnly: Bool = false) {
 		self._bindingSelectedCert = selectedCert
+		self._appleTVOnly = appleTVOnly
 	}
 	
 	// MARK: Body
 	var body: some View {
 		NBGrid {
 			ForEach(Array(_certificates.enumerated()), id: \.element.uuid) { index, cert in
-				_cellButton(for: cert, at: index)
+				if !_appleTVOnly || AppleTVCheck.covers(cert) {
+					_cellButton(for: cert, at: index)
+				}
 			}
 		}
 		.navigationTitle(.localized("Certificates"))

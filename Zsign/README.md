@@ -260,7 +260,7 @@ zsign is cross-platform, scriptable on non-Apple hosts, supports dylib injection
 
 ## Changes in this copy
 
-Taken from [khcrysalis/Zsign-Package](https://github.com/khcrysalis/Zsign-Package) at `c4ba9da`, without its `build` and `test` folders. Signing can report its progress.
+Taken from [khcrysalis/Zsign-Package](https://github.com/khcrysalis/Zsign-Package) at `c4ba9da`, without its `build` and `test` folders. Signing can report its progress, and keeps the app's `embedded.mobileprovision`, which used to be removed whatever the option was set to.
 
 ## License
 

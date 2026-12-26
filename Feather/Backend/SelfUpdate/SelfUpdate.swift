@@ -77,7 +77,21 @@ enum SelfUpdate {
 		let prefix: String
 	}
 	
+	/// Read from the signature, which is always there, or else from the profile,
+	/// which might not have been included.
 	private static func _identity(of app: URL) -> Identity? {
+		if
+			let info = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist")),
+			let name = info["CFBundleExecutable"] as? String,
+			let data = LCGetMachOEntitlements(app.appendingPathComponent(name).path),
+			let entitlements = (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any],
+			let identifier = entitlements["application-identifier"] as? String,
+			let prefix = identifier.split(separator: ".").first
+		{
+			let team = entitlements["com.apple.developer.team-identifier"] as? String
+			return Identity(team: team ?? String(prefix), prefix: String(prefix))
+		}
+		
 		guard
 			let profile = CertificateReader(app.appendingPathComponent("embedded.mobileprovision")).decoded,
 			let team = profile.TeamIdentifier.first,

@@ -181,7 +181,9 @@ bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 	jvCodeRes["files2"] = jvalue(jvalue::E_OBJECT);
 
 	for (string strKey : setFiles) {
-		if (m_bRemoveProvision && strKey == "embedded.mobileprovision") {
+		// Only the app itself has our profile. Any left in its extensions are from
+		// whoever signed it before.
+		if (strFolder != m_strAppFolder && strKey == "embedded.mobileprovision") {
 			string strProvFile = strFolder + "/embedded.mobileprovision";
 			remove(strProvFile.c_str());
 			ZLog::Print(">>> Removed embedded.mobileprovision\n");

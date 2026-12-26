@@ -41,11 +41,10 @@ struct CertificatesView: View {
 	// MARK: Body
 	var body: some View {
 		NBGrid {
-			ForEach(Array(_certificates.enumerated()), id: \.element.uuid) { index, cert in
-				if !_appleTVOnly || AppleTVCheck.covers(cert) {
-					_cellButton(for: cert, at: index)
-				}
+			if !_appleTVOnly {
+				_section(.localized("iPhone & iPad"), systemImage: "iphone", appleTV: false)
 			}
+			_section(.localized("Apple TV"), systemImage: "appletv", appleTV: true)
 		}
 		.navigationTitle(.localized("Certificates"))
 		.overlay {
@@ -96,6 +95,29 @@ struct CertificatesView: View {
 
 // MARK: - View extension
 extension CertificatesView {
+	/// The certificates for one kind of device. They keep their place in the whole
+	/// list, as that's how the selected one is remembered.
+	@ViewBuilder
+	private func _section(_ title: String, systemImage: String, appleTV: Bool) -> some View {
+		let certificates = Array(_certificates.enumerated()).filter {
+			AppleTVCheck.covers($0.element) == appleTV
+		}
+		
+		if !certificates.isEmpty {
+			Section {
+				ForEach(certificates, id: \.element.uuid) { index, cert in
+					_cellButton(for: cert, at: index)
+				}
+			} header: {
+				Label(title, systemImage: systemImage)
+					.font(.headline)
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(.top, 8)
+					.accessibilityAddTraits(.isHeader)
+			}
+		}
+	}
+	
 	@ViewBuilder
 	private func _cellButton(for cert: CertificatePair, at index: Int) -> some View {
 		let cornerRadius = {

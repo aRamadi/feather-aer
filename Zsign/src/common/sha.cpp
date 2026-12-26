@@ -1,12 +1,52 @@
 #include "sha.h"
 #include "base64.h"
+#if defined(__APPLE__)
+#include <CommonCrypto/CommonDigest.h>
+#else
 #include <openssl/sha.h>
+#endif
+
+// Apple's versions use the processor's own SHA instructions. OpenSSL's SHA-1 doesn't
+// here, which made it take most of the time spent signing.
+void ZSHA::RawSHA1(const uint8_t* data, size_t size, uint8_t* hash)
+{
+#if defined(__APPLE__)
+	CC_SHA1_CTX ctx;
+	CC_SHA1_Init(&ctx);
+	while (size > 0) { // its lengths are 32-bit
+		CC_LONG uPart = (CC_LONG)min(size, (size_t)1 << 30);
+		CC_SHA1_Update(&ctx, data, uPart);
+		data += uPart;
+		size -= uPart;
+	}
+	CC_SHA1_Final(hash, &ctx);
+#else
+	::SHA1(data, size, hash);
+#endif
+}
+
+void ZSHA::RawSHA256(const uint8_t* data, size_t size, uint8_t* hash)
+{
+#if defined(__APPLE__)
+	CC_SHA256_CTX ctx;
+	CC_SHA256_Init(&ctx);
+	while (size > 0) {
+		CC_LONG uPart = (CC_LONG)min(size, (size_t)1 << 30);
+		CC_SHA256_Update(&ctx, data, uPart);
+		data += uPart;
+		size -= uPart;
+	}
+	CC_SHA256_Final(hash, &ctx);
+#else
+	::SHA256(data, size, hash);
+#endif
+}
 
 bool ZSHA::SHA1(uint8_t* data, size_t size, string& strOutput)
 {
 	strOutput.clear();
 	uint8_t hash[20];
-	::SHA1(data, size, hash);
+	RawSHA1(data, size, hash);
 	strOutput.append((const char*)hash, 20);
 	return true;
 }
@@ -15,7 +55,7 @@ bool ZSHA::SHA256(uint8_t* data, size_t size, string& strOutput)
 {
 	strOutput.clear();
 	uint8_t hash[32];
-	::SHA256(data, size, hash);
+	RawSHA256(data, size, hash);
 	strOutput.append((const char*)hash, 32);
 	return true;
 }

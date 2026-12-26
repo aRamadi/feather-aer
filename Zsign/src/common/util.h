@@ -1,6 +1,7 @@
 #pragma once
 
 #include "common.h"
+#include <functional>
 
 #if defined(__APPLE__)
 #include "TargetConditionals.h"
@@ -21,6 +22,8 @@ public:
 #endif
 	static uint32_t		ByteAlign(uint32_t uValue, uint32_t uAlign);
 	static const char*	GetBaseName(const char* path);
+	// Calls fnPart with 0 to sCount - 1, on every core where that's possible. Returns once all are done.
+	static void			RunInParallel(size_t sCount, const std::function<void(size_t)>& fnPart);
 	static int			builtin_clzll(uint64_t x);
 	static uint16_t		Swap(uint16_t value);
 	static uint32_t		Swap(uint32_t value);

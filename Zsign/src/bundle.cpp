@@ -4,6 +4,7 @@
 #include "macho.h"
 #include "sys/stat.h"
 #include "sys/types.h"
+#include <mutex>
 
 ZBundle::ZBundle()
 {
@@ -180,7 +181,23 @@ bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 	jvCodeRes["files"] = jvalue(jvalue::E_OBJECT);
 	jvCodeRes["files2"] = jvalue(jvalue::E_OBJECT);
 
-	for (string strKey : setFiles) {
+	// Hash the files on every core first. The list is then put together in order below.
+	vector<string> arrFiles(setFiles.begin(), setFiles.end());
+	vector<pair<string, string>> arrHashes(arrFiles.size());
+	mutex mtxProgress;
+	ZUtil::RunInParallel(arrFiles.size(), [&](size_t i) {
+		if (strFolder != m_strAppFolder && arrFiles[i] == "embedded.mobileprovision") {
+			return; // removed below
+		}
+		string strFile = strFolder + "/" + arrFiles[i];
+		ZSHA::SHABase64File(strFile.c_str(), arrHashes[i].first, arrHashes[i].second);
+		int64_t nSize = ZFile::GetFileSize(strFile.c_str());
+		lock_guard<mutex> lock(mtxProgress);
+		AddProgress(nSize);
+	});
+
+	for (size_t sIndex = 0; sIndex < arrFiles.size(); sIndex++) {
+		string strKey = arrFiles[sIndex];
 		// Only the app itself has our profile. Any left in its extensions are from
 		// whoever signed it before.
 		if (strFolder != m_strAppFolder && strKey == "embedded.mobileprovision") {
@@ -190,11 +207,8 @@ bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 			continue;
 		}
 
-		string strFile = strFolder + "/" + strKey;
-		string strSHA1Base64;
-		string strSHA256Base64;
-		ZSHA::SHABase64File(strFile.c_str(), strSHA1Base64, strSHA256Base64);
-		AddProgress(ZFile::GetFileSize(strFile.c_str()));
+		const string& strSHA1Base64 = arrHashes[sIndex].first;
+		const string& strSHA256Base64 = arrHashes[sIndex].second;
 
 #ifdef _WIN32
 		strKey = ic.A2U8(strKey);

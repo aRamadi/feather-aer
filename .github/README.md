@@ -31,6 +31,8 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 
 - **Use Certificate's Bundle ID** signs an app with the identifier its profile was made for, which features such as push notifications need.
 - **Signing progress** is shown as a percentage.
+- **Faster signing and installing.** Files are hashed with Apple's own code on every core, and apps are packaged at full speed instead of in the background.
+- **Certificates are grouped by device**, with iPhone and iPad ones apart from Apple TV ones.
 
 ### Other changes
 

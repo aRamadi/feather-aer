@@ -5,6 +5,8 @@
 class ZSHA
 {
 public:
+	static void RawSHA1(const uint8_t* data, size_t size, uint8_t* hash);
+	static void RawSHA256(const uint8_t* data, size_t size, uint8_t* hash);
 
 	static bool SHA1(uint8_t* data, size_t size, string& strOutput);
 	static bool SHA1(const string& strData, string& strOutput);

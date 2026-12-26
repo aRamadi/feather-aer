@@ -569,25 +569,25 @@ bool ZSign::SlotBuildCodeDirectory(bool bAlternate,
 	if (NULL != pCodeSlotsData && (uCodeSlotsDataLength == uCodeSlots * cdHeader.hashSize)) { //use exists
 		strOutput.append((const char*)pCodeSlotsData, uCodeSlotsDataLength);
 	} else {
-		uint8_t hash[32]; // large enough for both SHA1 (20) and SHA256 (32)
-		for (uint32_t i = 0; i < uPages; i++) {
-			if (1 == cdHeader.hashType) {
-				::SHA1(pCodeBase + uPageSize * i, uPageSize, hash);
-				strOutput.append((const char*)hash, 20);
-			} else {
-				::SHA256(pCodeBase + uPageSize * i, uPageSize, hash);
-				strOutput.append((const char*)hash, 32);
+		// Every page's hash has its own place, so they can be worked out in any order.
+		const size_t sHashSize = cdHeader.hashSize;
+		const size_t sStart = strOutput.size();
+		strOutput.resize(sStart + uCodeSlots * sHashSize);
+		uint8_t* pHashes = (uint8_t*)&strOutput[sStart];
+		const bool bSHA1 = (1 == cdHeader.hashType);
+		const uint32_t uPagesPerPart = 256; // 1 MB
+		ZUtil::RunInParallel((uCodeSlots + uPagesPerPart - 1) / uPagesPerPart, [&](size_t sPart) {
+			uint32_t uFirst = (uint32_t)sPart * uPagesPerPart;
+			uint32_t uLast = min(uFirst + uPagesPerPart, uCodeSlots);
+			for (uint32_t i = uFirst; i < uLast; i++) {
+				uint32_t uLength = (i < uPages) ? uPageSize : uRemain;
+				if (bSHA1) {
+					ZSHA::RawSHA1(pCodeBase + (size_t)uPageSize * i, uLength, pHashes + i * sHashSize);
+				} else {
+					ZSHA::RawSHA256(pCodeBase + (size_t)uPageSize * i, uLength, pHashes + i * sHashSize);
+				}
 			}
-		}
-		if (uRemain > 0) {
-			if (1 == cdHeader.hashType) {
-				::SHA1(pCodeBase + uPageSize * uPages, uRemain, hash);
-				strOutput.append((const char*)hash, 20);
-			} else {
-				::SHA256(pCodeBase + uPageSize * uPages, uRemain, hash);
-				strOutput.append((const char*)hash, 32);
-			}
-		}
+		});
 	}
 
 	return true;

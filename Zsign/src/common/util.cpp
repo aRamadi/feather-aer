@@ -1,5 +1,9 @@
 #include "util.h"
 
+#if defined(__APPLE__)
+#include <dispatch/dispatch.h>
+#endif
+
 #ifdef _WIN32
 #define PRId64						"lld"
 #elif __APPLE__
@@ -7,6 +11,21 @@
 #else
 #define PRId64						"ld"
 #endif
+
+void ZUtil::RunInParallel(size_t sCount, const std::function<void(size_t)>& fnPart)
+{
+#if defined(__APPLE__)
+	if (sCount > 1) {
+		dispatch_apply_f(sCount, DISPATCH_APPLY_AUTO, (void*)&fnPart, [](void* pContext, size_t i) {
+			(*(const std::function<void(size_t)>*)pContext)(i);
+		});
+		return;
+	}
+#endif
+	for (size_t i = 0; i < sCount; i++) {
+		fnPart(i);
+	}
+}
 
 string ZUtil::FormatSize(int64_t size, int64_t base)
 {

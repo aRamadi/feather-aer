@@ -197,7 +197,7 @@ extension SigningEntitlementsView {
 				ProgressView()
 			}
 		} footer: {
-			Text(.localized("The app and its extensions share data through these. It only works if your certificate allows the same group, or you turn on Fix Shared App Data in Properties."))
+			Text(.localized("The app and its extensions share data through these. It only works if your certificate allows the same group, or you turn on Fix Shared App Data when signing."))
 		}
 	}
 	

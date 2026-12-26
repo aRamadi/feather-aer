@@ -16,12 +16,20 @@ enum SharedGroups {
 	
 	static let key = "com.apple.security.application-groups"
 	
-	/// The groups an app and its extensions were signed with or, if there aren't any,
-	/// names in their code that look like one. That's slow for large apps.
+	/// The groups an app and its extensions were signed with or have in their Info.plist
+	/// or, if there aren't any, names in their code that look like one.
 	static func find(in app: URL, entitlements: (URL) -> [String: Any]?) -> [Group] {
 		let executables = _executables(in: app)
 		
-		let signed = Set(executables.flatMap { entitlements($0)?[key] as? [String] ?? [] })
+		var signed = Set(executables.flatMap { entitlements($0)?[key] as? [String] ?? [] })
+		for bundle in [app] + AppExtension.all(in: app).map(\.url) {
+			if let info = NSDictionary(contentsOf: bundle.appendingPathComponent("Info.plist")) {
+				_ = replacing(in: info) { text in
+					if isName(text) { signed.insert(text) }
+					return text
+				}
+			}
+		}
 		if !signed.isEmpty {
 			return signed.sorted().map { Group(name: $0, isFromCode: false) }
 		}
@@ -37,6 +45,21 @@ enum SharedGroups {
 		let name = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist"))?["CFBundleExecutable"] as? String
 		return [name.map { app.appendingPathComponent($0) }].compactMap { $0 }
 			+ AppExtension.all(in: app).compactMap(\.executable)
+	}
+	
+	/// Whether some text is a group's name, and not one of Apple's own.
+	static func isName(_ text: String) -> Bool {
+		names(in: Data(text.utf8) + [0]) == [text]
+	}
+	
+	/// Changes every string in what was read from a property list, other than the keys.
+	static func replacing(in value: Any, _ change: (String) -> String) -> Any {
+		switch value {
+		case let text as String: change(text)
+		case let list as [Any]: list.map { replacing(in: $0, change) }
+		case let values as [String: Any]: values.mapValues { replacing(in: $0, change) }
+		default: value
+		}
 	}
 	
 	/// Whole strings such as `group.com.example.app`.

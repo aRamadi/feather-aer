@@ -24,6 +24,7 @@ struct SigningView: View {
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	@State private var _extensions: [AppExtension] = []
+	@State private var _groups: [SharedGroups.Group] = []
 	
 	// MARK: Fetch
 	@FetchRequest(
@@ -76,6 +77,7 @@ struct SigningView: View {
 				_customizationOptions(for: app)
 				_cert()
 				_extensionsSection()
+				_sharedDataSection()
 				_customizationProperties(for: app)
 				
 				// horrible
@@ -151,6 +153,10 @@ struct SigningView: View {
 			}
 			.disabled(_isSigning)
 			.animation(.smooth, value: _isSigning)
+		}
+		.task {
+			guard _groups.isEmpty, let url = Storage.shared.getAppDirectory(for: app) else { return }
+			_groups = await Task.detached(priority: .userInitiated) { SharedGroups.find(in: url) }.value
 		}
 		.onAppear {
 			if let url = Storage.shared.getAppDirectory(for: app) {
@@ -292,6 +298,48 @@ extension SigningView {
 				Text(.localized("Extensions are always signed with the app's certificate and entitlements. Some also need its profile inside them to find the data they share with the app. Turn it off if the app won't install."))
 			}
 		}
+	}
+	
+	@ViewBuilder
+	private func _sharedDataSection() -> some View {
+		if !_groups.isEmpty || _temporaryOptions.fixSharedGroups {
+			let allowed = _selectedCert()
+				.flatMap { EntitlementsFile(certificate: $0) }
+				.map { SharedGroupsFix.usableGroups(in: $0.values) } ?? []
+			
+			NBSection(.localized("Shared App Data")) {
+				ForEach(_groups) { group in
+					Label {
+						VStack(alignment: .leading, spacing: 2) {
+							Text(verbatim: group.name)
+								.lineLimit(1)
+								.truncationMode(.middle)
+							_groupStatus(group.name, allowed: allowed)
+								.font(.caption)
+						}
+					} icon: {
+						Image(systemName: "externaldrive")
+					}
+				}
+				
+				Toggle(.localized("Fix Shared App Data"), systemImage: "square.on.square.dashed", isOn: $_temporaryOptions.fixSharedGroups)
+			} footer: {
+				Text(.localized("The app and its extensions share data through this. If your certificate doesn't allow it, the fix uses one that it does. Try it if widgets or Top Shelf stay empty."))
+			}
+		}
+	}
+	
+	private func _groupStatus(_ name: String, allowed: [String]) -> Text {
+		if allowed.contains(name) {
+			return Text(.localized("Allowed by the certificate")).foregroundColor(.green)
+		}
+		if _temporaryOptions.fixSharedGroups, let group = allowed.first {
+			return Text(verbatim: "→ \(group)").foregroundColor(.green)
+		}
+		if allowed.isEmpty {
+			return Text(.localized("Your certificate has no shared groups")).foregroundColor(.orange)
+		}
+		return Text(.localized("Not allowed by the certificate")).foregroundColor(.orange)
 	}
 	
 	@ViewBuilder

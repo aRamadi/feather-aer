@@ -7,11 +7,12 @@ import Foundation
 import Zsign
 
 /// Lets an app share data with its extensions when the certificate doesn't allow its app
-/// group, by adding a library that uses one that's allowed. See `SharedGroupsFix.m`.
+/// group, by using one that's allowed instead. Some apps have its name in a property list,
+/// which is changed. For names in their code, this adds a library that changes what they
+/// ask the system for. See `SharedGroupsFix.m`.
 enum SharedGroupsFix {
 	enum Failure: LocalizedError {
 		case noAllowedGroup
-		case noGroupFound
 		case missingLibrary
 		case notAdded(String)
 		
@@ -19,8 +20,6 @@ enum SharedGroupsFix {
 			switch self {
 			case .noAllowedGroup:
 				"Your certificate doesn't allow any shared groups, so the app's shared data can't be fixed. Turn off Fix Shared App Data to sign it."
-			case .noGroupFound:
-				"No shared group was found in the app. Turn off Force the App's Shared Groups to sign it."
 			case .missingLibrary:
 				"The library for Fix Shared App Data is missing from Feather."
 			case .notAdded(let name):
@@ -42,9 +41,10 @@ enum SharedGroupsFix {
 	
 	/// - Parameters:
 	///   - library: The compressed library, for the system the app is for.
-	///   - groups: The ones it's going to be signed with.
-	static func add(to app: URL, library: URL?, groups: [String]) throws {
-		guard !groups.isEmpty else { throw Failure.noAllowedGroup }
+	///   - names: The app's own groups.
+	///   - groups: The ones it's going to be signed with. The first is used in place of others.
+	static func add(to app: URL, library: URL?, names: [String], groups: [String]) throws {
+		guard let group = groups.first else { throw Failure.noAllowedGroup }
 		guard
 			let library,
 			let compressed = NSData(contentsOf: library),
@@ -53,8 +53,35 @@ enum SharedGroupsFix {
 			throw Failure.missingLibrary
 		}
 		
+		try _replace(Set(names).subtracting(groups), with: group, in: app)
 		for bundle in [app] + AppExtension.all(in: app).map(\.url) {
 			try _add(data, to: bundle, groups: groups)
+		}
+	}
+	
+	/// In every property list that has one.
+	private static func _replace(_ names: Set<String>, with group: String, in app: URL) throws {
+		guard !names.isEmpty, let files = FileManager.default.enumerator(at: app, includingPropertiesForKeys: nil) else { return }
+		
+		for case let url as URL in files where url.pathExtension == "plist" {
+			var format = PropertyListSerialization.PropertyListFormat.xml
+			guard
+				let data = try? Data(contentsOf: url),
+				let values = try? PropertyListSerialization.propertyList(from: data, format: &format)
+			else {
+				continue
+			}
+			
+			var isChanged = false
+			let changed = SharedGroups.replacing(in: values) { text in
+				guard names.contains(text) else { return text }
+				isChanged = true
+				return group
+			}
+			if isChanged {
+				try PropertyListSerialization.data(fromPropertyList: changed, format: format == .openStep ? .xml : format, options: 0)
+					.write(to: url)
+			}
 		}
 	}
 	

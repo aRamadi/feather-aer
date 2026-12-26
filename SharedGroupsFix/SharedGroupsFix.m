@@ -11,7 +11,6 @@
 //
 
 #import <Foundation/Foundation.h>
-#import <TargetConditionals.h>
 #import <objc/runtime.h>
 
 /// The groups the app was signed with, in its Info.plist. The first is used in place of others.
@@ -31,20 +30,7 @@ static NSString *AllowedGroup(NSString *group) {
 
 static NSURL *(*originalContainer)(id, SEL, NSString *);
 static NSURL *Container(id self, SEL _cmd, NSString *group) {
-	NSString *allowed = AllowedGroup(group);
-	NSURL *url = originalContainer(self, _cmd, allowed);
-#if !TARGET_OS_TV // where only Library/Caches can be written to
-	if (url && allowed != group) {
-		// Other apps signed with the same certificate can have the same group, so this
-		// keeps their files apart.
-		url = [[url URLByAppendingPathComponent:@"FeatherSharedGroups" isDirectory:YES]
-			URLByAppendingPathComponent:group isDirectory:YES];
-		// The system makes this one too.
-		[self createDirectoryAtURL:[url URLByAppendingPathComponent:@"Library/Caches" isDirectory:YES]
-			withIntermediateDirectories:YES attributes:nil error:nil];
-	}
-#endif
-	return url;
+	return originalContainer(self, _cmd, AllowedGroup(group));
 }
 
 static id (*originalInit)(id, SEL, NSString *);

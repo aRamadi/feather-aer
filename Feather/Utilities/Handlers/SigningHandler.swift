@@ -114,9 +114,7 @@ final class SigningHandler: NSObject {
 		}
 		
 		if _options.signingOption == .default, let appCertificate {
-			if _options.forceSharedGroups {
-				try _forceSharedGroups(for: movedAppPath, with: appCertificate)
-			} else if _options.fixSharedGroups {
+			if _options.fixSharedGroups {
 				try _fixSharedGroups(
 					for: movedAppPath,
 					with: appCertificate,
@@ -480,26 +478,15 @@ extension SigningHandler {
 	}
 	
 	private func _fixSharedGroups(for app: URL, with certificate: CertificatePair, isAppleTV: Bool) throws {
+		let entitlements = try _entitlements(with: certificate)
+		let profile = EntitlementsFile(certificate: certificate)
 		try SharedGroupsFix.add(
 			to: app,
 			library: Bundle.main.url(forResource: isAppleTV ? "SharedGroupsFix-tvos" : "SharedGroupsFix-ios", withExtension: "z"),
-			groups: SharedGroupsFix.usableGroups(in: _entitlements(with: certificate).values)
+			names: SharedGroups.find(in: app).map(\.name),
+			groups: SharedGroupsFix.usableGroups(in: entitlements.values)
+				.filter { profile?.allows($0, for: SharedGroups.key) == true }
 		)
-	}
-	
-	/// Signs with the app's own groups, even if the certificate doesn't allow them.
-	private func _forceSharedGroups(for app: URL, with certificate: CertificatePair) throws {
-		let groups = SharedGroups.find(in: app).map(\.name)
-		guard !groups.isEmpty else { throw SharedGroupsFix.Failure.noGroupFound }
-		
-		var file = try _entitlements(with: certificate)
-		file.values[SharedGroups.key] = groups
-		
-		let url = _uniqueWorkDir
-			.appendingPathComponent(UUID().uuidString)
-			.appendingPathExtension("plist")
-		try file.xml().write(to: url, options: .atomic)
-		_options.appEntitlementsFile = url
 	}
 	
 	// shit ass code

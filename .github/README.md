@@ -36,8 +36,6 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 
 - The donation card is gone from Settings, and the version is labelled AER.
 
-The code is on the [`local-certificate`](https://github.com/aRamadi/feather-aer/tree/local-certificate) branch. `main` follows the original Feather, apart from this page.
-
 > [!NOTE]
 > Apple TV support is new and hasn't been tested much on real devices.
 
@@ -86,7 +84,7 @@ You need a certificate with a tvOS profile that includes your Apple TV's UDID. O
 You need a Mac with Xcode 26.
 
 ```bash
-git clone -b local-certificate https://github.com/aRamadi/feather-aer.git
+git clone https://github.com/aRamadi/feather-aer.git
 cd feather-aer
 make iphoneos
 ```

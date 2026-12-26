@@ -1,0 +1,19 @@
+# Changes
+
+The section for a version is shown in Feather's source and on its release.
+
+## 2.11.2
+
+- Installs are faster and need less space: apps go to iOS straight from their files, without being packaged first.
+- If installs fail or get stuck, turn on Compatible Installs in Settings > Installation to go back to the old way.
+
+## 2.11.1
+
+- The local certificate and Apple TV pairings are backed up, so updates shouldn't lose them.
+- Apps are sent to iOS over plain HTTP inside the device, which is faster.
+
+## 2.11.0
+
+- Signing is faster.
+- Certificates are grouped into iPhone & iPad and Apple TV.
+- tvOS apps are labelled and show their wide icons in Library and Sources.

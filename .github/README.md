@@ -44,11 +44,13 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 
 ## Download
 
-There are no releases yet. Builds are on the [Actions page](https://github.com/aRamadi/feather-aer/actions/workflows/build_ipa.yml):
+Add this source in Feather, under **Sources**. Every build updates it by itself:
 
-1. Sign in to GitHub and open the latest successful build.
-2. Download the file under **Artifacts** and unzip it to get `Feather.ipa`.
-3. Sign it with your own certificate. The builds aren't signed for any device.
+```
+https://github.com/aRamadi/feather-aer/releases/latest/download/app-repo.json
+```
+
+Or get `Feather.ipa` from the [latest release](https://github.com/aRamadi/feather-aer/releases/latest). Sign it with your own certificate, as the builds aren't signed for any device.
 
 ## Setup
 
@@ -71,7 +73,7 @@ You need a certificate with a tvOS profile that includes your Apple TV's UDID. O
 
 ### Updating Feather
 
-1. Import the new `Feather.ipa` into Feather and start signing it, with the same certificate as the copy you're using.
+1. Download the new version from the source above, or import its `Feather.ipa`, and start signing it, with the same certificate as the copy you're using.
 2. Tap **Identifier > Update This Copy of Feather**, then save and sign.
 3. Install it, and leave Feather open until it closes by itself.
 

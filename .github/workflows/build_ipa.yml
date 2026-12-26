@@ -82,3 +82,31 @@ jobs:
           name: Feather
           path: packages/Feather.ipa
           if-no-files-found: error
+
+  # Separate, so that only this part can change the repository.
+  publish:
+    name: publish
+    needs: build
+    if: github.ref == 'refs/heads/local-certificate'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      contents: write
+    concurrency:
+      group: publish
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get IPA
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n Feather -D packages
+
+      - name: Publish the release and source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 .github/publish.py packages/Feather.ipa

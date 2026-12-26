@@ -48,7 +48,7 @@ final class FRAppIconLoader: ObservableObject {
 
 		task?.cancel()
 		task = Task {
-			let generated = await Task.detached(priority: .userInitiated) {
+			let generated = await Task.detached(priority: .userInitiated) { () -> UIImage? in
 				if
 					let info = NSDictionary(contentsOf: bundleURL.appendingPathComponent("Info.plist")),
 					AppleTVCheck.isAppleTVApp(info),

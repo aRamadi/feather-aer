@@ -17,9 +17,9 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 ### Apple TV
 
 - **Install tvOS apps over Wi-Fi.** Pair an Apple TV with the code on its screen, then install to it from the Library. It doesn't need a computer or a VPN.
+- **tvOS apps are labelled**, and show their icons in the wide Apple TV shape, in both Library and Sources.
 - **tvOS apps are detected automatically.** Only certificates with a tvOS profile are offered when signing them.
 - **Checks before installing.** Feather warns you if the app's profile has expired, isn't for tvOS, or doesn't include that Apple TV.
-- **Apple TV icons** are shown in their own wide shape.
 
 ### Installing
 

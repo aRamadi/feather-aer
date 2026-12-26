@@ -7,6 +7,7 @@
 
 import SwiftUI
 import AltSourceKit
+import NimbleViews
 
 // MARK: - VersionHistoryView
 struct VersionHistoryView: View {
@@ -20,6 +21,17 @@ struct VersionHistoryView: View {
 	var body: some View {
 		ScrollView {
 			LazyVStack(spacing: 12) {
+				if app.isAppleTV {
+					HStack(spacing: 6) {
+						Text(app.currentName)
+							.font(.headline)
+							.lineLimit(1)
+						NBBadge("tvOS")
+					}
+					.frame(maxWidth: .infinity, alignment: .leading)
+					.padding(.horizontal)
+				}
+				
 				ForEach(versions) { version in
 					AppVersionInfo(
 						version: version.version,

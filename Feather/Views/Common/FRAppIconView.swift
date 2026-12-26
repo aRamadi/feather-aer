@@ -95,16 +95,11 @@ struct FRAppIconView: View {
 
 	var body: some View {
 		Group {
-			if let image = loader.image {
-				if image.size.width > image.size.height * 1.2 {
-					_wideIcon(image)
-				} else {
-					Image(uiImage: image)
-						.appIconStyle(size: size)
-				}
+			let image = loader.image.map { Image(uiImage: $0) } ?? Image("App_Unknown")
+			if _isAppleTVApp {
+				image.appleTVIconStyle(size: size)
 			} else {
-				Image("App_Unknown")
-					.appIconStyle(size: size)
+				image.appIconStyle(size: size)
 			}
 		}
 		.task(id: "\(appearance.rawValue)\(selectedColorHex)\(shouldTintIcons)\(shouldChangeIconsBasedOffStyle)") {
@@ -115,15 +110,8 @@ struct FRAppIconView: View {
 		}
 	}
 	
-	/// Apple TV icons are wide, so keep their shape inside the usual square.
-	private func _wideIcon(_ image: UIImage) -> some View {
-		let shape = RoundedRectangle(cornerRadius: size * 0.12, style: .continuous)
-		return Image(uiImage: image)
-			.resizable()
-			.scaledToFit()
-			.clipShape(shape)
-			.overlay { shape.strokeBorder(Color.primary.opacity(0.15), lineWidth: 1) }
-			.frame(width: size, height: size)
+	private var _isAppleTVApp: Bool {
+		app.map { AppleTVCheck.isAppleTVApp($0) } ?? false
 	}
 	
 	private func _load() {

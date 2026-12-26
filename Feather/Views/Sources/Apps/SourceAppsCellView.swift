@@ -22,18 +22,22 @@ struct SourceAppsCellView: View {
 	var body: some View {
 		VStack {
 			HStack(spacing: 2) {
-				FRIconCellView(
-					title: app.currentName,
-					subtitle: Self.appDescription(app: app),
-					iconUrl: app.iconURL
-				)
+				HStack(spacing: 18) {
+					SourceAppIconView(app: app, size: 56)
+					NBTitleWithSubtitleView(
+						title: app.currentName,
+						subtitle: Self.appDescription(app: app),
+						linelimit: 0,
+						badge: app.isAppleTV ? "tvOS" : nil
+					)
+				}
 				.overlay(alignment: .bottomLeading) {
 					if let iconURL = source.currentIconURL {
 						LazyImage(url: iconURL) { state in
 							if let image = state.image {
 								image
 									.appIconStyle(size: 20, isCircle: true, background: Color(uiColor: .secondarySystemBackground))
-									.offset(x: 41, y: 4)
+									.offset(x: 41, y: app.isAppleTV ? -7 : 4)
 							}
 						}
 					}

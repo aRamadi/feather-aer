@@ -6,6 +6,7 @@
 import SwiftUI
 import IDeviceSwift
 import NimbleExtensions
+import NimbleViews
 
 // MARK: - View
 /// The installs carrying on after their sheet was closed.
@@ -52,9 +53,14 @@ private struct InstallPillView: View {
 					FRAppIconView(app: task.app, size: 28)
 					
 					VStack(alignment: .leading, spacing: 1) {
-						Text(verbatim: task.appleTV.map { "\(task.name) → \($0.name)" } ?? task.name)
-							.font(.subheadline.weight(.medium))
-							.lineLimit(1)
+						HStack(spacing: 6) {
+							Text(verbatim: task.appleTV.map { "\(task.name) → \($0.name)" } ?? task.name)
+								.font(.subheadline.weight(.medium))
+								.lineLimit(1)
+							if AppleTVCheck.isAppleTVApp(task.app) {
+								NBBadge("tvOS")
+							}
+						}
 						Label(viewModel.statusLabel, systemImage: viewModel.statusImage)
 							.font(.caption)
 							.foregroundColor(.secondary)

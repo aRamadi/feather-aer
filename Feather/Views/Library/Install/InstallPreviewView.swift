@@ -87,6 +87,11 @@ private struct InstallPreviewContentView: View {
 			_button()
 		}
 		.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+		.overlay(alignment: .topTrailing) {
+			if AppleTVCheck.isAppleTVApp(task.app) {
+				NBBadge("tvOS").padding()
+			}
+		}
 		.background(Color(UIColor.secondarySystemBackground))
 		.cornerRadius(cornerRadius)
 		.padding()

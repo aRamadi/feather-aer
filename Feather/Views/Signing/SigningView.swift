@@ -188,11 +188,19 @@ extension SigningView {
 				Button(.localized("Choose from Files"), systemImage: "folder") { _isFilePickerPresenting = true }
 				Button(.localized("Choose from Photos"), systemImage: "photo") { _isImagePickerPresenting = true }
 			} label: {
-				if let icon = appIcon {
-					Image(uiImage: icon)
-						.appIconStyle()
-				} else {
-					FRAppIconView(app: app, size: 56)
+				HStack(spacing: 10) {
+					if let icon = appIcon {
+						if _isAppleTVApp {
+							Image(uiImage: icon).appleTVIconStyle()
+						} else {
+							Image(uiImage: icon).appIconStyle()
+						}
+					} else {
+						FRAppIconView(app: app, size: 56)
+					}
+					if _isAppleTVApp {
+						NBBadge("tvOS")
+					}
 				}
 			}
 			

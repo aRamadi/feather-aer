@@ -35,23 +35,18 @@ struct SourceAppsDetailView: View {
 			
 			VStack(alignment: .leading, spacing: 10) {
 				HStack(spacing: 10) {
-					if let iconURL = app.iconURL {
-						LazyImage(url: iconURL) { state in
-							if let image = state.image {
-								image.appIconStyle(size: 111, isCircle: false)
-							} else {
-								standardIcon
-							}
-						}
-					} else {
-						standardIcon
-					}
+					SourceAppIconView(app: app, size: 111)
 
 					VStack(alignment: .leading, spacing: 2) {
-						Text(app.currentName)
-							.font(.title2)
-							.fontWeight(.semibold)
-							.foregroundColor(.primary)
+						HStack(spacing: 6) {
+							Text(app.currentName)
+								.font(.title2)
+								.fontWeight(.semibold)
+								.foregroundColor(.primary)
+							if app.isAppleTV {
+								NBBadge("tvOS")
+							}
+						}
 						Text(app.currentDescription ?? .localized("An awesome application"))
 							.font(.subheadline)
 							.foregroundColor(.secondary)
@@ -132,6 +127,10 @@ struct SourceAppsDetailView: View {
 						
 						if let category = app.category {
 							_infoRow(title: .localized("Category"), value: category.capitalized)
+						}
+						
+						if app.isAppleTV {
+							_infoRow(title: .localized("Platform"), value: "tvOS")
 						}
 						
 						if let version = app.currentVersion {
@@ -215,10 +214,6 @@ struct SourceAppsDetailView: View {
 				)
 			}
 		}
-	}
-	
-	var standardIcon: some View {
-		Image("App_Unknown").appIconStyle(size: 111, isCircle: false)
 	}
 	
 	var standardHeader: some View {

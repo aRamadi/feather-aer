@@ -21,8 +21,20 @@ struct AppleTVInstallView: View {
 	var body: some View {
 		NBNavigationView(.localized("Install to Apple TV"), displayMode: .inline) {
 			Form {
+				Section {
+					HStack(spacing: 18) {
+						FRAppIconView(app: app, size: 56)
+						NBTitleWithSubtitleView(
+							title: app.name ?? .localized("Unknown"),
+							subtitle: app.version ?? "",
+							linelimit: 1,
+							badge: AppleTVCheck.isAppleTVApp(app) ? "tvOS" : nil
+						)
+					}
+				}
+				
 				if !_store.records.isEmpty {
-					NBSection(app.name ?? .localized("Unknown")) {
+					NBSection(.localized("Apple TV")) {
 						ForEach(_store.records) { record in
 							Button {
 								_choose(record)

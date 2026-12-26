@@ -68,7 +68,8 @@ struct LibraryCellView: View {
 			NBTitleWithSubtitleView(
 				title: app.name ?? .localized("Unknown"),
 				subtitle: _desc,
-				linelimit: 0
+				linelimit: 0,
+				badge: AppleTVCheck.isAppleTVApp(app) ? "tvOS" : nil
 			)
 			
 			if !isEditing {

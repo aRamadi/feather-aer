@@ -18,8 +18,14 @@ struct LibraryInfoView: View {
 		NBNavigationView(app.name ?? "", displayMode: .inline) {
 			List {
 				Section {} header: {
-					FRAppIconView(app: app)
-						.frame(maxWidth: .infinity, alignment: .center)
+					VStack(spacing: 6) {
+						FRAppIconView(app: app)
+						if AppleTVCheck.isAppleTVApp(app) {
+							NBBadge("tvOS")
+						}
+					}
+					.textCase(nil)
+					.frame(maxWidth: .infinity, alignment: .center)
 				}
 				
 				_infoSection(for: app)
@@ -61,6 +67,10 @@ extension LibraryInfoView {
 			
 			if let id = app.identifier {
 				_infoCell(.localized("Identifier"), desc: id)
+			}
+			
+			if AppleTVCheck.isAppleTVApp(app) {
+				_infoCell(.localized("Platform"), desc: "tvOS")
 			}
 			
 			if let date = app.date {

@@ -184,6 +184,9 @@ extension ASRepository {
 		public var screenshotURLs: [URL]?
 		
 		public var marketplaceID: String?
+		
+		/// Not part of the format, but some sources say which platforms an app is for.
+		public var platforms: [String]?
 
 		public struct Screenshots: Decodable, Hashable, Sendable {
 			public var iPhone: [URL]?
@@ -293,6 +296,11 @@ extension ASRepository {
 			self.screenshotURLs =
 				try container.decodeIfPresent([URL].self, forKey: .screenshotURLs)
 			
+			self.platforms = [CodingKeys.platforms, .platform, .supportedPlatforms].lazy.compactMap { key in
+				(try? container.decode([String].self, forKey: key))
+					?? (try? container.decode(String.self, forKey: key)).map { [$0] }
+			}.first
+			
 			if
 				let marketplaceID = try container.decodeIfPresent(String.self, forKey: .marketplaceID),
 				!marketplaceID.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
@@ -352,6 +360,7 @@ extension ASRepository {
 			case permissions, appPermissions
 			case screenshots, screenshotURLs
 			case marketplaceID
+			case platforms, platform, supportedPlatforms
 		}
 		
 		public var currentAppVersion: Version? {
@@ -368,6 +377,28 @@ extension ASRepository {
 			}
 			
 			return name
+		}
+		
+		/// Whether this looks like an app for Apple TV only.
+		public var isAppleTV: Bool {
+			func isTV(_ text: String) -> Bool {
+				text.contains("tvos") || text.contains("apple tv") || text.contains("appletv")
+			}
+			
+			if let platforms = platforms?.map({ $0.lowercased() }), !platforms.isEmpty {
+				return platforms.allSatisfy(isTV)
+			}
+			
+			// Otherwise go by what it's called. "tvOS" is clear anywhere, but plenty of
+			// iPhone apps mention Apple TV, such as remotes.
+			let file = currentDownloadUrl?.lastPathComponent
+			if [name, id, subtitle, category, file].contains(where: {
+				guard let text = $0?.lowercased(), text.contains("tvos") else { return false }
+				return !text.replacingOccurrences(of: "tvos", with: "").contains("ios")
+			}) {
+				return true
+			}
+			return [category, file].contains { $0.map { isTV($0.lowercased()) } ?? false }
 		}
 		
 		public var currentVersion: String? {

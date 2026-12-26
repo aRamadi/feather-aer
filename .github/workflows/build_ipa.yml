@@ -20,6 +20,8 @@ jobs:
     timeout-minutes: 45
     env:
       COMPILED: /Users/runner/feather-compiled
+      # The same folder every time, or the compiled code wouldn't match.
+      WORK: /Users/runner/feather-build
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -38,14 +40,23 @@ jobs:
           key: compiled-xcode26.3-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: compiled-xcode26.3-
 
-      # The folder has to be the same every time for the compiled code to match.
+      # These downloads sometimes time out.
+      - name: Download libraries
+        run: |
+          for attempt in 1 2 3 4; do
+            xcodebuild -resolvePackageDependencies -project Feather.xcodeproj -scheme Feather -derivedDataPath "$WORK/iphoneos" && exit 0
+            echo "Attempt $attempt failed"
+            sleep 15
+          done
+          exit 1
+
       - name: Build
         run: |
           set -o pipefail
           if [ "${{ matrix.reuse }}" = "true" ]; then
-            make iphoneos TMP=/Users/runner/feather-build XCODE_SETTINGS="COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES COMPILATION_CACHE_CAS_PATH=$COMPILED"
+            make iphoneos TMP="$WORK" XCODE_SETTINGS="COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES COMPILATION_CACHE_CAS_PATH=$COMPILED"
           else
-            make iphoneos
+            make iphoneos TMP="$WORK"
           fi
 
       - name: Check how much was kept

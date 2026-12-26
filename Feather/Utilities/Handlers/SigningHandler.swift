@@ -107,7 +107,9 @@ final class SigningHandler: NSObject {
 		// iOS "26" (19) needs special treatment
 		try await _locateMachosAndFixupArm64eSlice(for: movedAppPath)
 		
-		if _options.mergeEntitlements && _options.appEntitlementsFile == nil {
+		if let edited = _options.appEntitlementsFile {
+			try _fitEntitlements(edited)
+		} else if _options.mergeEntitlements {
 			try await _mergeEntitlements(for: movedAppPath, with: _options)
 		}
 		
@@ -440,6 +442,21 @@ extension SigningHandler {
 				continue
 			}
 		}
+	}
+	
+	/// Matches edited entitlements to the certificate, which may have been changed since.
+	private func _fitEntitlements(_ url: URL) throws {
+		var file = try EntitlementsFile(data: Data(contentsOf: url))
+		if let appCertificate, let profile = EntitlementsFile(certificate: appCertificate) {
+			file = file.fitted(to: profile)
+		}
+		
+		// Not the original, as that may be used again.
+		let fitted = _uniqueWorkDir
+			.appendingPathComponent(UUID().uuidString)
+			.appendingPathExtension("plist")
+		try file.xml().write(to: fitted, options: .atomic)
+		_options.appEntitlementsFile = fitted
 	}
 	
 	// shit ass code

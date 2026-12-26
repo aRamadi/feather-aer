@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.12.0
+
+- Edit an app's entitlements when signing it, in Modify > Entitlements. Anything your certificate doesn't allow is marked.
+- Save entitlements as presets, and use them with other apps.
+
 ## 2.11.3
 
 - Swiping and deleting tvOS apps in Library is smoother.

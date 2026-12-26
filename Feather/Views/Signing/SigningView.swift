@@ -289,10 +289,18 @@ extension SigningView {
 					)
 				}
 			
-				NavigationLink(.localized("Entitlements") + " (BETA)") {
+				NavigationLink {
 					SigningEntitlementsView(
+						app: app,
+						certificate: _selectedCert(),
 						bindingValue: $_temporaryOptions.appEntitlementsFile
 					)
+				} label: {
+					LabeledContent(.localized("Entitlements")) {
+						if _temporaryOptions.appEntitlementsFile != nil {
+							Text(.localized("Edited"))
+						}
+					}
 				}
 				
 				NavigationLink(.localized("Tweaks")) {

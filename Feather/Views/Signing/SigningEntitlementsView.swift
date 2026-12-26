@@ -10,40 +10,306 @@ import NimbleViews
 
 // MARK: - View
 struct SigningEntitlementsView: View {
-	@State private var _isAddingPresenting = false
-	
+	let app: AppInfoPresentable
+	let certificate: CertificatePair?
+	/// The edited entitlements, or `nil` to use the certificate's as they are.
 	@Binding var bindingValue: URL?
+	
+	@ObservedObject private var _presets = EntitlementPresets.shared
+	@State private var _file = EntitlementsFile([:])
+	@State private var _profile: EntitlementsFile?
+	@State private var _didLoad = false
+	@State private var _isImporting = false
+	@State private var _isNamingPreset = false
+	@State private var _presetName = ""
+	@State private var _isAddingCustom = false
+	@State private var _customKey = ""
 	
 	// MARK: Body
 	var body: some View {
+		let refused = _profile.map { _file.refused(by: $0) } ?? []
+		
 		NBList(.localized("Entitlements")) {
-			if let ent = bindingValue {
-				Text(ent.lastPathComponent)
-					.swipeActions() {
-						Button(.localized("Delete")) {
-							FileManager.default.deleteStored(ent) { _ in
-								bindingValue = nil
-							}
-						}
+			if !refused.isEmpty, let _profile {
+				Section {
+					Label(.localized("Some of these aren't allowed by your certificate's profile, so the app won't install."), systemImage: "exclamationmark.triangle.fill")
+						.foregroundStyle(.orange)
+					Button(.localized("Remove What Isn't Allowed"), systemImage: "wand.and.stars") {
+						_file = _file.removingRefused(by: _profile)
 					}
-			} else {
-				Button(.localized("Select entitlements file")) {
-					_isAddingPresenting = true
 				}
 			}
+			
+			_entitlements(refused: refused)
+			_presetsSection()
+			_startFromSection()
 		}
-		.sheet(isPresented: $_isAddingPresenting) {
+		.toolbar {
+			ToolbarItem(placement: .topBarTrailing) { _addMenu() }
+		}
+		.onAppear(perform: _load)
+		.onChange(of: _file) { _ in _store() }
+		.sheet(isPresented: $_isImporting) {
 			FileImporterRepresentableView(
-				allowedContentTypes:  [.xmlPropertyList, .plist, .entitlements],
+				allowedContentTypes: [.xmlPropertyList, .plist, .entitlements],
 				onDocumentsPicked: { urls in
-					guard let selectedFileURL = urls.first else { return }
-					
-					FileManager.default.moveAndStore(selectedFileURL, with: "FeatherEntitlement") { url in
-						bindingValue = url
-					}
+					guard let url = urls.first else { return }
+					_open { try Data(contentsOf: url) }
 				}
 			)
 			.ignoresSafeArea()
 		}
+		.alert(.localized("Save as Preset"), isPresented: $_isNamingPreset) {
+			TextField(.localized("Name"), text: $_presetName)
+			Button(.localized("Save")) { _savePreset() }
+			Button(.localized("Cancel"), role: .cancel) {}
+		} message: {
+			Text(.localized("A preset with the same name is replaced."))
+		}
+		.alert(.localized("Add Entitlement"), isPresented: $_isAddingCustom) {
+			TextField("com.apple.developer.example", text: $_customKey)
+				.textInputAutocapitalization(.never)
+				.autocorrectionDisabled()
+			Button(.localized("On or Off")) { _addCustom(true) }
+			Button(.localized("Text")) { _addCustom("") }
+			Button(.localized("List")) { _addCustom([String]()) }
+			Button(.localized("Cancel"), role: .cancel) {}
+		} message: {
+			Text(.localized("Enter its key, then choose what kind of value it has."))
+		}
+	}
+}
+
+// MARK: - Extension: View
+extension SigningEntitlementsView {
+	@ViewBuilder
+	private func _entitlements(refused: [String]) -> some View {
+		Section {
+			if _file.values.isEmpty {
+				Text(.localized("No Entitlements listed."))
+					.font(.footnote)
+					.foregroundColor(.disabled())
+			}
+			ForEach(_file.values.keys.sorted(), id: \.self) { key in
+				_row(key, isRefused: refused.contains(key))
+			}
+			NavigationLink {
+				EntitlementsTextView(file: $_file, profile: _profile)
+			} label: {
+				Label(.localized("Edit as Text"), systemImage: "curlybraces")
+			}
+		} footer: {
+			Text(.localized("Only what your certificate's profile allows will work. The app and team identifiers always come from the certificate."))
+		}
+	}
+	
+	@ViewBuilder
+	private func _row(_ key: String, isRefused: Bool) -> some View {
+		if let value = _file.values[key] {
+			if EntitlementsFile.identityKeys.contains(key) {
+				_label(key, detail: _summary(value), isRefused: false)
+			} else {
+				Group {
+					if EntitlementsFile.isSwitch(value) {
+						Toggle(isOn: Binding(
+							get: { _file.values[key] as? Bool ?? false },
+							set: { _file.values[key] = $0 }
+						)) {
+							_label(key, detail: nil, isRefused: isRefused)
+						}
+					} else {
+						NavigationLink {
+							if value is String || value is [String] {
+								EntitlementValueView(
+									key: key,
+									value: Binding(
+										get: { _file.values[key] ?? value },
+										set: { _file.values[key] = $0 }
+									),
+									allowed: _profile?.values[key]
+								)
+							} else {
+								EntitlementsTextView(file: $_file, profile: _profile)
+							}
+						} label: {
+							_label(key, detail: _summary(value), isRefused: isRefused)
+						}
+					}
+				}
+				.swipeActions {
+					Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
+						_file.values[key] = nil
+					}
+				}
+			}
+		}
+	}
+	
+	@ViewBuilder
+	private func _label(_ key: String, detail: String?, isRefused: Bool) -> some View {
+		VStack(alignment: .leading, spacing: 2) {
+			Text(verbatim: key)
+				.font(.subheadline)
+			if let detail {
+				Text(verbatim: detail)
+					.font(.caption)
+					.foregroundStyle(.secondary)
+					.lineLimit(3)
+			}
+			if isRefused {
+				Text(.localized("Not allowed by the certificate"))
+					.font(.caption)
+					.foregroundStyle(.orange)
+			}
+		}
+	}
+	
+	private func _summary(_ value: Any) -> String {
+		switch value {
+		case let text as String: text
+		case let list as [String]: list.isEmpty ? .localized("Empty") : list.joined(separator: "\n")
+		default: String(describing: value)
+		}
+	}
+	
+	@ViewBuilder
+	private func _presetsSection() -> some View {
+		NBSection(.localized("Presets")) {
+			ForEach(_presets.all) { preset in
+				Button {
+					_open { preset.data }
+				} label: {
+					Label(preset.name, systemImage: "bookmark")
+				}
+				.swipeActions {
+					Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
+						_presets.delete(preset)
+					}
+				}
+			}
+			Button(.localized("Save as Preset"), systemImage: "plus") {
+				_presetName = ""
+				_isNamingPreset = true
+			}
+		} footer: {
+			Text(.localized("Tap a preset to use it for this app. Its team is changed to match your certificate."))
+		}
+	}
+	
+	@ViewBuilder
+	private func _startFromSection() -> some View {
+		NBSection(.localized("Start From")) {
+			Button(.localized("The Certificate's Entitlements"), systemImage: "checkmark.seal") {
+				_file = _profile ?? EntitlementsFile([:])
+			}
+			.disabled(_profile == nil || _file == _profile)
+			
+			Button(.localized("The App's Own Entitlements"), systemImage: "app.badge") {
+				guard let original = EntitlementsFile(app: app) else {
+					UIAlertController.showAlertWithOk(
+						title: .localized("Entitlements"),
+						message: .localized("This app doesn't have any entitlements of its own.")
+					)
+					return
+				}
+				_file = _fitted(original)
+			}
+			
+			Button(.localized("Select entitlements file"), systemImage: "folder") {
+				_isImporting = true
+			}
+		} footer: {
+			Text(.localized("Each of these replaces the list above."))
+		}
+	}
+	
+	@ViewBuilder
+	private func _addMenu() -> some View {
+		let missing = (_profile?.values.keys.sorted() ?? []).filter {
+			_file.values[$0] == nil && !EntitlementsFile.identityKeys.contains($0)
+		}
+		
+		Menu {
+			if !missing.isEmpty {
+				Section(.localized("Allowed by the Certificate")) {
+					ForEach(missing, id: \.self) { key in
+						Button {
+							_file.values[key] = _profile?.values[key]
+						} label: {
+							Text(verbatim: key)
+						}
+					}
+				}
+			}
+			Button(.localized("Other"), systemImage: "square.and.pencil") {
+				_customKey = ""
+				_isAddingCustom = true
+			}
+		} label: {
+			Image(systemName: "plus")
+		}
+	}
+}
+
+// MARK: - Extension: View (editing)
+extension SigningEntitlementsView {
+	private func _load() {
+		// This also appears again on the way back from editing a value.
+		guard !_didLoad else { return }
+		_didLoad = true
+		
+		_profile = certificate.flatMap { EntitlementsFile(certificate: $0) }
+		if let bindingValue, let data = try? Data(contentsOf: bindingValue), let file = try? EntitlementsFile(data: data) {
+			_file = _fitted(file)
+		} else {
+			_file = _profile ?? EntitlementsFile([:])
+		}
+	}
+	
+	/// Keeps the edits for when the app is signed.
+	private func _store() {
+		guard _file != _profile, !(_file.values.isEmpty && _profile == nil) else {
+			if let bindingValue { try? FileManager.default.removeItem(at: bindingValue) }
+			bindingValue = nil
+			return
+		}
+		
+		let url = bindingValue ?? FileManager.default.temporaryDirectory
+			.appendingPathComponent("FeatherEntitlements-\(UUID().uuidString)")
+			.appendingPathExtension("entitlements")
+		do {
+			try _file.xml().write(to: url, options: .atomic)
+			bindingValue = url
+		} catch {
+			UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
+		}
+	}
+	
+	private func _fitted(_ file: EntitlementsFile) -> EntitlementsFile {
+		_profile.map { file.fitted(to: $0) } ?? file
+	}
+	
+	private func _open(_ data: () throws -> Data) {
+		do {
+			_file = _fitted(try EntitlementsFile(data: data()))
+		} catch {
+			UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
+		}
+	}
+	
+	private func _savePreset() {
+		let name = _presetName.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !name.isEmpty else { return }
+		do {
+			try _presets.save(_file, as: name)
+		} catch {
+			UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
+		}
+	}
+	
+	private func _addCustom(_ value: Any) {
+		let key = _customKey.trimmingCharacters(in: .whitespacesAndNewlines)
+		guard !key.isEmpty, _file.values[key] == nil else { return }
+		_file.values[key] = value
 	}
 }

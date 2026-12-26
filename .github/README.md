@@ -30,6 +30,7 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 ### Signing
 
 - **Use Certificate's Bundle ID** signs an app with the identifier its profile was made for, which features such as push notifications need.
+- **Edit entitlements** for each app, see which ones your certificate doesn't allow, and save them as presets.
 - **Signing progress** is shown as a percentage.
 - **Apps are sent to iOS without extra encryption**, which was the slowest part of sending them. They never leave your device. **Compatible Installs** in Settings goes back to the slower way.
 - **Faster signing and installing.** Files are hashed with Apple's own code on every core, and installs send the app straight from its files instead of packaging it first.

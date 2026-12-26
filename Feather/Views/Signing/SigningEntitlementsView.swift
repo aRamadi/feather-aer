@@ -24,6 +24,7 @@ struct SigningEntitlementsView: View {
 	@State private var _presetName = ""
 	@State private var _isAddingCustom = false
 	@State private var _customKey = ""
+	@State private var _searchText = ""
 	/// `nil` while it's still looking.
 	@State private var _groups: [SharedGroups.Group]?
 	
@@ -43,10 +44,17 @@ struct SigningEntitlementsView: View {
 			}
 			
 			_entitlements(refused: refused)
-			_groupsSection()
-			_presetsSection()
-			_startFromSection()
+			if _search.isEmpty {
+				_groupsSection()
+				_presetsSection()
+				_startFromSection()
+			} else {
+				_missingSection()
+			}
 		}
+		.searchable(text: $_searchText, placement: .navigationBarDrawer(displayMode: .always))
+		.textInputAutocapitalization(.never)
+		.autocorrectionDisabled()
 		.toolbar {
 			ToolbarItem(placement: .topBarTrailing) { _addMenu() }
 		}
@@ -94,13 +102,19 @@ struct SigningEntitlementsView: View {
 extension SigningEntitlementsView {
 	@ViewBuilder
 	private func _entitlements(refused: [String]) -> some View {
+		let keys = _file.values.keys.sorted().filter { _isFound($0, _file.values[$0]) }
+		
 		Section {
+			if !_file.values.isEmpty, keys.isEmpty {
+				Text(.localized("None found."))
+					.foregroundStyle(.secondary)
+			}
 			if _file.values.isEmpty {
 				Text(.localized("No Entitlements listed."))
 					.font(.footnote)
 					.foregroundColor(.disabled())
 			}
-			ForEach(_file.values.keys.sorted(), id: \.self) { key in
+			ForEach(keys, id: \.self) { key in
 				_row(key, isRefused: refused.contains(key))
 			}
 			NavigationLink {
@@ -110,6 +124,42 @@ extension SigningEntitlementsView {
 			}
 		} footer: {
 			Text(.localized("Only what your certificate's profile allows will work. The app and team identifiers always come from the certificate."))
+		}
+	}
+	
+	private var _search: String {
+		_searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+	}
+	
+	/// Whether its key or value has what's being searched for.
+	private func _isFound(_ key: String, _ value: Any?) -> Bool {
+		_search.isEmpty
+			|| key.localizedCaseInsensitiveContains(_search)
+			|| value.map { _summary($0).localizedCaseInsensitiveContains(_search) } == true
+	}
+	
+	/// The ones the certificate allows that aren't in the list.
+	private var _missingKeys: [String] {
+		(_profile?.values.keys.sorted() ?? []).filter {
+			_file.values[$0] == nil && !EntitlementsFile.identityKeys.contains($0)
+		}
+	}
+	
+	@ViewBuilder
+	private func _missingSection() -> some View {
+		let keys = _missingKeys.filter { _isFound($0, _profile?.values[$0]) }
+		if !keys.isEmpty {
+			NBSection(.localized("Allowed by the Certificate")) {
+				ForEach(keys, id: \.self) { key in
+					Button {
+						_file.values[key] = _profile?.values[key]
+					} label: {
+						Label { Text(verbatim: key).font(.subheadline) } icon: { Image(systemName: "plus.circle") }
+					}
+				}
+			} footer: {
+				Text(.localized("Tap one to add it."))
+			}
 		}
 	}
 	
@@ -273,9 +323,7 @@ extension SigningEntitlementsView {
 	
 	@ViewBuilder
 	private func _addMenu() -> some View {
-		let missing = (_profile?.values.keys.sorted() ?? []).filter {
-			_file.values[$0] == nil && !EntitlementsFile.identityKeys.contains($0)
-		}
+		let missing = _missingKeys
 		
 		Menu {
 			if !missing.isEmpty {

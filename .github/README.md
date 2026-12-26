@@ -32,6 +32,7 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 - **Use Certificate's Bundle ID** signs an app with the identifier its profile was made for, which features such as push notifications need.
 - **Edit entitlements** for each app, see which ones your certificate doesn't allow, and save them as presets.
 - **Fix Shared App Data** makes an app and its widgets, Top Shelf and other extensions share data through a group your certificate allows.
+- **Signing History** keeps the bundle ID, keychain groups and shared groups each app was signed with, to use again.
 - **Unique IDs** sign apps with an ID that starts with your certificate's, so more than one can be installed, and each can use its own shared group.
 - **Add Profile to Extensions** gives widgets, Top Shelf and other extensions the profile some need to find data they share with the app.
 - **Signing progress** is shown as a percentage.

@@ -27,6 +27,11 @@ struct SharedGroupUse: Codable, Equatable {
 		}
 	}
 	
+	static func remove(identifier: String?, name: String?) {
+		let others = saved.filter { !$0.isFor(identifier: identifier, name: name) }
+		UserDefaults.standard.set(try? JSONEncoder().encode(others), forKey: _key)
+	}
+	
 	/// What a signed app uses, if its shared data was fixed.
 	init?(signed app: URL) {
 		guard

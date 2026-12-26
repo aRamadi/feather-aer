@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.15.0
+
+- Signing History, in Settings, lists the bundle ID, keychain groups and shared groups each app was signed with. When you sign an app again, you can use the same ones with a tap.
+- Search in the entitlements editor, including for ones your certificate allows that aren't in the list.
+
 ## 2.14.0
 
 - Unique IDs: sign an app with an ID that starts with your certificate's, so more than one can be installed. It's in Identifier and under Fix Shared App Data.

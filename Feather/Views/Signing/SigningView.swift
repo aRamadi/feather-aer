@@ -13,6 +13,7 @@ import NimbleViews
 struct SigningView: View {
 	@Environment(\.dismiss) var dismiss
 	@StateObject private var _optionsManager = OptionsManager.shared
+	@ObservedObject private var _history = SigningHistory.shared
 	
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
 	@State private var _temporaryCertificate: Int
@@ -97,6 +98,7 @@ struct SigningView: View {
 		NBNavigationView("", displayMode: .inline) {
 			Form {
 				_customizationOptions(for: app)
+				_historySection()
 				_cert()
 				_extensionsSection()
 				_sharedDataSection()
@@ -177,6 +179,7 @@ struct SigningView: View {
 			.animation(.smooth, value: _isSigning)
 		}
 		.task {
+			await _history.importSignedApps()
 			guard _groups.isEmpty, let url = Storage.shared.getAppDirectory(for: app) else { return }
 			_groups = await Task.detached(priority: .userInitiated) { SharedGroups.find(in: url) }.value
 		}
@@ -266,6 +269,53 @@ extension SigningView {
 					initialValue: _temporaryOptions.appVersion ?? (app.version ?? ""),
 					bindingValue: $_temporaryOptions.appVersion
 				)
+			}
+		}
+	}
+	
+	@ViewBuilder
+	private func _historySection() -> some View {
+		if let record = _history.last(identifier: app.identifier, name: app.name, isAppleTV: _isAppleTVApp) {
+			Section {
+				NavigationLink {
+					SigningRecordView(record: record) { _use(record) }
+				} label: {
+					Label {
+						VStack(alignment: .leading, spacing: 2) {
+							Text(.localized("Last Signed With"))
+							Text(verbatim: record.signedIdentifier ?? "")
+								.font(.caption)
+								.foregroundStyle(.secondary)
+								.lineLimit(1)
+								.truncationMode(.middle)
+						}
+					} icon: {
+						Image(systemName: "clock.arrow.circlepath")
+					}
+				}
+			}
+		}
+	}
+	
+	/// Sets up the app the way it was signed before.
+	private func _use(_ record: SigningRecord) {
+		_temporaryOptions.appIdentifier = record.signedIdentifier
+		_temporaryOptions.fixSharedGroups = record.isFixed
+		_temporaryOptions.sharedGroup = record.isFixed ? record.sharedGroups.first : nil
+		
+		guard let profile = _selectedCert().flatMap({ EntitlementsFile(certificate: $0) }) else { return }
+		let current = _temporaryOptions.appEntitlementsFile
+			.flatMap { try? Data(contentsOf: $0) }
+			.flatMap { try? EntitlementsFile(data: $0) } ?? profile
+		if let file = record.entitlements(from: current, profile: profile) {
+			let url = FileManager.default.temporaryDirectory
+				.appendingPathComponent("FeatherEntitlements-\(UUID().uuidString)")
+				.appendingPathExtension("entitlements")
+			do {
+				try file.xml().write(to: url, options: .atomic)
+				_temporaryOptions.appEntitlementsFile = url
+			} catch {
+				UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
 			}
 		}
 	}

@@ -72,6 +72,9 @@ struct SettingsView: View {
 					NavigationLink(destination: ConfigurationView()) {
 						Label(.localized("Signing Options"), systemImage: "signature")
 					}
+					NavigationLink(destination: SigningHistoryView()) {
+						Label(.localized("Signing History"), systemImage: "clock.arrow.circlepath")
+					}
 					NavigationLink(destination: ArchiveView()) {
 						Label(.localized("Archive & Compression"), systemImage: "archivebox")
 					}

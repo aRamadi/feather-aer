@@ -51,10 +51,10 @@ final class FRAppIconLoader: ObservableObject {
 			let generated = await Task.detached(priority: .userInitiated) { () -> UIImage? in
 				if
 					let info = NSDictionary(contentsOf: bundleURL.appendingPathComponent("Info.plist")),
-					AppleTVCheck.isAppleTVApp(info),
-					let icon = FRCreateAppleTVIcon(bundleURL)
+					AppleTVCheck.isAppleTVApp(info)
 				{
-					return UIImage(cgImage: icon)
+					let icon = FRCreateAppleTVIcon(bundleURL).map { UIImage(cgImage: $0) } ?? iconTest(bundleURL)
+					return icon?.appleTVIcon
 				}
 				return iconTest(bundleURL)
 			}.value
@@ -95,11 +95,10 @@ struct FRAppIconView: View {
 
 	var body: some View {
 		Group {
-			let image = loader.image.map { Image(uiImage: $0) } ?? Image("App_Unknown")
 			if _isAppleTVApp {
-				image.appleTVIconStyle(size: size)
+				Image(uiImage: loader.image ?? .unknownAppleTVIcon).appleTVIconStyle(size: size)
 			} else {
-				image.appIconStyle(size: size)
+				(loader.image.map { Image(uiImage: $0) } ?? Image("App_Unknown")).appIconStyle(size: size)
 			}
 		}
 		.task(id: "\(appearance.rawValue)\(selectedColorHex)\(shouldTintIcons)\(shouldChangeIconsBasedOffStyle)") {

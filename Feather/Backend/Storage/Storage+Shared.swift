@@ -24,13 +24,31 @@ extension Storage {
 	func deleteApp(for app: AppInfoPresentable) {
 		do {
 			if let url = getUuidDirectory(for: app) {
-				try? FileManager.default.removeItem(at: url)
+				_removeInBackground(url)
 			}
 			deleteSourceMetadata(for: app.uuid)
 			if let object = app as? NSManagedObject {
 				context.delete(object)
 			}
 			saveContext()
+		}
+	}
+	
+	/// Some apps have thousands of files, which take a while to delete. Moving them
+	/// aside is instant, and what's left there is cleared when Feather next opens.
+	private func _removeInBackground(_ url: URL) {
+		let fileManager = FileManager.default
+		let aside = fileManager.temporaryDirectory.appendingPathComponent("Deleted-\(UUID().uuidString)")
+		
+		do {
+			try fileManager.moveItem(at: url, to: aside)
+		} catch {
+			try? fileManager.removeItem(at: url)
+			return
+		}
+		
+		DispatchQueue.global(qos: .utility).async {
+			try? FileManager.default.removeItem(at: aside)
 		}
 	}
 	

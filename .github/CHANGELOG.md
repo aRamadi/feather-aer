@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.11.3
+
+- Swiping and deleting tvOS apps in Library is smoother.
+- Deleting any large app is instant, with its files removed in the background.
+
 ## 2.11.2
 
 - Installs are faster and need less space: apps go to iOS straight from their files, without being packaged first.

@@ -191,7 +191,7 @@ extension SigningView {
 				HStack(spacing: 10) {
 					if let icon = appIcon {
 						if _isAppleTVApp {
-							Image(uiImage: icon).appleTVIconStyle()
+							Image(uiImage: icon.appleTVIcon).appleTVIconStyle()
 						} else {
 							Image(uiImage: icon).appIconStyle()
 						}

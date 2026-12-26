@@ -117,6 +117,8 @@ struct Options: Codable, Equatable {
 	var addProfileToExtensions: Bool
 	/// If the app should use an app group the certificate allows in place of its own
 	var fixSharedGroups: Bool
+	/// The app group to use for that, or any if it's `nil`
+	var sharedGroup: String?
 	/// Forcefully rename string files for App name
 	var changeLanguageFilesForCustomDisplayName: Bool
 	/// If tweaks should be injected into all app extensions (PlugIns and Extensions)

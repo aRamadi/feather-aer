@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.14.0
+
+- Unique IDs: sign an app with an ID that starts with your certificate's, so more than one can be installed. It's in Identifier and under Fix Shared App Data.
+- Choose which shared group each app uses. Feather picks one that no other app has, and remembers it for updates.
+
 ## 2.13.1
 
 - Fix Shared App Data also changes the group in the app's Info.plist and other property lists, which some apps use to find it.

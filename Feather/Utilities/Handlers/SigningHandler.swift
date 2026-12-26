@@ -14,6 +14,7 @@ final class SigningHandler: NSObject {
 	private let _fileManager = FileManager.default
 	private let _uuid = UUID().uuidString
 	private var _movedAppPath: URL?
+	private var _sharedGroup: String?
 	// using uuid string is the best way to find the
 	// app we want to sign, it does not matter what
 	// type of app it is
@@ -146,6 +147,9 @@ final class SigningHandler: NSObject {
 		
 		if let error = handler.hadError {
 			throw error
+		}
+		if let _sharedGroup {
+			SharedGroupUse(identifier: _app.identifier, name: _app.name, group: _sharedGroup).save()
 		}
 		onProgress?(1)
 	}
@@ -481,8 +485,11 @@ extension SigningHandler {
 		var file = try _entitlements(with: certificate)
 		let profile = EntitlementsFile(certificate: certificate)
 		let names = SharedGroups.find(in: app).map(\.name)
-		let allowed = SharedGroupsFix.usableGroups(in: file.values)
+		var allowed = SharedGroupsFix.usableGroups(in: file.values)
 			.filter { profile?.allows($0, for: SharedGroups.key) == true }
+		if let chosen = _options.sharedGroup, allowed.contains(chosen) {
+			allowed = [chosen] + allowed.filter { $0 != chosen }
+		}
 		guard let groups = try SharedGroupsFix.groups(for: names, allowed: allowed) else { return }
 		
 		try SharedGroupsFix.add(
@@ -492,6 +499,7 @@ extension SigningHandler {
 			groups: groups
 		)
 		
+		_sharedGroup = groups.first
 		file.values[SharedGroups.key] = groups
 		let url = _uniqueWorkDir
 			.appendingPathComponent(UUID().uuidString)

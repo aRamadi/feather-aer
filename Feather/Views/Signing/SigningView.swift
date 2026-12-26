@@ -25,6 +25,8 @@ struct SigningView: View {
 	@State var appIcon: UIImage?
 	@State private var _extensions: [AppExtension] = []
 	@State private var _groups: [SharedGroups.Group] = []
+	/// Which groups other apps have.
+	@State private var _groupUses: [SharedGroupUse] = []
 	
 	// MARK: Fetch
 	@FetchRequest(
@@ -58,6 +60,26 @@ struct SigningView: View {
 		
 		let identifier = String(applicationIdentifier[applicationIdentifier.index(after: separator)...])
 		return identifier.isEmpty || identifier.contains("*") ? nil : identifier
+	}
+	
+	private func _uniqueIdentifier() -> String? {
+		SharedGroupUse.uniqueIdentifier(for: app.identifier, certificate: _certificateIdentifier())
+	}
+	
+	/// The app groups that can be used in place of the app's own.
+	private func _allowedGroups() -> [String] {
+		guard let profile = _selectedCert().flatMap({ EntitlementsFile(certificate: $0) }) else { return [] }
+		let edited = _temporaryOptions.appEntitlementsFile
+			.flatMap { try? Data(contentsOf: $0) }
+			.flatMap { try? EntitlementsFile(data: $0) }
+		return SharedGroupsFix.usableGroups(in: (edited ?? profile).values)
+			.filter { profile.allows($0, for: SharedGroups.key) }
+	}
+	
+	/// The one that will be used.
+	private func _sharedGroup(from allowed: [String]) -> String? {
+		if let chosen = _temporaryOptions.sharedGroup, allowed.contains(chosen) { return chosen }
+		return SharedGroupUse.group(for: app.identifier, name: app.name, allowed: allowed, uses: _groupUses)
 	}
 	
 	var app: AppInfoPresentable
@@ -159,6 +181,11 @@ struct SigningView: View {
 			_groups = await Task.detached(priority: .userInitiated) { SharedGroups.find(in: url) }.value
 		}
 		.onAppear {
+			let signed: [Signed] = (try? Storage.shared.context.fetch(Signed.fetchRequest())) ?? []
+			_groupUses = signed
+				.compactMap { Storage.shared.getAppDirectory(for: $0) }
+				.compactMap { SharedGroupUse(signed: $0) } + SharedGroupUse.saved
+			
 			if let url = Storage.shared.getAppDirectory(for: app) {
 				_extensions = AppExtension.all(in: url)
 			}
@@ -228,6 +255,7 @@ extension SigningView {
 					title: .localized("Identifier"),
 					initialValue: _temporaryOptions.appIdentifier ?? (app.identifier ?? ""),
 					certificateIdentifier: _certificateIdentifier(),
+					uniqueIdentifier: _uniqueIdentifier(),
 					currentIdentifier: _isFeather ? Bundle.main.bundleIdentifier : nil,
 					bindingValue: $_temporaryOptions.appIdentifier
 				)
@@ -303,9 +331,8 @@ extension SigningView {
 	@ViewBuilder
 	private func _sharedDataSection() -> some View {
 		if !_groups.isEmpty || _temporaryOptions.fixSharedGroups {
-			let allowed = _selectedCert()
-				.flatMap { EntitlementsFile(certificate: $0) }
-				.map { SharedGroupsFix.usableGroups(in: $0.values) } ?? []
+			let allowed = _allowedGroups()
+			let needsFix = _groups.isEmpty || !_groups.allSatisfy { allowed.contains($0.name) }
 			
 			NBSection(.localized("Shared App Data")) {
 				ForEach(_groups) { group in
@@ -323,9 +350,46 @@ extension SigningView {
 				}
 				
 				Toggle(.localized("Fix Shared App Data"), systemImage: "square.on.square.dashed", isOn: $_temporaryOptions.fixSharedGroups)
+				
+				if _temporaryOptions.fixSharedGroups, needsFix {
+					if allowed.count > 1 {
+						_groupPicker(allowed)
+					}
+					if let unique = _uniqueIdentifier(), !_usesCertificateIdentifier {
+						Button(.localized("Use a Unique ID From the Certificate"), systemImage: "number") {
+							_temporaryOptions.appIdentifier = unique
+						}
+					}
+				}
 			} footer: {
-				Text(.localized("The app and its extensions share data through this. If your certificate doesn't allow it, the fix uses one that it does. Try it if widgets or Top Shelf stay empty."))
+				Text(.localized("The app and its extensions share data through this. If your certificate doesn't allow it, the fix uses one that it does. Try it if widgets or Top Shelf stay empty. On Apple TV, the app may also need an ID from the certificate. Only one app can use the certificate's own, so a unique one lets you install more."))
 			}
+		}
+	}
+	
+	private var _usesCertificateIdentifier: Bool {
+		guard
+			let certificate = _certificateIdentifier(),
+			let current = _temporaryOptions.appIdentifier ?? app.identifier
+		else {
+			return false
+		}
+		return current == certificate || current.hasPrefix(certificate + ".")
+	}
+	
+	@ViewBuilder
+	private func _groupPicker(_ allowed: [String]) -> some View {
+		Picker(selection: Binding(
+			get: { _sharedGroup(from: allowed) ?? "" },
+			set: { _temporaryOptions.sharedGroup = $0 }
+		)) {
+			ForEach(allowed, id: \.self) { group in
+				let user = _groupUses.last { $0.group == group && !$0.isFor(identifier: app.identifier, name: app.name) }
+				Text(verbatim: user.map { "\(group) (\($0.name ?? $0.identifier ?? "?"))" } ?? group)
+					.tag(group)
+			}
+		} label: {
+			Label(.localized("Group to Use"), systemImage: "externaldrive.badge.checkmark")
 		}
 	}
 	
@@ -333,7 +397,7 @@ extension SigningView {
 		if allowed.contains(name) {
 			return Text(.localized("Allowed by the certificate")).foregroundColor(.green)
 		}
-		if _temporaryOptions.fixSharedGroups, let group = allowed.first {
+		if _temporaryOptions.fixSharedGroups, let group = _sharedGroup(from: allowed) {
 			return Text(verbatim: "→ \(group)").foregroundColor(.green)
 		}
 		if allowed.isEmpty {
@@ -441,6 +505,9 @@ extension SigningView {
 		generator.impactOccurred()
 		_signingProgress = 0
 		_isSigning = true
+		if _temporaryOptions.fixSharedGroups {
+			_temporaryOptions.sharedGroup = _sharedGroup(from: _allowedGroups())
+		}
 		
 		FR.signPackageFile(
 			app,

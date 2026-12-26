@@ -104,7 +104,7 @@ private struct InstallPreviewContentView: View {
 	@ViewBuilder
 	private func _button() -> some View {
 		ZStack {
-			if viewModel.isCompleted {
+			if viewModel.isCompleted, task.appleTV == nil {
 				Button {
 					UIApplication.openApp(with: task.identifier)
 				} label: {

@@ -108,7 +108,7 @@ struct LibraryCellView: View {
 			titleVisibility: .visible
 		) {
 			Button(.localized("Install Current Version"), systemImage: "square.and.arrow.down") {
-				selectedInstallAppPresenting = AnyApp(base: app)
+				selectedInstallAppPresenting = AnyApp(base: app, appleTV: AppleTVCheck.isAppleTVApp(app))
 			}
 			if let update = _signedUpdateConfirmation {
 				Button(.localized("Download Update"), systemImage: "arrow.down.circle") {
@@ -182,13 +182,13 @@ extension LibraryCellView {
 		}
 		
 		if app.isSigned {
-			if let id = app.identifier {
+			if let id = app.identifier, !AppleTVCheck.isAppleTVApp(app) {
 				Button(.localized("Open"), systemImage: "app.badge.checkmark") {
 					UIApplication.openApp(with: id)
 				}
 			}
 			Button(.localized("Install"), systemImage: "square.and.arrow.down") {
-				selectedInstallAppPresenting = AnyApp(base: app)
+				selectedInstallAppPresenting = AnyApp(base: app, appleTV: AppleTVCheck.isAppleTVApp(app))
 			}
 			Button(.localized("Re-sign"), systemImage: "signature") {
 				selectedSigningAppPresenting = AnyApp(base: app)
@@ -198,7 +198,7 @@ extension LibraryCellView {
 			}
 		} else {
 			Button(.localized("Install"), systemImage: "square.and.arrow.down") {
-				selectedInstallAppPresenting = AnyApp(base: app)
+				selectedInstallAppPresenting = AnyApp(base: app, appleTV: AppleTVCheck.isAppleTVApp(app))
 			}
 			Button(.localized("Sign"), systemImage: "signature") {
 				selectedSigningAppPresenting = AnyApp(base: app)
@@ -234,7 +234,7 @@ extension LibraryCellView {
 				}
 			} else if app.isSigned {
 				Button {
-					selectedInstallAppPresenting = AnyApp(base: app)
+					selectedInstallAppPresenting = AnyApp(base: app, appleTV: AppleTVCheck.isAppleTVApp(app))
 				} label: {
 					FRExpirationPillView(
 						title: .localized("Install"),

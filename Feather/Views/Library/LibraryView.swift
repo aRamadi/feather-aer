@@ -188,9 +188,13 @@ struct LibraryView: View {
 				LibraryInfoView(app: app.base)
 			}
 			.sheet(item: $_selectedInstallAppPresenting) { app in
-				InstallPreviewView(app: app.base, isSharing: app.archive)
-					.presentationDetents([.height(200)])
-					.presentationDragIndicator(.visible)
+				if app.appleTV {
+					AppleTVInstallView(app: app.base)
+				} else {
+					InstallPreviewView(app: app.base, isSharing: app.archive)
+						.presentationDetents([.height(200)])
+						.presentationDragIndicator(.visible)
+				}
 			}
 			.fullScreenCover(item: $_selectedSigningAppPresenting) { app in
 				SigningView(app: app.base)
@@ -241,7 +245,7 @@ struct LibraryView: View {
 			}
 			.onReceive(NotificationCenter.default.publisher(for: Notification.Name("Feather.installApp"))) { _ in
 				if let latest = _signedApps.first {
-					_selectedInstallAppPresenting = AnyApp(base: latest)
+					_selectedInstallAppPresenting = AnyApp(base: latest, appleTV: AppleTVCheck.isAppleTVApp(latest))
 				}
 			}
 			.onChange(of: _editMode) { mode in

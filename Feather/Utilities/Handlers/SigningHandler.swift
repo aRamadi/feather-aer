@@ -73,7 +73,8 @@ final class SigningHandler: NSObject {
 		
 		try await _modifyDict(using: infoDictionary, with: _options, to: movedAppPath)
 		
-		if let icon = appIcon {
+		// Apple TV icons are layered, and not something we can make from a picture.
+		if let icon = appIcon, !AppleTVCheck.isAppleTVApp(infoDictionary) {
 			try await _modifyDict(using: infoDictionary, for: icon, to: movedAppPath)
 		}
 		
@@ -88,7 +89,7 @@ final class SigningHandler: NSObject {
 		try await _removePresetFiles(for: movedAppPath)
 		try await _removeWatchIfNeeded(for: movedAppPath)
 		
-		if _options.experiment_supportLiquidGlass {
+		if _options.experiment_supportLiquidGlass, !AppleTVCheck.isAppleTVApp(infoDictionary) {
 			try await _locateMachosAndChangeToSDK26(for: movedAppPath)
 		}
 		
@@ -201,7 +202,8 @@ extension SigningHandler {
 		if options.appAppearance != .default {
 			infoDictionary.setObject(options.appAppearance.rawValue, forKey: "UIUserInterfaceStyle" as NSCopying)
 		}
-		if options.minimumAppRequirement != .default {
+		// These are iOS versions.
+		if options.minimumAppRequirement != .default, !AppleTVCheck.isAppleTVApp(infoDictionary) {
 			infoDictionary.setObject(options.minimumAppRequirement.rawValue, forKey: "MinimumOSVersion" as NSCopying)
 		}
 		

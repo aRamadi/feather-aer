@@ -46,6 +46,7 @@ extension Storage {
 struct AnyApp: Identifiable {
 	let base: AppInfoPresentable
 	var archive: Bool = false
+	var appleTV: Bool = false
 	
 	var id: String {
 		base.uuid ?? UUID().uuidString

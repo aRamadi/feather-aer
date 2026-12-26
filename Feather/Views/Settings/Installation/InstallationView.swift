@@ -36,6 +36,14 @@ struct InstallationView: View {
 			} else if _installationMethod == 1 {
 				TunnelView()
 			}
+			
+			Section {
+				NavigationLink(destination: AppleTVView()) {
+					Label(.localized("Apple TV"), systemImage: "appletv")
+				}
+			} footer: {
+				Text(.localized("Pair an Apple TV to install tvOS apps on it over Wi-Fi. This works with either installation type."))
+			}
 		}
 		.onChange(of: _installationMethod) { newValue in
 			guard newValue == 1 else { return }

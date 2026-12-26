@@ -4,6 +4,7 @@
 //
 
 import SwiftUI
+import IDeviceSwift
 import NimbleExtensions
 
 @MainActor
@@ -27,16 +28,17 @@ final class InstallManager: ObservableObject {
 	func install(
 		_ app: AppInfoPresentable,
 		isSharing: Bool,
+		appleTV: AppleTVRecord? = nil,
 		onBlocked: @escaping () -> Void
 	) -> InstallTask? {
-		if let existing = installs.first(where: { $0.app.uuid == app.uuid && $0.isSharing == isSharing }) {
+		if let existing = installs.first(where: { $0.app.uuid == app.uuid && $0.isSharing == isSharing && $0.appleTV?.id == appleTV?.id }) {
 			if existing.isActive && !existing.isWaitingForPrompt {
 				return existing
 			}
 			existing.stop()
 		}
 		
-		let task = InstallTask(app: app, isSharing: isSharing)
+		let task = InstallTask(app: app, isSharing: isSharing, appleTV: appleTV)
 		let active = installs.filter { $0.isActive }
 		
 		// Feather quits at the end of an update, which would cut off the others.

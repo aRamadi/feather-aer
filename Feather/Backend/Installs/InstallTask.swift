@@ -20,6 +20,8 @@ final class InstallTask: ObservableObject, Identifiable {
 	let identifier: String
 	let isSharing: Bool
 	let isSelfUpdate: Bool
+	/// Where it's going, if not to this device.
+	let appleTV: AppleTVRecord?
 	let viewModel: InstallerStatusViewModel
 	
 	/// Nothing is left to show, so the sheet should close.
@@ -37,17 +39,18 @@ final class InstallTask: ObservableObject, Identifiable {
 	private var _status: AnyCancellable?
 	private weak var _webview: SFSafariViewController?
 	
-	init(app: AppInfoPresentable, isSharing: Bool) {
+	init(app: AppInfoPresentable, isSharing: Bool, appleTV: AppleTVRecord? = nil) {
 		let defaults = UserDefaults.standard
 		self.app = app
 		self.name = app.name ?? .localized("Unknown")
 		self.identifier = app.identifier ?? ""
 		self.isSharing = isSharing
-		self._isIdevice = defaults.integer(forKey: "Feather.installationMethod") == 1
+		self.appleTV = appleTV
+		self._isIdevice = appleTV == nil && defaults.integer(forKey: "Feather.installationMethod") == 1
 		self._serverMethod = defaults.integer(forKey: "Feather.serverMethod")
 		self._useShareSheet = defaults.bool(forKey: "Feather.useShareSheetForArchiving")
-		self.isSelfUpdate = !isSharing && !_isIdevice && SelfUpdate.isCurrentApp(app)
-		self.viewModel = InstallerStatusViewModel(isIdevice: _isIdevice)
+		self.isSelfUpdate = appleTV == nil && !isSharing && !_isIdevice && SelfUpdate.isCurrentApp(app)
+		self.viewModel = InstallerStatusViewModel(isIdevice: _isIdevice || appleTV != nil)
 	}
 	
 	/// Whether iOS, or we, are still working on it.
@@ -132,6 +135,8 @@ final class InstallTask: ObservableObject, Identifiable {
 				}
 			}
 			stop()
+		} else if let appleTV {
+			try await _install(packageUrl, on: appleTV)
 		} else if _isIdevice {
 			let proxy = InstallationProxy(viewModel: viewModel)
 			try await proxy.install(at: packageUrl, suspend: SelfUpdate.isCurrentApp(app))
@@ -154,6 +159,28 @@ final class InstallTask: ObservableObject, Identifiable {
 		}
 	}
 	
+	private func _install(_ package: URL, on appleTV: AppleTVRecord) async throws {
+		viewModel.status = .connecting
+		
+		let installer = AppleTVInstaller { [weak viewModel = self.viewModel] progress in
+			DispatchQueue.main.async {
+				guard let viewModel, !viewModel.isCompleted else { return }
+				switch progress {
+				case .sending(let value):
+					if case .connecting = viewModel.status { viewModel.status = .sendingPayload }
+					viewModel.uploadProgress = value
+				case .installing(let value):
+					if case .sendingPayload = viewModel.status { viewModel.status = .installing }
+					viewModel.installProgress = value
+				}
+			}
+		}
+		try await installer.install(package, on: appleTV, hostName: AppleTVStore.shared.hostName)
+		
+		viewModel.installProgress = 1
+		viewModel.status = .completed(.success(()))
+	}
+	
 	/// Ports are picked at random, so with several installs one may be in use.
 	private func _makeInstaller() throws -> ServerInstaller {
 		for _ in 0..<4 {
@@ -174,7 +201,7 @@ final class InstallTask: ObservableObject, Identifiable {
 		case .sendingPayload:
 			_promptTimeout?.cancel()
 			_closeWebview()
-		case .installing where !_isIdevice:
+		case .installing where !_isIdevice && appleTV == nil:
 			_pollProgress()
 		case .completed, .broken:
 			_polling?.cancel()

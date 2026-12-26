@@ -52,7 +52,7 @@ private struct InstallPillView: View {
 					FRAppIconView(app: task.app, size: 28)
 					
 					VStack(alignment: .leading, spacing: 1) {
-						Text(verbatim: task.name)
+						Text(verbatim: task.appleTV.map { "\(task.name) → \($0.name)" } ?? task.name)
 							.font(.subheadline.weight(.medium))
 							.lineLimit(1)
 						Label(viewModel.statusLabel, systemImage: viewModel.statusImage)

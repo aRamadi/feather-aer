@@ -1,73 +1,112 @@
-[![GitHub Release](https://img.shields.io/github/v/release/claration/Feather?include_prereleases)](https://github.com/claration/Feather/releases)
-[![GitHub Downloads (all assets, all releases)](https://img.shields.io/github/downloads/claration/Feather/total)](https://github.com/claration/Feather/releases)
-[![GitHub License](https://img.shields.io/github/license/claration/Feather?color=%23C96FAD)](https://github.com/claration/Feather/blob/main/LICENSE)
-[![Sponsor Me](https://img.shields.io/static/v1?label=Sponsor&message=%E2%9D%A4&logo=GitHub&color=%23fe8e86)](https://github.com/sponsors/khcrysalis)
-
 <div align="center">
 
 <img title="Feather" alt="Feather" height="180" src="landing.png">
 
-Sideloading app meant for developer certificates.
+# Feather AER
+
+A personal fork of [Feather](https://github.com/claration/feather), the on-device signer and installer for developer certificates.
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="demo-dark.png"><source media="(prefers-color-scheme: light)" srcset="demo-light.png"><img alt="Feather" src="demo-light.png"></picture></p>
 
-
 </div>
 
-## Features
+This fork isn't affiliated with Feather's developers. Please report problems with it here, not to them.
 
-- User friendly, and clean UI.
-- Sign and install applications.
-- Supports [AltStore](https://faq.altstore.io/distribute-your-apps/make-a-source#apps) repositories.
-- View detailed information about apps and your certificates.
-- Configurable signing options mainly for modifying the app, such as appearance and allowing support for the files app.
-  - This includes patching apps for compatibility and Liquid Glass.
-- Tweak support for advanced users, using [Ellekit](https://github.com/tealbathingsuit/ellekit) for injection. 
-  - Supports injecting `.deb` and `.dylib` files.
-- Actively maintained: always ensuring most apps get installed properly.
-- No tracking or analytics, ensuring user privacy.
-- Of course, open source and free.
+## What's different
+
+### Apple TV
+
+- **Install tvOS apps over Wi-Fi.** Pair an Apple TV with the code on its screen, then install to it from the Library. It doesn't need a computer or a VPN.
+- **tvOS apps are detected automatically.** Only certificates with a tvOS profile are offered when signing them.
+- **Checks before installing.** Feather warns you if the app's profile has expired, isn't for tvOS, or doesn't include that Apple TV.
+- **Apple TV icons** are shown in their own wide shape.
+
+### Installing
+
+- **Fully Local works again.** It relied on backloop.dev, whose certificate was revoked. Feather now makes its own local certificate on your device, which you install and trust once. You can also use a certificate for your own domain.
+- **Installs run in the background.** Swipe the install sheet away and carry on. Each install shows its progress in a pill, and several can run at once.
+- **Feather can update itself.** Import a newer build, sign it, and install it over the copy you're using without losing your data. It never checks for updates by itself.
+
+### Signing
+
+- **Use Certificate's Bundle ID** signs an app with the identifier its profile was made for, which features such as push notifications need.
+- **Signing progress** is shown as a percentage.
+
+### Other changes
+
+- The donation card is gone from Settings, and the version is labelled AER.
+
+The code is on the [`local-certificate`](https://github.com/aRamadi/feather-aer/tree/local-certificate) branch. `main` follows the original Feather, apart from this page.
+
+> [!NOTE]
+> Apple TV support is new and hasn't been tested much on real devices.
 
 ## Download
 
-Visit [releases](https://github.com/claration/Feather/releases) and get the latest `.ipa`.
+There are no releases yet. Builds are on the [Actions page](https://github.com/aRamadi/feather-aer/actions/workflows/build_ipa.yml):
 
-<a href="https://celloserenity.github.io/altdirect/?url=https://raw.githubusercontent.com/claration/Feather/refs/heads/main/app-repo.json" target="_blank">
-   <img src="https://github.com/CelloSerenity/altdirect/blob/main/assets/png/AltSource_Blue.png?raw=true" alt="Add AltSource" width="200">
-</a>
-<a href="https://github.com/claration/Feather/releases/latest/download/Feather.ipa" target="_blank">
-   <img src="https://github.com/CelloSerenity/altdirect/blob/main/assets/png/Download_Blue.png?raw=true" alt="Download .ipa" width="200">
-</a>
+1. Sign in to GitHub and open the latest successful build.
+2. Download the file under **Artifacts** and unzip it to get `Feather.ipa`.
+3. Sign it with your own certificate. The builds aren't signed for any device.
 
-## Translating
+## Setup
 
-Feather now has translation support, all localizations are located in `Feather/Resources/Localizable.xcstrings`.
+### Fully Local
 
-To add a new language, open Xcode and use the interface to add/contribute to languages.
+1. In Feather, open **Settings > Installation** and tap **Install Local Certificate**. Allow the download in Safari.
+2. In the iPhone's Settings app, open **Profile Downloaded** and install it.
+3. Go to **General > About > Certificate Trust Settings** and turn on **Feather Local Root CA**.
 
-To properly contribute and test potentially test localizations, you can head over to the [contributing guide](./CONTRIBUTING.md).
+The certificate is made on your device and only works for localhost addresses.
 
-## Sponsors
+### Apple TV
 
-| Thanks to all my [sponsors](https://github.com/sponsors/claration)!! |
-|:--------------------------------------------------------------------:|
-| <img src="https://sponsors.claration.dev/sponsors.png">              |
-| _**"samara is cute" - Vendicated**_                                  |
+You need a certificate with a tvOS profile that includes your Apple TV's UDID. One for iPhone only won't work.
 
-## Acknowledgements
+1. On the Apple TV, open **Settings > Remotes and Devices > Remote App and Devices** and stay on that screen.
+2. In Feather, open **Settings > Installation > Apple TV**, tap your Apple TV and enter its code.
+3. Tap the paired Apple TV if you need to copy its UDID.
+4. Import and sign a tvOS app, tap **Install**, and choose the Apple TV.
 
-- [Samara](https://github.com/claration) - The maker
-- [idevice](https://github.com/jkcoxson/idevice) - Backend for builds with this included, used for communication with `installd`.
-- [*.backloop.dev](https://backloop.dev/) - localhost with public CA signed SSL certificate
+### Updating Feather
+
+1. Import the new `Feather.ipa` into Feather and start signing it, with the same certificate as the copy you're using.
+2. Tap **Identifier > Update This Copy of Feather**, then save and sign.
+3. Install it, and leave Feather open until it closes by itself.
+
+## Also in Feather
+
+- Sign and install apps on your device, with no tracking or analytics.
+- Supports [AltStore](https://faq.altstore.io/distribute-your-apps/make-a-source#apps) repositories.
+- Change an app's name, icon, identifier, appearance and other options when signing.
+- Inject `.deb` and `.dylib` tweaks, using [Ellekit](https://github.com/tealbathingsuit/ellekit).
+
+## Building
+
+You need a Mac with Xcode 26.
+
+```bash
+git clone -b local-certificate https://github.com/aRamadi/feather-aer.git
+cd feather-aer
+make iphoneos
+```
+
+The IPA is saved as `packages/Feather.ipa`.
+
+## Credits
+
+This is a fork of [Feather](https://github.com/claration/feather) by [Samara](https://github.com/claration) and its contributors, who made nearly all of it. If you like the app, please [sponsor them](https://github.com/sponsors/claration).
+
+- [Ksign](https://github.com/Nyasami/Ksign) - The idea for signing with the certificate's bundle ID.
+- [idevice](https://github.com/jkcoxson/idevice) - Backend for builds with this included, used for communication with `installd`, and for pairing with and installing to an Apple TV.
 - [Vapor](https://github.com/vapor/vapor) - A server-side Swift HTTP web framework.
 - [Zsign](https://github.com/zhlynn/zsign) - Allowing to sign on-device, reimplimented to work on other platforms such as iOS.
+- [Zsign-Package](https://github.com/khcrysalis/Zsign-Package) and [IDeviceKit](https://github.com/khcrysalis/IDeviceKit) - Swift packages for Zsign and idevice, included here with changes. The local certificate is also based on unfinished work from the Feather repository.
 - [LiveContainer](https://github.com/LiveContainer/LiveContainer) - Fixes/some help
 - [Nuke](https://github.com/kean/Nuke) - Image caching.
 - [Asspp](https://github.com/Lakr233/Asspp) - Some code for setting up the http server.
 - [plistworker](https://github.com/palera1n/plistworker) - Hosted on https://api.palera.in, This repository is the new repository for plistserver (now plistworker), the original repository is going to be abandoned due to the current owner not wanting to transfer because of the stars, even though I asked them to fork it in the first place, and it being primarily used for [Feather](https://github.com/claration/feather)'s userbase.
 
-## License 
+## License
 
-This project is licensed under the GPL-3.0 license. You can see the full details of the license [here](https://github.com/claration/Feather/blob/main/LICENSE). It's under this specific license because I wanted to make a project that is transparent to the user thats related to certificate paired sideloading, before this project there weren't any open source projects that filled in this gap.
-
-By contributing to this project, you agree to license your code under the GPL-3.0 license as well (including agreeing to license exceptions), ensuring that your work, like all other contributions, remains freely accessible and open.
+Licensed under the GPL-3.0, like the original. See [LICENSE](../LICENSE).

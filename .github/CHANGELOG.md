@@ -2,6 +2,10 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.12.2
+
+- The signing screen lists an app's extensions, such as widgets and Top Shelf, and shows whether each gets your certificate's profile.
+
 ## 2.12.1
 
 - Add Profile to Extensions, in signing Properties, puts your certificate's profile in widgets, Top Shelf and other extensions. Some need it to find the data they share with the app.

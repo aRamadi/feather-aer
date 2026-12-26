@@ -23,6 +23,7 @@ struct SigningView: View {
 	@State private var _signingProgress = 0.0
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
+	@State private var _extensions: [AppExtension] = []
 	
 	// MARK: Fetch
 	@FetchRequest(
@@ -74,6 +75,7 @@ struct SigningView: View {
 			Form {
 				_customizationOptions(for: app)
 				_cert()
+				_extensionsSection()
 				_customizationProperties(for: app)
 				
 				// horrible
@@ -151,6 +153,10 @@ struct SigningView: View {
 			.animation(.smooth, value: _isSigning)
 		}
 		.onAppear {
+			if let url = Storage.shared.getAppDirectory(for: app) {
+				_extensions = AppExtension.all(in: url)
+			}
+			
 			// ppq protection
 			if
 				_optionsManager.options.ppqProtection,
@@ -249,6 +255,41 @@ extension SigningView {
 		} footer: {
 			if _isAppleTVApp {
 				Text(.localized("This is an Apple TV app, so only certificates with a tvOS profile are shown."))
+			}
+		}
+	}
+	
+	@ViewBuilder
+	private func _extensionsSection() -> some View {
+		if !_extensions.isEmpty {
+			let hasProfile = _temporaryOptions.addProfileToExtensions && !_temporaryOptions.removeProvisioning
+			
+			NBSection(.localized("Extensions")) {
+				ForEach(_extensions) { item in
+					HStack {
+						Label {
+							VStack(alignment: .leading, spacing: 2) {
+								Text(verbatim: item.name)
+								Text(verbatim: item.identifier(replacing: app.identifier, with: _temporaryOptions.appIdentifier))
+									.font(.caption)
+									.foregroundStyle(.secondary)
+									.lineLimit(1)
+									.truncationMode(.middle)
+							}
+						} icon: {
+							Image(systemName: "puzzlepiece.extension")
+						}
+						Spacer()
+						Text(hasProfile ? .localized("Profile Inside") : .localized("No Profile"))
+							.font(.footnote)
+							.foregroundStyle(.secondary)
+					}
+				}
+				
+				Toggle(.localized("Add Profile to Extensions"), systemImage: "doc.badge.plus", isOn: $_temporaryOptions.addProfileToExtensions)
+					.disabled(_temporaryOptions.removeProvisioning)
+			} footer: {
+				Text(.localized("Extensions are always signed with the app's certificate and entitlements. Some also need its profile inside them to find the data they share with the app. Turn it off if the app won't install."))
 			}
 		}
 	}

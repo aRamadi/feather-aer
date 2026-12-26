@@ -34,22 +34,9 @@ enum SharedGroups {
 	}
 	
 	private static func _executables(in app: URL) -> [URL] {
-		let bundles = [app] + ["PlugIns", "Extensions"].flatMap { folder in
-			(try? FileManager.default.contentsOfDirectory(
-				at: app.appendingPathComponent(folder),
-				includingPropertiesForKeys: nil
-			)) ?? []
-		}.filter { $0.pathExtension == "appex" }
-		
-		return bundles.compactMap { bundle in
-			guard
-				let info = NSDictionary(contentsOf: bundle.appendingPathComponent("Info.plist")),
-				let name = info["CFBundleExecutable"] as? String
-			else {
-				return nil
-			}
-			return bundle.appendingPathComponent(name)
-		}
+		let name = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist"))?["CFBundleExecutable"] as? String
+		return [name.map { app.appendingPathComponent($0) }].compactMap { $0 }
+			+ AppExtension.all(in: app).compactMap(\.executable)
 	}
 	
 	/// Whole strings such as `group.com.example.app`.

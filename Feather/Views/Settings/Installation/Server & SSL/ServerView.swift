@@ -16,7 +16,7 @@ struct ServerView: View {
 	@AppStorage("Feather.serverMethod") private var _serverMethod: Int = 0
 	@AppStorage(ServerInstaller.useCustomDomainKey) private var _useCustomDomain: Bool = true
 	
-	@AppStorage(ServerInstaller.payloadOverHTTPSKey) private var _payloadOverHTTPS: Bool = false
+	@AppStorage(ServerInstaller.compatibleKey) private var _compatible: Bool = false
 	
 	@State private var _customDomain: String?
 	@State private var _isTrusted: Bool?
@@ -45,13 +45,13 @@ struct ServerView: View {
 				.disabled(_serverMethod != 1)
 			}
 			
+			Section {
+				Toggle(.localized("Compatible Installs"), systemImage: "tortoise", isOn: $_compatible)
+			} footer: {
+				Text(.localized("Packages the whole app before sending it, and only uses HTTPS in Fully Local. It's slower and needs more space, so only turn this on if installs fail or get stuck."))
+			}
+			
 			if _serverMethod == 0 {
-				Section {
-					Toggle(.localized("Send Apps Over HTTPS"), systemImage: "lock", isOn: $_payloadOverHTTPS)
-				} footer: {
-					Text(.localized("Slower, and rarely needed. Apps only go from Feather to iOS on this device, and iOS checks their signature either way. Turn this on if installs get stuck."))
-				}
-				
 				if let _customDomain {
 					Section {
 						Toggle(.localized("Use Custom Domain"), systemImage: "globe", isOn: $_useCustomDomain)

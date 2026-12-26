@@ -20,6 +20,8 @@ final class ArchiveHandler: NSObject {
 	
 	private var _app: AppInfoPresentable
 	private let _uniqueWorkDir: URL
+	/// Where it works. Whoever uses this removes it when done.
+	var directory: URL { _uniqueWorkDir }
 	
 	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) {
 		self.viewModel = viewModel
@@ -42,6 +44,20 @@ final class ArchiveHandler: NSObject {
 		
 		try _fileManager.copyItem(at: appUrl, to: movedAppURL)
 		_payloadUrl = payloadUrl
+	}
+	
+	/// A package read straight from the app's files, without writing it out.
+	func livePackage() async throws -> LivePackage {
+		guard let payloadUrl = _payloadUrl else {
+			throw SigningFileHandlerError.appNotFound
+		}
+		
+		let viewModel = viewModel
+		return try await Task.detached(priority: .userInitiated) {
+			try LivePackage(folder: payloadUrl) { progress in
+				Task { @MainActor in viewModel.packageProgress = progress }
+			}
+		}.value
 	}
 	
 	func archive() async throws -> URL {

@@ -20,7 +20,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 	let port = Int.random(in: 4000...8000)
 	private var _needsShutdown = false
 	
-	var packageUrl: URL?
+	var package: LivePackage?
 	/// Set when installing over ourselves.
 	var selfUpdate: SelfUpdateHandOff?
 	var app: AppInfoPresentable
@@ -60,7 +60,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 		guard
 			_server != nil,
 			getServerMethod() == 0,
-			!UserDefaults.standard.bool(forKey: Self.payloadOverHTTPSKey)
+			!UserDefaults.standard.bool(forKey: Self.compatibleKey)
 		else {
 			return
 		}
@@ -121,7 +121,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 	}
 	
 	private func _sendPayload(_ req: Request) -> Response {
-		guard let packageUrl = packageUrl else {
+		guard let package else {
 			return Response(status: .notFound)
 		}
 		
@@ -129,13 +129,10 @@ class ServerInstaller: Identifiable, ObservableObject {
 		
 		// Asking for just the size doesn't count as downloading it.
 		let selfUpdate = req.method == .GET ? self.selfUpdate : nil
-		let range = Self._requestedRange(req, of: packageUrl)
+		let range = Self._requestedRange(req, size: package.size)
 		selfUpdate?.began(range)
 		
-		return req.fileio.streamFile(
-			at: packageUrl.path,
-			chunkSize: 1024 * 1024
-		) { result in
+		return package.response(to: req, range: range) { result in
 			if case .success = result {
 				selfUpdate?.ended(range, delivered: true)
 			} else {
@@ -151,9 +148,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 		}
 	}
 	
-	nonisolated private static func _requestedRange(_ req: Request, of file: URL) -> Range<Int> {
-		let size = packageSize(file)
-		
+	nonisolated private static func _requestedRange(_ req: Request, size: Int) -> Range<Int> {
 		guard
 			let header = req.headers.range,
 			header.unit == .bytes,
@@ -172,11 +167,6 @@ class ServerInstaller: Identifiable, ObservableObject {
 			let lower = min(max(start, 0), size)
 			return lower..<max(lower, min(end + 1, size))
 		}
-	}
-	
-	nonisolated static func packageSize(_ file: URL) -> Int {
-		let attributes = try? FileManager.default.attributesOfItem(atPath: file.path)
-		return (attributes?[.size] as? NSNumber)?.intValue ?? 0
 	}
 	
 	/// Throws if iOS would be unable to install from this server. Without this

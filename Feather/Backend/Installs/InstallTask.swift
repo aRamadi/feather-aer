@@ -32,7 +32,7 @@ final class InstallTask: ObservableObject, Identifiable {
 	private let _useShareSheet: Bool
 	
 	private var _installer: ServerInstaller?
-	private var _packageUrl: URL?
+	private var _workDirectory: URL?
 	private var _work: Task<Void, Never>?
 	private var _polling: Task<Void, Never>?
 	private var _promptTimeout: Task<Void, Never>?
@@ -119,9 +119,20 @@ final class InstallTask: ObservableObject, Identifiable {
 	
 	private func _install() async throws {
 		let handler = ArchiveHandler(app: app, viewModel: viewModel)
+		_workDirectory = handler.directory
 		try await handler.move()
+		
+		// iOS downloads it from us, so there's usually no need to write a package first.
+		if !isSharing, appleTV == nil, !_isIdevice {
+			let package = UserDefaults.standard.bool(forKey: ServerInstaller.compatibleKey)
+				? try await LivePackage(file: handler.archive())
+				: try await handler.livePackage()
+			try Task.checkCancellation()
+			try _serve(package)
+			return
+		}
+		
 		let packageUrl = try await handler.archive()
-		_packageUrl = packageUrl
 		try Task.checkCancellation()
 		
 		if isSharing {
@@ -140,23 +151,23 @@ final class InstallTask: ObservableObject, Identifiable {
 		} else if _isIdevice {
 			let proxy = InstallationProxy(viewModel: viewModel)
 			try await proxy.install(at: packageUrl, suspend: SelfUpdate.isCurrentApp(app))
-		} else {
-			let installer = try _makeInstaller()
-			try installer.checkReady()
-			installer.packageUrl = packageUrl
-			
-			if isSelfUpdate {
-				let app = app
-				installer.selfUpdate = SelfUpdateHandOff(
-					size: ServerInstaller.packageSize(packageUrl)
-				) {
-					SelfUpdate.finish(app)
-				}
-			}
-			
-			_installer = installer
-			viewModel.status = .ready
 		}
+	}
+	
+	private func _serve(_ package: LivePackage) throws {
+		let installer = try _makeInstaller()
+		try installer.checkReady()
+		installer.package = package
+		
+		if isSelfUpdate {
+			let app = app
+			installer.selfUpdate = SelfUpdateHandOff(size: package.size) {
+				SelfUpdate.finish(app)
+			}
+		}
+		
+		_installer = installer
+		viewModel.status = .ready
 	}
 	
 	private func _install(_ package: URL, on appleTV: AppleTVRecord) async throws {
@@ -300,7 +311,7 @@ final class InstallTask: ObservableObject, Identifiable {
 		_closeWebview()
 		_installer = nil
 		
-		if !isSharing, let directory = _packageUrl?.deletingLastPathComponent() {
+		if !isSharing, let directory = _workDirectory {
 			try? FileManager.default.removeItem(at: directory)
 		}
 		

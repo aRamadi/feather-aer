@@ -113,6 +113,18 @@ final class SigningHandler: NSObject {
 			try await _mergeEntitlements(for: movedAppPath, with: _options)
 		}
 		
+		if _options.signingOption == .default, let appCertificate {
+			if _options.forceSharedGroups {
+				try _forceSharedGroups(for: movedAppPath, with: appCertificate)
+			} else if _options.fixSharedGroups {
+				try _fixSharedGroups(
+					for: movedAppPath,
+					with: appCertificate,
+					isAppleTV: AppleTVCheck.isAppleTVApp(infoDictionary)
+				)
+			}
+		}
+		
 		onProgress?(0.1)
 		let handler = ZsignHandler(appUrl: movedAppPath, options: _options, cert: appCertificate)
 		handler.onProgress = { [onProgress] in onProgress?(0.1 + $0 * 0.88) }
@@ -457,6 +469,37 @@ extension SigningHandler {
 			.appendingPathExtension("plist")
 		try file.xml().write(to: fitted, options: .atomic)
 		_options.appEntitlementsFile = fitted
+	}
+	
+	/// What the app is going to be signed with.
+	private func _entitlements(with certificate: CertificatePair) throws -> EntitlementsFile {
+		if let url = _options.appEntitlementsFile {
+			return try EntitlementsFile(data: Data(contentsOf: url))
+		}
+		return EntitlementsFile(certificate: certificate) ?? EntitlementsFile([:])
+	}
+	
+	private func _fixSharedGroups(for app: URL, with certificate: CertificatePair, isAppleTV: Bool) throws {
+		try SharedGroupsFix.add(
+			to: app,
+			library: Bundle.main.url(forResource: isAppleTV ? "SharedGroupsFix-tvos" : "SharedGroupsFix-ios", withExtension: "z"),
+			groups: SharedGroupsFix.usableGroups(in: _entitlements(with: certificate).values)
+		)
+	}
+	
+	/// Signs with the app's own groups, even if the certificate doesn't allow them.
+	private func _forceSharedGroups(for app: URL, with certificate: CertificatePair) throws {
+		let groups = SharedGroups.find(in: app).map(\.name)
+		guard !groups.isEmpty else { throw SharedGroupsFix.Failure.noGroupFound }
+		
+		var file = try _entitlements(with: certificate)
+		file.values[SharedGroups.key] = groups
+		
+		let url = _uniqueWorkDir
+			.appendingPathComponent(UUID().uuidString)
+			.appendingPathExtension("plist")
+		try file.xml().write(to: url, options: .atomic)
+		_options.appEntitlementsFile = url
 	}
 	
 	// shit ass code

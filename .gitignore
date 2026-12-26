@@ -5,4 +5,5 @@ Payload
 xcuserdata/
 deps
 cert.json
+Feather/Resources/SharedGroupsFix-*.z
 _build

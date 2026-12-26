@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.13.0
+
+- Fix Shared App Data, in signing Properties, makes an app and its extensions share data through a group your certificate allows. Try it if widgets or Top Shelf stay empty after signing.
+- Force the App's Shared Groups, for testing, signs with the app's own groups even if your certificate doesn't allow them.
+
 ## 2.12.2
 
 - The signing screen lists an app's extensions, such as widgets and Top Shelf, and shows whether each gets your certificate's profile.

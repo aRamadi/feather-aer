@@ -172,6 +172,24 @@ struct SigningOptionsView: View {
 			Text(.localized("This option merges entitlements with the embedded entitlements from the app you're signing."))
 		}
 		
+		NBSection(.localized("Shared App Data")) {
+			_toggle(
+				.localized("Fix Shared App Data"),
+				systemImage: "square.on.square.dashed",
+				isOn: $options.fixSharedGroups,
+				temporaryValue: temporaryOptions?.fixSharedGroups
+			).disabled(options.forceSharedGroups)
+			
+			_toggle(
+				.localized("Force the App's Shared Groups"),
+				systemImage: "exclamationmark.triangle",
+				isOn: $options.forceSharedGroups,
+				temporaryValue: temporaryOptions?.forceSharedGroups
+			).disabled(options.fixSharedGroups)
+		} footer: {
+			Text(.localized("Fix makes the app and its extensions share data through a group your certificate allows. Try it if widgets or Top Shelf stay empty. Apps you fix with the same certificate can share some settings.\n\nForce signs with the app's own groups instead, for testing. The app won't install if your certificate doesn't allow them."))
+		}
+		
 		Section {
 			_toggle(
 				.localized("Add Profile to Extensions"),

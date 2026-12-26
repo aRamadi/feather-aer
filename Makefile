@@ -15,6 +15,7 @@ clean:
 
 $(PLATFORMS):
 	rm -rf _build
+	./SharedGroupsFix/build.sh
 
 	@if [ "$@" = "iphoneos" ]; then \
 		DEST="generic/platform=iOS"; \

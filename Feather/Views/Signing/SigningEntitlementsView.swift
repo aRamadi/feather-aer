@@ -24,6 +24,8 @@ struct SigningEntitlementsView: View {
 	@State private var _presetName = ""
 	@State private var _isAddingCustom = false
 	@State private var _customKey = ""
+	/// `nil` while it's still looking.
+	@State private var _groups: [SharedGroups.Group]?
 	
 	// MARK: Body
 	var body: some View {
@@ -41,6 +43,7 @@ struct SigningEntitlementsView: View {
 			}
 			
 			_entitlements(refused: refused)
+			_groupsSection()
 			_presetsSection()
 			_startFromSection()
 		}
@@ -48,6 +51,13 @@ struct SigningEntitlementsView: View {
 			ToolbarItem(placement: .topBarTrailing) { _addMenu() }
 		}
 		.onAppear(perform: _load)
+		.task {
+			guard _groups == nil else { return }
+			let url = Storage.shared.getAppDirectory(for: app)
+			_groups = await Task.detached(priority: .userInitiated) {
+				url.map { SharedGroups.find(in: $0) } ?? []
+			}.value
+		}
 		.onChange(of: _file) { _ in _store() }
 		.sheet(isPresented: $_isImporting) {
 			FileImporterRepresentableView(
@@ -169,6 +179,44 @@ extension SigningEntitlementsView {
 		case let text as String: text
 		case let list as [String]: list.isEmpty ? .localized("Empty") : list.joined(separator: "\n")
 		default: String(describing: value)
+		}
+	}
+	
+	@ViewBuilder
+	private func _groupsSection() -> some View {
+		NBSection(.localized("The App's Shared Groups")) {
+			if let _groups {
+				if _groups.isEmpty {
+					Text(.localized("None found."))
+						.foregroundStyle(.secondary)
+				}
+				ForEach(_groups) { group in
+					_groupRow(group)
+				}
+			} else {
+				ProgressView()
+			}
+		} footer: {
+			Text(.localized("The app and its extensions share data through these. It only works if your certificate allows the same group, or the app looks for the one it was signed with."))
+		}
+	}
+	
+	@ViewBuilder
+	private func _groupRow(_ group: SharedGroups.Group) -> some View {
+		let isAllowed = _profile?.allows(group.name, for: SharedGroups.key) == true
+		
+		VStack(alignment: .leading, spacing: 2) {
+			Text(verbatim: group.name)
+				.font(.subheadline)
+				.textSelection(.enabled)
+			Text(isAllowed ? .localized("Allowed by the certificate") : .localized("Not allowed by the certificate"))
+				.font(.caption)
+				.foregroundStyle(isAllowed ? .green : .orange)
+			if group.isFromCode {
+				Text(.localized("Found in the app's code"))
+					.font(.caption)
+					.foregroundStyle(.secondary)
+			}
 		}
 	}
 	

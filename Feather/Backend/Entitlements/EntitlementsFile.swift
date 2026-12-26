@@ -104,6 +104,10 @@ struct EntitlementsFile: Equatable {
 		return result
 	}
 	
+	func allows(_ value: Any, for key: String) -> Bool {
+		Self._allows(values[key], value)
+	}
+	
 	private static func _allows(_ allowed: Any?, _ value: Any) -> Bool {
 		guard let allowed else { return false }
 		

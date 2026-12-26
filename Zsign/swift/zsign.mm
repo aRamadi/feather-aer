@@ -178,6 +178,7 @@ int zsign(
 	NSString *bundleversion,
 	bool adhoc,
 	bool excludeprovion,
+	bool provisionExtensions,
 	void(^progressHandler)(double progress),
 	void(^completionHandler)(BOOL success)
 ) {
@@ -225,6 +226,7 @@ int zsign(
 	
 	atimer.Reset();
 	ZBundle bundle;
+	bundle.m_bProvisionExtensions = provisionExtensions;
 	if (progressHandler) {
 		bundle.m_fnProgress = [progressHandler](double progress) { progressHandler(progress); };
 	}

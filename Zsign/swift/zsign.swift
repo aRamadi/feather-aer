@@ -58,6 +58,7 @@ public enum Zsign {
 	///   - customVersion: Custom version for the app bundle
 	///   - adhoc: If the app bundle should be signed using Adhoc (no signing identity)
 	///   - removeProvision: If `embedded.mobileprovision` should be excluded when signing
+	///   - provisionExtensions: If app extensions should get the provisioning file too
 	///   - progress: Called while signing with how much is done, from 0 to 1
 	/// - Returns: True if its successful
 	static public func sign(
@@ -71,6 +72,7 @@ public enum Zsign {
 		customVersion: String = "",
 		adhoc: Bool = false,
 		removeProvision: Bool = false,
+		provisionExtensions: Bool = false,
 		progress: ((Double) -> Void)? = nil,
 		completion: ((Bool) -> Void)? = nil
 	) -> Bool {
@@ -85,6 +87,7 @@ public enum Zsign {
 			customVersion,
 			adhoc,
 			removeProvision,
+			provisionExtensions,
 			progress,
 			completion.map { callback in
 				{ success in

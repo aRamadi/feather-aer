@@ -5,6 +5,15 @@
 
 import Foundation
 
+extension SharedGroups {
+	static func find(in app: URL) -> [Group] {
+		find(in: app) { executable in
+			LCGetMachOEntitlements(executable.path)
+				.flatMap { try? EntitlementsFile(data: $0) }?.values
+		}
+	}
+}
+
 extension EntitlementsFile {
 	/// What the certificate's profile allows, and what apps get unless they're edited.
 	init?(certificate: CertificatePair) {

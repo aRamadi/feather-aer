@@ -155,6 +155,17 @@ bool ZBundle::GetObjectsToSign(const string& strFolder, jvalue& jvInfo)
 
 bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 {
+	const bool bIsApp = strFolder == m_strAppFolder;
+	const bool bHasProvision = bIsApp || (m_bProvisionExtensions
+		&& ZFile::IsPathSuffix(strFolder, ".appex")
+		&& !m_pSignAsset->m_strProvData.empty());
+	if (!bIsApp && bHasProvision) { // before listing the files, so that it's one of them
+		if (!ZFile::WriteFileV(m_pSignAsset->m_strProvData, "%s/embedded.mobileprovision", strFolder.c_str())) {
+			ZLog::ErrorV(">>> Can't write embedded.mobileprovision! %s\n", strFolder.c_str());
+			return false;
+		}
+	}
+
 	set<string> setFiles;
 	ZFile::EnumFolder(strFolder.c_str(), true, NULL, [&](bool bFolder, const string& strPath) {
 		if (!bFolder) {
@@ -186,7 +197,7 @@ bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 	vector<pair<string, string>> arrHashes(arrFiles.size());
 	mutex mtxProgress;
 	ZUtil::RunInParallel(arrFiles.size(), [&](size_t i) {
-		if (strFolder != m_strAppFolder && arrFiles[i] == "embedded.mobileprovision") {
+		if (!bHasProvision && arrFiles[i] == "embedded.mobileprovision") {
 			return; // removed below
 		}
 		string strFile = strFolder + "/" + arrFiles[i];
@@ -198,9 +209,8 @@ bool ZBundle::GenerateCodeResources(const string& strFolder, jvalue& jvCodeRes)
 
 	for (size_t sIndex = 0; sIndex < arrFiles.size(); sIndex++) {
 		string strKey = arrFiles[sIndex];
-		// Only the app itself has our profile. Any left in its extensions are from
-		// whoever signed it before.
-		if (strFolder != m_strAppFolder && strKey == "embedded.mobileprovision") {
+		// Any other than ours are from whoever signed it before.
+		if (!bHasProvision && strKey == "embedded.mobileprovision") {
 			string strProvFile = strFolder + "/embedded.mobileprovision";
 			remove(strProvFile.c_str());
 			ZLog::Print(">>> Removed embedded.mobileprovision\n");

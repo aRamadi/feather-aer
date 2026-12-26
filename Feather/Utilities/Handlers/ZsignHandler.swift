@@ -53,6 +53,7 @@ final class ZsignHandler {
 			p12Password: cert.password ?? "",
 			entitlementsPath: _options.appEntitlementsFile?.path ?? "",
 			removeProvision: !_options.removeProvisioning,
+			provisionExtensions: _options.addProfileToExtensions && !_options.removeProvisioning,
 			progress: onProgress,
 			completion: { success in
 				if !success {

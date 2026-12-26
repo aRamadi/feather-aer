@@ -70,6 +70,8 @@ public:
 	bool		m_bRemoveExtensions;
 	bool		m_bRemoveWatchApp;
 	bool		m_bRemoveUISupportedDevices;
+	// Whether to put the profile in app extensions too, and not only in the app.
+	bool		m_bProvisionExtensions = false;
 	string			m_strAppFolder;
 
 	// Called while signing with how much is done, from 0 to 1.

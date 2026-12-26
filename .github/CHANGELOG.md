@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.12.1
+
+- Add Profile to Extensions, in signing Properties, puts your certificate's profile in widgets, Top Shelf and other extensions. Some need it to find the data they share with the app.
+- The entitlements screen shows which shared groups an app uses, and whether your certificate allows them.
+
 ## 2.12.0
 
 - Edit an app's entitlements when signing it, in Modify > Entitlements. Anything your certificate doesn't allow is marked.

@@ -172,6 +172,17 @@ struct SigningOptionsView: View {
 			Text(.localized("This option merges entitlements with the embedded entitlements from the app you're signing."))
 		}
 		
+		Section {
+			_toggle(
+				.localized("Add Profile to Extensions"),
+				systemImage: "puzzlepiece.extension",
+				isOn: $options.addProfileToExtensions,
+				temporaryValue: temporaryOptions?.addProfileToExtensions
+			).disabled(options.removeProvisioning)
+		} footer: {
+			Text(.localized("Puts your certificate's profile in widgets, Top Shelf and other extensions too. Some need it to find the data they share with the app. Turn it off if the app won't install."))
+		}
+		
 		NBSection(.localized("Experiments")) {			
 			_toggle(
 				.localized("Replace Substrate with ElleKit"),

@@ -142,6 +142,12 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 	}
 }
 
-private enum ImportedFileHandlerError: Error {
+private enum ImportedFileHandlerError: LocalizedError {
 	case payloadNotFound
+	
+	var errorDescription: String? {
+		switch self {
+		case .payloadNotFound: "There's no app in this file."
+		}
+	}
 }

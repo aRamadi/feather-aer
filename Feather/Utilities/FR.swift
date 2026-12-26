@@ -13,6 +13,36 @@ import AltSourceKit
 import IDeviceSwift
 
 enum FR {
+	/// Imports a file from another app, and says why if it can't.
+	static func handleSharedPackageFile(_ url: URL) {
+		Task.detached(priority: .userInitiated) {
+			do {
+				let copy = try SharedFile.copy(url)
+				SharedFile.removeFromInbox(url)
+				
+				handlePackageFile(copy) { error in
+					try? FileManager.default.removeItem(at: copy.deletingLastPathComponent())
+					if let error { _showImportError(error, for: url) }
+				}
+			} catch {
+				// If this just opened Feather, there may be nothing to show it on yet.
+				try? await Task.sleep(nanoseconds: 500_000_000)
+				_showImportError(error, for: url)
+			}
+		}
+	}
+	
+	private static func _showImportError(_ error: Error, for url: URL) {
+		let details = error as NSError
+		let name = url.lastPathComponent
+		let reason = "\(error.localizedDescription) (\(details.domain) \(details.code))"
+		DispatchQueue.main.async {
+			let title: String = .localized("Couldn't Import %@", arguments: name)
+			let hint: String = .localized("You can save it to Files, then import it from the Library.")
+			UIAlertController.showAlertWithOk(title: title, message: reason + "\n\n" + hint)
+		}
+	}
+	
 	static func handlePackageFile(
 		_ ipa: URL,
 		download: Download? = nil,

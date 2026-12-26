@@ -2,6 +2,10 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.16.1
+
+- Fixed importing apps shared or opened from other apps, such as Telegram, when nothing happened after Feather opened. If it still can't, it says why.
+
 ## 2.16.0
 
 - Separate Keychain, in signing Properties, keeps an app's saved logins apart from other apps signed with the same certificate. It stays on for updates of apps signed with it. Turning it on for an app you already have signs you out of it once.

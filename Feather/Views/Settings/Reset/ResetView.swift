@@ -143,12 +143,12 @@ extension ResetView {
 
 // MARK: - View extension: reset
 extension ResetView {
-	static func clearWorkCache() {
+	static func clearWorkCache(keepingInbox: Bool = false) {
 		let fileManager = FileManager.default
 		let tmpDirectory = fileManager.temporaryDirectory
 		
 		if let files = try? fileManager.contentsOfDirectory(atPath: tmpDirectory.path()) {
-			for file in files {
+			for file in files where !(keepingInbox && file.hasSuffix(SharedFile.inboxSuffix)) {
 				try? fileManager.removeItem(atPath: tmpDirectory.appendingPathComponent(file).path())
 			}
 		}

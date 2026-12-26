@@ -146,14 +146,8 @@ struct FeatherApp: App {
 				)
 			}
 		} else {
-			if url.pathExtension == "ipa" || url.pathExtension == "tipa" {
-				if FileManager.default.isFileFromFileProvider(at: url) {
-					guard url.startAccessingSecurityScopedResource() else { return }
-					FR.handlePackageFile(url) { _ in }
-				} else {
-					FR.handlePackageFile(url) { _ in }
-				}
-				
+			if SharedFile.isPackage(url) {
+				FR.handleSharedPackageFile(url)
 				return
 			}
 		}
@@ -167,7 +161,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 	) -> Bool {
 		_createPipeline()
 		_createDocumentsDirectories()
-		ResetView.clearWorkCache()
+		// It could have been opened with a file, which may be in there.
+		ResetView.clearWorkCache(keepingInbox: true)
 		_addDefaultCertificates()
 		return true
 	}

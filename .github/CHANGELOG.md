@@ -5,6 +5,7 @@ The section for a version is shown in Feather's source and on its release.
 ## 2.13.1
 
 - Fix Shared App Data also changes the group in the app's Info.plist and other property lists, which some apps use to find it.
+- Fix Shared App Data signs the app with only the group it uses, and not every group your certificate allows.
 - Fix Shared App Data is on the main signing screen, with the app's groups and what each will become.
 - Removed Force the App's Shared Groups, as those apps don't install.
 

@@ -478,15 +478,26 @@ extension SigningHandler {
 	}
 	
 	private func _fixSharedGroups(for app: URL, with certificate: CertificatePair, isAppleTV: Bool) throws {
-		let entitlements = try _entitlements(with: certificate)
+		var file = try _entitlements(with: certificate)
 		let profile = EntitlementsFile(certificate: certificate)
+		let names = SharedGroups.find(in: app).map(\.name)
+		let allowed = SharedGroupsFix.usableGroups(in: file.values)
+			.filter { profile?.allows($0, for: SharedGroups.key) == true }
+		guard let groups = try SharedGroupsFix.groups(for: names, allowed: allowed) else { return }
+		
 		try SharedGroupsFix.add(
 			to: app,
 			library: Bundle.main.url(forResource: isAppleTV ? "SharedGroupsFix-tvos" : "SharedGroupsFix-ios", withExtension: "z"),
-			names: SharedGroups.find(in: app).map(\.name),
-			groups: SharedGroupsFix.usableGroups(in: entitlements.values)
-				.filter { profile?.allows($0, for: SharedGroups.key) == true }
+			names: names,
+			groups: groups
 		)
+		
+		file.values[SharedGroups.key] = groups
+		let url = _uniqueWorkDir
+			.appendingPathComponent(UUID().uuidString)
+			.appendingPathExtension("plist")
+		try file.xml().write(to: url, options: .atomic)
+		_options.appEntitlementsFile = url
 	}
 	
 	// shit ass code

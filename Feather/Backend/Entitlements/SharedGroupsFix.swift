@@ -39,6 +39,16 @@ enum SharedGroupsFix {
 		}
 	}
 	
+	/// The groups to sign an app with: the allowed one to use in place of its own, then any
+	/// of its own that are allowed. No others, as some apps use whichever they find.
+	/// - Returns: `nil` if all of its own are allowed, so there's nothing to fix.
+	static func groups(for names: [String], allowed: [String]) throws -> [String]? {
+		guard let group = allowed.first else { throw Failure.noAllowedGroup }
+		let kept = names.filter(allowed.contains)
+		if !names.isEmpty, kept.count == names.count { return nil }
+		return [group] + kept.filter { $0 != group }
+	}
+	
 	/// - Parameters:
 	///   - library: The compressed library, for the system the app is for.
 	///   - names: The app's own groups.

@@ -18,6 +18,7 @@ struct ServerInstallerError: LocalizedError, CustomStringConvertible {
 // MARK: - Class extension: Certificates
 extension ServerInstaller {
 	static let useCustomDomainKey = "Feather.useCustomDomain"
+	static let payloadOverHTTPSKey = "Feather.payloadOverHTTPS"
 	
 	struct ServerCertificate {
 		let hostname: String

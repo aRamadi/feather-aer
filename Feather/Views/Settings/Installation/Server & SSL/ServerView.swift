@@ -16,6 +16,8 @@ struct ServerView: View {
 	@AppStorage("Feather.serverMethod") private var _serverMethod: Int = 0
 	@AppStorage(ServerInstaller.useCustomDomainKey) private var _useCustomDomain: Bool = true
 	
+	@AppStorage(ServerInstaller.payloadOverHTTPSKey) private var _payloadOverHTTPS: Bool = false
+	
 	@State private var _customDomain: String?
 	@State private var _isTrusted: Bool?
 	@State private var _profileServer: LocalCAProfileServer?
@@ -44,6 +46,12 @@ struct ServerView: View {
 			}
 			
 			if _serverMethod == 0 {
+				Section {
+					Toggle(.localized("Send Apps Over HTTPS"), systemImage: "lock", isOn: $_payloadOverHTTPS)
+				} footer: {
+					Text(.localized("Slower, and rarely needed. Apps only go from Feather to iOS on this device, and iOS checks their signature either way. Turn this on if installs get stuck."))
+				}
+				
 				if let _customDomain {
 					Section {
 						Toggle(.localized("Use Custom Domain"), systemImage: "globe", isOn: $_useCustomDomain)

@@ -2,8 +2,8 @@
 //  AppleTVStore.swift
 //  Feather
 //
-//  The Apple TVs that have been paired. Kept in the keychain, as a pairing
-//  includes a private key, and the documents directory is visible in Files.
+//  The Apple TVs that have been paired. A pairing includes a private key, so they
+//  aren't kept in the documents directory, which is visible in Files.
 //
 
 import Combine
@@ -18,11 +18,7 @@ final class AppleTVStore: ObservableObject {
 	
 	@Published private(set) var records: [AppleTVRecord] = []
 	
-	private static let _query: [String: Any] = [
-		kSecClass as String: kSecClassGenericPassword,
-		kSecAttrService as String: "Feather.AppleTV",
-		kSecAttrAccount as String: "paired",
-	]
+	private static let _item = PrivateItem(service: "Feather.AppleTV", account: "paired")
 	private static let _hostNameKey = "Feather.appleTV.hostName"
 	
 	private init() {
@@ -48,31 +44,25 @@ final class AppleTVStore: ObservableObject {
 	}
 	
 	private static func _read() throws -> [AppleTVRecord] {
-		var query = _query
-		query[kSecReturnData as String] = true
-		
-		var result: CFTypeRef?
-		let status = SecItemCopyMatching(query as CFDictionary, &result)
-		if status == errSecItemNotFound { return [] }
-		guard status == errSecSuccess, let data = result as? Data else { throw _error(status) }
-		return try JSONDecoder().decode([AppleTVRecord].self, from: data)
+		do {
+			guard let data = try _item.read() else { return [] }
+			return try JSONDecoder().decode([AppleTVRecord].self, from: data)
+		} catch let failure as PrivateItem.Failure {
+			throw _error(failure.status)
+		}
 	}
 	
 	private func _write(_ new: [AppleTVRecord]) throws {
-		let values: [String: Any] = [
-			kSecValueData as String: try JSONEncoder().encode(new),
-			kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
-		]
-		var status = SecItemUpdate(Self._query as CFDictionary, values as CFDictionary)
-		if status == errSecItemNotFound {
-			status = SecItemAdd(Self._query.merging(values) { $1 } as CFDictionary, nil)
+		do {
+			try Self._item.write(JSONEncoder().encode(new))
+		} catch let failure as PrivateItem.Failure {
+			throw Self._error(failure.status)
 		}
-		guard status == errSecSuccess else { throw Self._error(status) }
 		records = new
 	}
 	
 	private static func _error(_ status: OSStatus) -> AppleTVError {
 		let message = SecCopyErrorMessageString(status, nil) as String? ?? "Unknown error"
-		return AppleTVError("Couldn't access the paired Apple TVs in the keychain: \(message) (\(status))")
+		return AppleTVError("Couldn't access the paired Apple TVs: \(message) (\(status))")
 	}
 }

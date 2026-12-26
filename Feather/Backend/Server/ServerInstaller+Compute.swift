@@ -22,10 +22,16 @@ extension ServerInstaller {
 
 	var payloadEndpoint: URL {
 		var comps = URLComponents()
-		comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
-		comps.host = sni()
 		comps.path = "/\(id).ipa"
-		comps.port = port
+		if let payloadPort {
+			comps.scheme = "http"
+			comps.host = "127.0.0.1"
+			comps.port = payloadPort
+		} else {
+			comps.scheme = self.getServerMethod() == 1 ? "http" : "https"
+			comps.host = sni()
+			comps.port = port
+		}
 		return comps.url!
 	}
 	

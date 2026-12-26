@@ -26,6 +26,11 @@ class ServerInstaller: Identifiable, ObservableObject {
 	var app: AppInfoPresentable
 	@ObservedObject var viewModel: InstallerStatusViewModel
 	private var _server: Application?
+	/// Sends the app without encrypting it, only within this device. iOS needs
+	/// HTTPS for the manifest but not for the app, and it's many times slower.
+	private var _payloadServer: Application?
+	/// The port of `_payloadServer`, or `nil` if the app goes over the main one.
+	private(set) var payloadPort: Int?
 	private var _setupError: Error?
 
 	init(app: AppInfoPresentable, viewModel: InstallerStatusViewModel) throws {
@@ -35,6 +40,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 		try _configureRoutes()
 		try _server?.server.start()
 		_needsShutdown = true
+		_startPayloadServer()
 	}
 	
 	deinit {
@@ -50,6 +56,41 @@ class ServerInstaller: Identifiable, ObservableObject {
 		}
 	}
 		
+	private func _startPayloadServer() {
+		guard
+			_server != nil,
+			getServerMethod() == 0,
+			!UserDefaults.standard.bool(forKey: Self.payloadOverHTTPSKey)
+		else {
+			return
+		}
+		
+		// The port is picked at random, so it may be in use. The main server can
+		// still send the app if none of these work.
+		for _ in 0..<4 {
+			let port = Int.random(in: 8001...12000)
+			let server = Application(Self.env)
+			server.threadPool = .init(numberOfThreads: 1)
+			server.http.server.configuration.tcpNoDelay = true
+			server.http.server.configuration.address = .hostname("127.0.0.1", port: port)
+			server.get("*") { [weak self] req in
+				guard let self, req.url.path == payloadEndpoint.path else {
+					return Response(status: .notFound)
+				}
+				return self._sendPayload(req)
+			}
+			
+			do {
+				try server.server.start()
+				_payloadServer = server
+				payloadPort = port
+				return
+			} catch {
+				server.shutdown()
+			}
+		}
+	}
+	
 	private func _configureRoutes() throws {
 		_server?.get("*") { [weak self] req in
 			guard let self else { return Response(status: .badGateway) }
@@ -68,40 +109,44 @@ class ServerInstaller: Identifiable, ObservableObject {
 					"Content-Type": "image/png",
 				], body: .init(data: displayImageLargeData))
 			case payloadEndpoint.path:
-				guard let packageUrl = packageUrl else {
-					return Response(status: .notFound)
-				}
-				
-				self._updateStatus(.sendingPayload)
-				
-				// Asking for just the size doesn't count as downloading it.
-				let selfUpdate = req.method == .GET ? self.selfUpdate : nil
-				let range = Self._requestedRange(req, of: packageUrl)
-				selfUpdate?.began(range)
-				
-				return req.fileio.streamFile(
-					at: packageUrl.path
-				) { result in
-					if case .success = result {
-						selfUpdate?.ended(range, delivered: true)
-					} else {
-						selfUpdate?.ended(range, delivered: false)
-					}
-					
-					switch result {
-					case .success:
-						self._updateStatus(.installing)
-					case .failure(let error):
-						self._updateStatus(.broken(error))
-					}
-
-				}
+				return self._sendPayload(req)
 			case "/install":
 				var headers = HTTPHeaders()
 				headers.add(name: .contentType, value: "text/html")
 				return Response(status: .ok, headers: headers, body: .init(string: self.html))
 			default:
 				return Response(status: .notFound)
+			}
+		}
+	}
+	
+	private func _sendPayload(_ req: Request) -> Response {
+		guard let packageUrl = packageUrl else {
+			return Response(status: .notFound)
+		}
+		
+		self._updateStatus(.sendingPayload)
+		
+		// Asking for just the size doesn't count as downloading it.
+		let selfUpdate = req.method == .GET ? self.selfUpdate : nil
+		let range = Self._requestedRange(req, of: packageUrl)
+		selfUpdate?.began(range)
+		
+		return req.fileio.streamFile(
+			at: packageUrl.path,
+			chunkSize: 1024 * 1024
+		) { result in
+			if case .success = result {
+				selfUpdate?.ended(range, delivered: true)
+			} else {
+				selfUpdate?.ended(range, delivered: false)
+			}
+			
+			switch result {
+			case .success:
+				self._updateStatus(.installing)
+			case .failure(let error):
+				self._updateStatus(.broken(error))
 			}
 		}
 	}
@@ -154,6 +199,8 @@ class ServerInstaller: Identifiable, ObservableObject {
 		guard _needsShutdown else { return }
 		
 		_needsShutdown = false
+		_payloadServer?.server.shutdown()
+		_payloadServer?.shutdown()
 		_server?.server.shutdown()
 		_server?.shutdown()
 	}

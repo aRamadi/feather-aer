@@ -23,7 +23,7 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 
 ### Installing
 
-- **Fully Local works again.** It relied on backloop.dev, whose certificate was revoked. Feather now makes its own local certificate on your device, which you install and trust once. You can also use a certificate for your own domain.
+- **Fully Local works again.** It relied on backloop.dev, whose certificate was revoked. Feather now makes its own local certificate on your device, which you install and trust once. You can also use a certificate for your own domain. The local certificate and paired Apple TVs are kept through updates, even if you sign them another way.
 - **Installs run in the background.** Swipe the install sheet away and carry on. Each install shows its progress in a pill, and several can run at once.
 - **Feather can update itself.** Import a newer build, sign it, and install it over the copy you're using without losing your data. It never checks for updates by itself.
 
@@ -31,6 +31,7 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 
 - **Use Certificate's Bundle ID** signs an app with the identifier its profile was made for, which features such as push notifications need.
 - **Signing progress** is shown as a percentage.
+- **Apps are sent to iOS without extra encryption**, which was the slowest part of sending them. They never leave your device, and it can be turned off.
 - **Faster signing and installing.** Files are hashed with Apple's own code on every core, and apps are packaged at full speed instead of in the background.
 - **Certificates are grouped by device**, with iPhone and iPad ones apart from Apple TV ones.
 

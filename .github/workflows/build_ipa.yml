@@ -11,28 +11,58 @@ permissions:
 
 jobs:
   build:
+    name: build (${{ matrix.reuse && 'reusing earlier builds' || 'from scratch' }})
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel, macos-26-intel]
-    runs-on: ${{ matrix.os }}
+        reuse: [true, false]
+    runs-on: macos-26-intel
     timeout-minutes: 45
+    env:
+      COMPILED: /Users/runner/feather-compiled
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          submodules: 'true'
           persist-credentials: false
 
       - name: Select Xcode
         run: sudo xcode-select -s /Applications/Xcode_26.3.0.app
 
+      # Code that hasn't changed since an earlier build doesn't need compiling again.
+      - name: Get compiled code from earlier builds
+        if: matrix.reuse
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.COMPILED }}
+          key: compiled-xcode26.3-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: compiled-xcode26.3-
+
+      # The folder has to be the same every time for the compiled code to match.
       - name: Build
-        run: set -o pipefail; make iphoneos
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.reuse }}" = "true" ]; then
+            make iphoneos TMP=/Users/runner/feather-build XCODE_SETTINGS="COMPILATION_CACHE_ENABLE_CACHING=YES COMPILATION_CACHE_ENABLE_DIAGNOSTIC_REMARKS=YES COMPILATION_CACHE_CAS_PATH=$COMPILED"
+          else
+            make iphoneos
+          fi
+
+      - name: Check how much was kept
+        if: matrix.reuse && !cancelled()
+        run: du -sh "$COMPILED" || true
+
+      # Also after a failed build, so that fixing it is quick.
+      - name: Keep compiled code for later builds
+        if: matrix.reuse && !cancelled()
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ env.COMPILED }}
+          key: compiled-xcode26.3-${{ github.run_id }}-${{ github.run_attempt }}
 
       - name: Upload IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Feather-${{ matrix.os }}
+          name: Feather-${{ matrix.reuse && 'reused' || 'scratch' }}
           path: packages/Feather.ipa
           if-no-files-found: error

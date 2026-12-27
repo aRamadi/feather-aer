@@ -20,15 +20,19 @@ struct SharedGroupUse: Codable, Equatable {
 			.flatMap { try? JSONDecoder().decode([SharedGroupUse].self, from: $0) } ?? []
 	}
 	
-	func save() {
-		let others = Self.saved.filter { !$0.isFor(identifier: identifier, name: name) }
+	/// - Parameter allowed: The certificate's groups. What the app uses with other certificates
+	///   is kept, as those have groups of their own.
+	func save(replacing allowed: [String]) {
+		let others = Self.saved.filter {
+			!($0.isFor(identifier: identifier, name: name) && ($0.group == group || allowed.contains($0.group)))
+		}
 		if let data = try? JSONEncoder().encode(others + [self]) {
 			UserDefaults.standard.set(data, forKey: Self._key)
 		}
 	}
 	
-	static func remove(identifier: String?, name: String?) {
-		let others = saved.filter { !$0.isFor(identifier: identifier, name: name) }
+	static func remove(identifier: String?, name: String?, groups: [String]) {
+		let others = saved.filter { !($0.isFor(identifier: identifier, name: name) && groups.contains($0.group)) }
 		UserDefaults.standard.set(try? JSONEncoder().encode(others), forKey: _key)
 	}
 	

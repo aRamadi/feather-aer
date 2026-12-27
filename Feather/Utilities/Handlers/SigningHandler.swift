@@ -15,6 +15,7 @@ final class SigningHandler: NSObject {
 	private let _uuid = UUID().uuidString
 	private var _movedAppPath: URL?
 	private var _sharedGroup: String?
+	private var _allowedGroups: [String] = []
 	private var _record: SigningRecord?
 	// using uuid string is the best way to find the
 	// app we want to sign, it does not matter what
@@ -136,6 +137,7 @@ final class SigningHandler: NSObject {
 				version: _options.appVersion ?? _app.version,
 				isAppleTV: AppleTVCheck.isAppleTVApp(infoDictionary),
 				certificate: SigningRecord.name(of: appCertificate),
+				certificateID: SigningRecord.id(of: appCertificate),
 				signedIdentifier: _options.appIdentifier ?? _app.identifier,
 				keychainGroups: entitlements[SigningRecord.keychainKey] as? [String] ?? [],
 				sharedGroups: entitlements[SharedGroups.key] as? [String] ?? [],
@@ -171,7 +173,7 @@ final class SigningHandler: NSObject {
 			await MainActor.run { SigningHistory.shared.add([_record]) }
 		}
 		if let _sharedGroup {
-			SharedGroupUse(identifier: _app.identifier, name: _app.name, group: _sharedGroup).save()
+			SharedGroupUse(identifier: _app.identifier, name: _app.name, group: _sharedGroup).save(replacing: _allowedGroups)
 		}
 		onProgress?(1)
 	}
@@ -522,6 +524,7 @@ extension SigningHandler {
 		)
 		
 		_sharedGroup = groups.first
+		_allowedGroups = allowed
 		file.values[SharedGroups.key] = groups
 		try _use(file)
 	}

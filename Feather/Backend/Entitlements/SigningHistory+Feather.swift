@@ -12,6 +12,11 @@ extension SigningHistory {
 	/// that those deleted from the history don't come back.
 	@MainActor
 	func importSignedApps() async {
+		fillCertificateIDs(from: Storage.shared.getAllCertificates().compactMap { certificate in
+			guard let id = SigningRecord.id(of: certificate), let name = SigningRecord.name(of: certificate) else { return nil }
+			return (id, name)
+		})
+		
 		guard !UserDefaults.standard.bool(forKey: Self._didImportKey) else { return }
 		UserDefaults.standard.set(true, forKey: Self._didImportKey)
 		
@@ -26,6 +31,7 @@ extension SigningHistory {
 				version: app.version,
 				isAppleTV: AppleTVCheck.isAppleTVApp(app),
 				certificate: certificate.flatMap { SigningRecord.name(of: $0) },
+				certificateID: certificate.flatMap { SigningRecord.id(of: $0) },
 				signedIdentifier: app.identifier,
 				keychainGroups: [],
 				sharedGroups: [],
@@ -60,6 +66,11 @@ extension SigningHistory {
 }
 
 extension SigningRecord {
+	static func id(of certificate: CertificatePair) -> String? {
+		Storage.shared.getProvisionFileDecoded(for: certificate)?
+			.Entitlements?["application-identifier"]?.value as? String
+	}
+	
 	static func name(of certificate: CertificatePair) -> String? {
 		certificate.nickname ?? Storage.shared.getProvisionFileDecoded(for: certificate)?.Name
 	}

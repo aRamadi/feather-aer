@@ -2,6 +2,12 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.18.0
+
+- Last Signed With follows the certificate you've selected, and only shows how the app was signed with that one. If you change certificate, what you used from the history is undone.
+- Signing History is grouped by certificate.
+- Feather remembers the shared group an app uses with each certificate.
+
 ## 2.17.0
 
 - Install Log, in Settings and on the install sheet, lists each step of an install with its time, what the Apple TV reports, and any error. You can copy it to share.

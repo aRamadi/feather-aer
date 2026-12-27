@@ -17,6 +17,9 @@ struct SigningRecord: Codable, Identifiable, Equatable {
 	var version: String?
 	var isAppleTV: Bool
 	var certificate: String?
+	/// The `application-identifier` the certificate's profile is for. Unlike its name, it's the
+	/// same after renewing or importing it again, and it decides what data the app can reach.
+	var certificateID: String?
 	
 	var signedIdentifier: String?
 	var keychainGroups: [String]
@@ -31,15 +34,37 @@ struct SigningRecord: Codable, Identifiable, Equatable {
 		)
 	}
 	
+	/// Whether it was signed with this certificate. Older records only have its name.
+	func isFrom(certificateID: String?, name: String?) -> Bool {
+		if let own = self.certificateID, let certificateID { return own == certificateID }
+		return certificate != nil && certificate == name
+	}
+	
 	/// Whether signing it again just repeats this.
 	func isSameSetup(as other: SigningRecord) -> Bool {
 		isAppleTV == other.isAppleTV
 			&& name == other.name
-			&& certificate == other.certificate
+			&& hasSameCertificate(as: other)
 			&& signedIdentifier == other.signedIdentifier
 			&& keychainGroups == other.keychainGroups
 			&& sharedGroups == other.sharedGroups
 			&& isFixed == other.isFixed
+	}
+	
+	func hasSameCertificate(as other: SigningRecord) -> Bool {
+		(certificateID == nil && other.certificateID == nil && certificate == other.certificate)
+			|| isFrom(certificateID: other.certificateID, name: other.certificate)
+	}
+	
+	/// Those of each certificate together, in the order they come in.
+	static func grouped(_ all: [SigningRecord]) -> [[SigningRecord]] {
+		all.reduce(into: []) { groups, record in
+			if let index = groups.firstIndex(where: { $0[0].hasSameCertificate(as: record) }) {
+				groups[index].append(record)
+			} else {
+				groups.append([record])
+			}
+		}
 	}
 	
 	func matches(_ search: String) -> Bool {
@@ -94,14 +119,44 @@ final class SigningHistory: ObservableObject {
 	
 	func delete(_ record: SigningRecord) {
 		all.removeAll { $0.id == record.id }
-		if !all.contains(where: { $0.isFor(identifier: record.appIdentifier, name: record.name, isAppleTV: record.isAppleTV) }) {
-			SharedGroupUse.remove(identifier: record.appIdentifier, name: record.name)
-		}
+		let kept = all
+			.filter { $0.isFor(identifier: record.appIdentifier, name: record.name, isAppleTV: record.isAppleTV) }
+			.flatMap(\.sharedGroups)
+		SharedGroupUse.remove(
+			identifier: record.appIdentifier,
+			name: record.name,
+			groups: record.sharedGroups.filter { !kept.contains($0) }
+		)
 		_store()
 	}
 	
-	func last(identifier: String?, name: String?, isAppleTV: Bool) -> SigningRecord? {
-		all.first { $0.isFor(identifier: identifier, name: name, isAppleTV: isAppleTV) }
+	/// How an app was last signed with a certificate.
+	func last(
+		identifier: String?,
+		name: String?,
+		isAppleTV: Bool,
+		certificateID: String?,
+		certificate: String?
+	) -> SigningRecord? {
+		all.first {
+			$0.isFor(identifier: identifier, name: name, isAppleTV: isAppleTV)
+				&& $0.isFrom(certificateID: certificateID, name: certificate)
+		}
+	}
+	
+	/// Adds the ID to records from before it was kept.
+	/// - Parameter certificates: The ID and name of each certificate.
+	func fillCertificateIDs(from certificates: [(id: String, name: String)]) {
+		let filled = all.map { record in
+			let ids = Set(certificates.filter { $0.name == record.certificate }.map(\.id))
+			guard record.certificateID == nil, ids.count == 1 else { return record }
+			var record = record
+			record.certificateID = ids.first
+			return record
+		}
+		guard filled != all else { return }
+		all = filled
+		_store()
 	}
 	
 	private func _store() {

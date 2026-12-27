@@ -29,6 +29,10 @@ struct SigningView: View {
 	@State private var _groups: [SharedGroups.Group] = []
 	/// Which groups other apps have.
 	@State private var _groupUses: [SharedGroupUse] = []
+	/// The options from before the ones in the history were used.
+	@State private var _optionsBeforeUse: Options?
+	/// Whether Separate Keychain was turned on because of the history.
+	@State private var _didSeparateKeychain = false
 	
 	// MARK: Fetch
 	@FetchRequest(
@@ -151,6 +155,8 @@ struct SigningView: View {
 					placement: .topBarTrailing
 				) {
 					_temporaryOptions = OptionsManager.shared.options
+					_optionsBeforeUse = nil
+					_didSeparateKeychain = false
 					appIcon = nil
 				}
 			}
@@ -176,6 +182,7 @@ struct SigningView: View {
 					}
 				}
 			}
+			.onChange(of: _temporaryCertificate) { _ in _certificateChanged() }
 			.disabled(_isSigning)
 			.animation(.smooth, value: _isSigning)
 		}
@@ -188,13 +195,7 @@ struct SigningView: View {
 			let signed: [Signed] = (try? Storage.shared.context.fetch(Signed.fetchRequest())) ?? []
 			if !_didLoad {
 				_didLoad = true
-				// Or an update would lose its logins.
-				if
-					let last = _history.last(identifier: app.identifier, name: app.name, isAppleTV: _isAppleTVApp),
-					KeychainSeparation.isSeparate(last.keychainGroups, identifier: last.signedIdentifier)
-				{
-					_temporaryOptions.separateKeychain = true
-				}
+				_separateKeychainIfNeeded()
 			}
 			
 			_groupUses = signed
@@ -285,9 +286,50 @@ extension SigningView {
 		}
 	}
 	
+	/// How this app was last signed with the selected certificate.
+	private func _lastRecord() -> SigningRecord? {
+		guard let certificate = _selectedCert() else { return nil }
+		return _history.last(
+			identifier: app.identifier,
+			name: app.name,
+			isAppleTV: _isAppleTVApp,
+			certificateID: SigningRecord.id(of: certificate),
+			certificate: SigningRecord.name(of: certificate)
+		)
+	}
+	
+	/// Or an update would lose its logins.
+	private func _separateKeychainIfNeeded() {
+		guard
+			!_temporaryOptions.separateKeychain,
+			let last = _lastRecord(),
+			KeychainSeparation.isSeparate(last.keychainGroups, identifier: last.signedIdentifier)
+		else {
+			return
+		}
+		_temporaryOptions.separateKeychain = true
+		_didSeparateKeychain = true
+	}
+	
+	/// What came from the history was for the other certificate.
+	private func _certificateChanged() {
+		if let before = _optionsBeforeUse {
+			_temporaryOptions.appIdentifier = before.appIdentifier
+			_temporaryOptions.fixSharedGroups = before.fixSharedGroups
+			_temporaryOptions.sharedGroup = before.sharedGroup
+			_temporaryOptions.appEntitlementsFile = before.appEntitlementsFile
+			_optionsBeforeUse = nil
+		}
+		if _didSeparateKeychain {
+			_temporaryOptions.separateKeychain = false
+			_didSeparateKeychain = false
+		}
+		_separateKeychainIfNeeded()
+	}
+	
 	@ViewBuilder
 	private func _historySection() -> some View {
-		if let record = _history.last(identifier: app.identifier, name: app.name, isAppleTV: _isAppleTVApp) {
+		if let record = _lastRecord() {
 			Section {
 				NavigationLink {
 					SigningRecordView(record: record) { _use(record) }
@@ -305,12 +347,15 @@ extension SigningView {
 						Image(systemName: "clock.arrow.circlepath")
 					}
 				}
+			} footer: {
+				Text(.localized("With the certificate selected below."))
 			}
 		}
 	}
 	
 	/// Sets up the app the way it was signed before.
 	private func _use(_ record: SigningRecord) {
+		if _optionsBeforeUse == nil { _optionsBeforeUse = _temporaryOptions }
 		_temporaryOptions.appIdentifier = record.signedIdentifier
 		_temporaryOptions.fixSharedGroups = record.isFixed
 		_temporaryOptions.sharedGroup = record.isFixed ? record.sharedGroups.first : nil

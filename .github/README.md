@@ -33,7 +33,7 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 - **Edit entitlements** for each app, see which ones your certificate doesn't allow, and save them as presets.
 - **Fix Shared App Data** makes an app and its widgets, Top Shelf and other extensions share data through a group your certificate allows.
 - **Separate Keychain** keeps each app's saved logins apart from other apps signed with the same certificate.
-- **Signing History** keeps the bundle ID, keychain groups and shared groups each app was signed with, to use again.
+- **Signing History** keeps the bundle ID, keychain groups and shared groups each app was signed with, for each certificate, to use again.
 - **Install Log** shows each step of your last installs, with a button to copy it. Feather also warns you when an install stops making progress.
 - **Unique IDs** sign apps with an ID that starts with your certificate's, so more than one can be installed, and each can use its own shared group.
 - **Add Profile to Extensions** gives widgets, Top Shelf and other extensions the profile some need to find data they share with the app.

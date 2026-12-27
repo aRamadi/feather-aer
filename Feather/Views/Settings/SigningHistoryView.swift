@@ -14,28 +14,34 @@ struct SigningHistoryView: View {
 	// MARK: Body
 	var body: some View {
 		let records = _history.all.filter { $0.matches(_searchText) }
+		let groups = SigningRecord.grouped(records)
 		
 		NBList(.localized("Signing History")) {
-			Section {
-				if records.isEmpty {
-					Text(_searchText.isEmpty ? .localized("Apps you sign are listed here.") : .localized("None found."))
-						.foregroundStyle(.secondary)
-				}
-				ForEach(records) { record in
-					NavigationLink {
-						SigningRecordView(record: record)
-					} label: {
-						_row(record)
-					}
-					.swipeActions {
-						Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
-							_history.delete(record)
+			if records.isEmpty {
+				Text(_searchText.isEmpty ? .localized("Apps you sign are listed here.") : .localized("None found."))
+					.foregroundStyle(.secondary)
+			}
+			ForEach(groups, id: \.[0].id) { group in
+				Section {
+					ForEach(group) { record in
+						NavigationLink {
+							SigningRecordView(record: record)
+						} label: {
+							_row(record)
+						}
+						.swipeActions {
+							Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
+								_history.delete(record)
+							}
 						}
 					}
-				}
-			} footer: {
-				if !records.isEmpty {
-					Text(.localized("The bundle ID, keychain groups and shared groups each app was signed with. Deleting one doesn't change the app."))
+				} header: {
+					Text(verbatim: group[0].certificate ?? .localized("Unknown Certificate"))
+						.textCase(nil)
+				} footer: {
+					if group[0].id == groups.last?[0].id {
+						Text(.localized("The bundle ID, keychain groups and shared groups each app was signed with, by certificate. Deleting one doesn't change the app."))
+					}
 				}
 			}
 		}

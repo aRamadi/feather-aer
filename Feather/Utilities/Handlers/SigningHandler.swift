@@ -26,9 +26,8 @@ final class SigningHandler: NSObject {
 	// the options struct is not gonna decode these so
 	// we're just going to do this. If appicon is not
 	// specified, we're not going to modify the app
-	// icon. If the cert pair is not there, fallback
-	// to adhoc signing (if the option is on, otherwise
-	// throw an error
+	// icon. If the cert pair is not there, throw an
+	// error, unless the app is only being modified
 	var appIcon: UIImage?
 	var appCertificate: CertificatePair?
 	/// Called from a background thread with how much is done, from 0 to 1.
@@ -72,10 +71,11 @@ final class SigningHandler: NSObject {
 		guard
 			let infoDictionary = NSDictionary(
 				contentsOf: movedAppPath.appendingPathComponent("Info.plist")
-			)!.mutableCopy() as? NSMutableDictionary
+			)?.mutableCopy() as? NSMutableDictionary
 		else {
 			throw SigningFileHandlerError.infoPlistNotFound
 		}
+		let isAppleTV = AppleTVCheck.isAppleTVApp(infoDictionary)
 		
 		if
 			let identifier = _options.appIdentifier,
@@ -88,7 +88,7 @@ final class SigningHandler: NSObject {
 		try await _modifyDict(using: infoDictionary, with: _options, to: movedAppPath)
 		
 		// Apple TV icons are layered, and not something we can make from a picture.
-		if let icon = appIcon, !AppleTVCheck.isAppleTVApp(infoDictionary) {
+		if let icon = appIcon, !isAppleTV {
 			try await _modifyDict(using: infoDictionary, for: icon, to: movedAppPath)
 			log("Changed the icon", .step)
 		}
@@ -104,25 +104,21 @@ final class SigningHandler: NSObject {
 		try await _removePresetFiles(for: movedAppPath)
 		try await _removeWatchIfNeeded(for: movedAppPath)
 		
-		if _options.experiment_supportLiquidGlass, !AppleTVCheck.isAppleTVApp(infoDictionary) {
+		if _options.experiment_supportLiquidGlass, !isAppleTV {
 			try await _locateMachosAndChangeToSDK26(for: movedAppPath)
 		}
 		
 		// After that, as it's for a newer version.
-		if _options.experiment_supportIPhoneDuo, !AppleTVCheck.isAppleTVApp(infoDictionary) {
+		if _options.experiment_supportIPhoneDuo, !isAppleTV {
 			_supportIPhoneDuo(for: movedAppPath, info: infoDictionary)
 		}
 		
-		if _options.experiment_replaceSubstrateWithEllekit {
+		if _options.experiment_replaceSubstrateWithEllekit || !_options.injectionFiles.isEmpty {
 			try await _inject(for: movedAppPath, with: _options)
-		} else {
-			if !_options.injectionFiles.isEmpty {
-				try await _inject(for: movedAppPath, with: _options)
-			}
 		}
 		
 		// Apple TV has no files to pick.
-		if _options.fixFilePicker, !AppleTVCheck.isAppleTVApp(infoDictionary) {
+		if _options.fixFilePicker, !isAppleTV {
 			let skipped = try FilePickerFix.add(
 				to: movedAppPath,
 				library: Bundle.main.url(forResource: "FilePickerFix-ios", withExtension: "z"),
@@ -146,11 +142,7 @@ final class SigningHandler: NSObject {
 		
 		if _options.signingOption == .default, let appCertificate {
 			if _options.fixSharedGroups {
-				try _fixSharedGroups(
-					for: movedAppPath,
-					with: appCertificate,
-					isAppleTV: AppleTVCheck.isAppleTVApp(infoDictionary)
-				)
+				try _fixSharedGroups(for: movedAppPath, with: appCertificate, isAppleTV: isAppleTV)
 			}
 			
 			if _options.separateKeychain {
@@ -167,7 +159,7 @@ final class SigningHandler: NSObject {
 				appIdentifier: _app.identifier,
 				name: _app.name,
 				version: _options.appVersion ?? _app.version,
-				isAppleTV: AppleTVCheck.isAppleTVApp(infoDictionary),
+				isAppleTV: isAppleTV,
 				certificate: SigningRecord.name(of: appCertificate),
 				certificateID: SigningRecord.id(of: appCertificate),
 				signedIdentifier: _options.appIdentifier ?? _app.identifier,
@@ -192,8 +184,6 @@ final class SigningHandler: NSObject {
 				log(expiration < Date() ? "The certificate expired on \(date)" : "Signing with a certificate that expires on \(date)", expiration < Date() ? .warning : .step)
 			}
 			try await handler.sign()
-//		} else if _options.signingOption == .adhoc {
-//			try await handler.adhocSign()
 		} else if _options.signingOption == .onlyModify {
 			log("Not signing it, only changing it", .step)
 		} else {
@@ -382,12 +372,13 @@ extension SigningHandler {
 			if let extensionDict = (infoDict["NSExtension"] as? NSDictionary)?.mutableCopy() as? NSMutableDictionary {
 				// NSExtension → NSExtensionAttributes → WKAppBundleIdentifier
 				if
-					let attributes = extensionDict["NSExtensionAttributes"] as? NSMutableDictionary,
+					let attributes = (extensionDict["NSExtensionAttributes"] as? NSDictionary)?.mutableCopy() as? NSMutableDictionary,
 					let oldValue = attributes["WKAppBundleIdentifier"] as? String
 				{
 					let newValue = oldValue.replacingOccurrences(of: oldIdentifier, with: newIdentifier)
 					if oldValue != newValue {
 						attributes["WKAppBundleIdentifier"] = newValue
+						extensionDict["NSExtensionAttributes"] = attributes
 						didChange = true
 					}
 				}
@@ -519,11 +510,7 @@ extension SigningHandler {
 		}
 		
 		// Not the original, as that may be used again.
-		let fitted = _uniqueWorkDir
-			.appendingPathComponent(UUID().uuidString)
-			.appendingPathExtension("plist")
-		try file.xml().write(to: fitted, options: .atomic)
-		_options.appEntitlementsFile = fitted
+		try _use(file)
 	}
 	
 	/// What the app is going to be signed with.
@@ -590,7 +577,6 @@ extension SigningHandler {
 		_options.appEntitlementsFile = url
 	}
 	
-	// shit ass code
 	private func _mergeEntitlements(for app: URL, with options: Options) async throws {
 		guard let appBinPath = Bundle(url: app)?.executableURL else {
 			throw SigningFileHandlerError.appNotFound
@@ -609,12 +595,12 @@ extension SigningHandler {
 		
 		guard 
 			let cert = self.appCertificate, 
-			let ourEntitlements = CertificateReader(Storage.shared.getFile(.provision, from: cert)).decoded
+			let ourEntitlements = CertificateReader(Storage.shared.getFile(.provision, from: cert)).decoded,
+			let ourTeamIdentifier = ourEntitlements.TeamIdentifier.first
 		else {
-			return 
+			return
 		}
 		
-		let ourTeamIdentifier = ourEntitlements.TeamIdentifier[0]
 		let ourBundleIdentifer = options.appIdentifier ?? _app.identifier
 		
 		var baseDictionary: [String: Any] = (ourEntitlements.Entitlements ?? [:]).mapValues { $0.value }
@@ -684,19 +670,7 @@ extension SigningHandler {
 			baseDictionary["keychain-access-groups"] = updatedGroups
 		}
 		
-		let plistData = try PropertyListSerialization.data(
-			fromPropertyList: baseDictionary,
-			format: .xml,
-			options: 0
-		)
-
-		let tempEntitlementsURL = _uniqueWorkDir
-			.appendingPathComponent(UUID().uuidString)
-			.appendingPathExtension("plist")
-		
-		try plistData.write(to: tempEntitlementsURL, options: .atomic)
-		
-		_options.appEntitlementsFile = tempEntitlementsURL
+		try _use(EntitlementsFile(baseDictionary))
 	}
 	
 	private func _enumerateFiles(at base: URL, where predicate: (String) -> Bool) -> [URL] {

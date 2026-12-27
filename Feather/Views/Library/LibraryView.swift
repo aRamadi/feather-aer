@@ -215,7 +215,7 @@ struct LibraryView: View {
 				for url in urls {
 					let id = "FeatherManualDownload_\(UUID().uuidString)"
 					let dl = downloadManager.startArchive(from: url, id: id)
-					try? downloadManager.handlePachageFile(url: url, dl: dl)
+					downloadManager.handlePackageFile(url: url, dl: dl)
 				}
 			}
 			#else
@@ -229,7 +229,7 @@ struct LibraryView: View {
 						for url in urls {
 							let id = "FeatherManualDownload_\(UUID().uuidString)"
 							let dl = downloadManager.startArchive(from: url, id: id)
-							try? downloadManager.handlePachageFile(url: url, dl: dl)
+							downloadManager.handlePackageFile(url: url, dl: dl)
 						}
 					}
 				)
@@ -246,6 +246,7 @@ struct LibraryView: View {
 					if let url = URL(string: _alertDownloadString) {
 						_ = downloadManager.startDownload(from: url, id: "FeatherManualDownload_\(UUID().uuidString)")
 					}
+					_alertDownloadString = ""
 				}
 			}
 			.onReceive(NotificationCenter.default.publisher(for: Notification.Name("Feather.installApp"))) { _ in

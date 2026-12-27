@@ -36,11 +36,14 @@ func extractFile(at fileURL: inout URL) throws {
 		try fileManager.createDirectory(at: extractionDirectory, withIntermediateDirectories: true)
 		
 		for entry in tarContainer {
+			// Nothing in it belongs outside of its own folder.
+			guard !entry.info.name.split(separator: "/").contains("..") else { continue }
 			let entryPath = extractionDirectory.appendingPathComponent(entry.info.name)
 			
 			if entry.info.type == .directory {
 				try fileManager.createDirectory(at: entryPath, withIntermediateDirectories: true)
 			} else if entry.info.type == .regular, let entryData = entry.data {
+				try fileManager.createDirectory(at: entryPath.deletingLastPathComponent(), withIntermediateDirectories: true)
 				try entryData.write(to: entryPath)
 			}
 		}
@@ -49,5 +52,5 @@ func extractFile(at fileURL: inout URL) throws {
 		return
 	}
 	
-	throw TweakHandlerError.unsupportedFileExtension(fileExtension)
+	throw TweakError.unsupported(fileURL.lastPathComponent)
 }

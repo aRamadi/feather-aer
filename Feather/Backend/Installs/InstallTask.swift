@@ -149,7 +149,7 @@ final class InstallTask: ObservableObject, Identifiable {
 		if isSharing {
 			let package = try await handler.moveToArchive(packageUrl, shouldOpen: !_useShareSheet)
 			
-			if _useShareSheet, let package {
+			if _useShareSheet {
 				// Let the sheet close first, as it can't present this while it does.
 				Task { @MainActor in
 					try? await Task.sleep(nanoseconds: 700_000_000)

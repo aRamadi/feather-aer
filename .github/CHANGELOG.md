@@ -1,6 +1,20 @@
 # Changes
 
-The section for a version is shown in Feather's source and on its release.
+The section for a version is shown in Risha's source and on its release.
+
+## 3.5.3
+
+Fixes from a review of the whole app:
+
+- A failed download no longer stays stuck in the list or keeps Risha running in the background, which used battery.
+- A damaged .deb or app shows an error instead of closing Risha.
+- A package with no app in it says so instead of doing nothing, and .IPA in capital letters works.
+- Clearing temporary files also clears those with spaces in their names.
+- Reset on the signing screen brings back your automatic tweaks and other usual options.
+- Extensions you add as tweaks lose their old signature first.
+- Exporting an app tells you if it didn't work.
+- Permissions with a number in them are signed correctly.
+- Leftover code and files are gone.
 
 ## 3.5.2
 

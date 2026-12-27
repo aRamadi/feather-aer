@@ -39,7 +39,10 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 	func copy() async throws {
 		try _fileManager.createDirectoryIfNeeded(at: _uniqueWorkDir)
 		
-		let destinationURL = _uniqueWorkDir.appendingPathComponent(_ipa.lastPathComponent)
+		// Only the lowercase endings are known when it's unpacked.
+		let destinationURL = _uniqueWorkDir
+			.appendingPathComponent(_ipa.deletingPathExtension().lastPathComponent)
+			.appendingPathExtension(_ipa.pathExtension.lowercased())
 
 		try _fileManager.removeFileIfNeeded(at: destinationURL)
 		
@@ -96,7 +99,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 		
 		let destinationURL = try await _directory()
 		
-		guard _fileManager.fileExists(atPath: payloadURL.path) else {
+		guard _fileManager.getPath(in: payloadURL, for: "app") != nil else {
 			throw ImportedFileHandlerError.payloadNotFound
 		}
 		

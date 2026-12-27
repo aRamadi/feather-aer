@@ -214,6 +214,10 @@ class TweakHandler {
 		}
 		// Which a .zip doesn't always keep.
 		try _fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.appendingPathComponent(name).path)
+		// From whoever signed it before.
+		for old in ["embedded.mobileprovision", "_CodeSignature"] {
+			try _fileManager.removeFileIfNeeded(at: url.appendingPathComponent(old))
+		}
 		
 		try _place(url, at: destination, isReplacing: true)
 		log("Added \(url.lastPathComponent) as \(identifier)", .success)
@@ -323,8 +327,7 @@ class TweakHandler {
 		// but it somehow works well enough,
 		// do note large lzma's are slow as hell
 		
-		let handler = AR(with: url)
-		let arFiles = try await handler.extract()
+		let arFiles = try AR(with: url).extract()
 		
 		let checked = _directoriesToCheck.count
 		for arFile in arFiles {
@@ -531,13 +534,6 @@ extension TweakHandler {
 		
 		return frameworkDirectories
 	}
-}
-
-enum TweakHandlerError: Error {
-	case unsupportedFileExtension(String)
-	case decompressionFailed(String)
-	case missingFile(String)
-	case noAccess
 }
 
 // MARK: - Errors

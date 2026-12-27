@@ -1,67 +1,27 @@
 # Contributing
 
-Feather is a sideloading app meant to be used on stock versions, to keep compatibility we have to utililize stock features to keep it working. As such, we have specific contribution rules in place to maintain this and Feathers integrity.
+Risha is a personal project, developed with AI assistance. Reports and fixes are welcome, but there's no promise that they'll be answered or used.
 
-Any contributions should follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
+- Follow the [Code of Conduct](./CODE_OF_CONDUCT.md).
+- For anything large, [open an issue](https://github.com/aRamadi/risha/issues) first.
+- Nothing that uses exploits, or that gets signing certificates owned by companies.
+- Say what you tested, and on which iOS version.
 
-## Rules
+## Building
 
-> [!WARNING]
-> **Warning for AI Usage**
->
-> Using AI to generate your pull request will result in your pull request automatically closed, and "vibecoded" contributions will lead to same results. Pull requests are also reviewed by an actual human and not an AI, so avoid wasting peoples time by actually following this rule.
+You need a Mac with Xcode 26.
 
-- **No usage of any exploits of any kind**.
-- **No contributions related to retrieving any signing certificates owned by companies**.
-- **Modifying any hardcoded links should be discussed before changing**.
-- **If you're planning on making a large contribution, please [make an issue](https://github.com/khcrysalis/Feather) beforehand**.
-- **Your contributions should be licensed appropriately**. 
-  - Feather: GPLv3
-  - AltSourceKit: MIT
-  - NimbleKit: MIT 
-  - Zsign: MIT
-- **Typo contributions are okay**, just make sure they are appropriate.
-  - This includes localizations
-- **Code cleaning contributions are okay**.
+```sh
+git clone https://github.com/aRamadi/risha.git
+cd risha
+make iphoneos
+```
 
-## Contributing to Feather
+To edit it, open `Feather.xcodeproj`. The project and its scheme kept the original app's name.
 
-#### Compiling requirements
+## Licenses
 
-- Xcode 16.0
-- Swift 6.0
-- iOS 16.0
+- Risha, like Feather: GPL-3.0
+- AltSourceKit, NimbleKit, IDeviceKitten and Zsign: MIT
 
-1. Clone repository
-    ```sh
-    git clone https://github.com/khcrysalis/Feather --recursive
-    ```
-    - `Zsign` is a submodule, recursive is required.
-
-2. Opening with Xcode
-    ```sh
-    cd Feather && open Feather.xcworkspace
-    ```
-
-#### Localizations
-- For localizations, you will need Xcode 15 or higher to edit the `Feather/Resources/Localizable.xcstrings` file, or some alternative software which allows you to edit an `.xcstrings` file. 
-- We use a newer format for convenience, but at a cost of less accessibility when it comes to actually editing it.
-  - **Disclaimer: do NOT edit by hand.**
-- Some localizations were imported from V1, if they don't make sense please feel free to change them.
-- After localizing, please have another person review your localizations (unless the owners have asked you personally to help translate). 
-  - We want high quality localizations and have them actually make sense when in the application.
-  - They will not be merged unless the latter was done.
-
-#### Making a pull request
-
-- Make sure your contributions stay isolated in their own branch, and not `main`.
-- When contributing don't be afraid of any reviewers requesting changes or judging how you wrote something, it's all to keep the project clean and tidy.
-
-## Contributing to Zsign
-
-When contributing to Zsign, head over to [khcrysalis/Zsign-Package](https://github.com/khcrysalis/Zsign-Package/tree/package) and make your contributions.
-
-Any contributions to here will be immediately updated to here, to keep things consistent.
-
-## Contributing to the wiki
-- If you want to add a page or suggest edits, make an issue with your proposed changes.
+Zsign and IDeviceKitten are kept in this repository, with changes that the original projects don't have.

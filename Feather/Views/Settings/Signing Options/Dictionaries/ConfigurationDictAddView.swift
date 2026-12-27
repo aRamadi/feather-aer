@@ -14,7 +14,6 @@ struct ConfigurationDictAddView: View {
 	
 	@State private var _newKey = ""
 	@State private var _newValue = ""
-	@State private var _showOverrideAlert = false
 	
 	var saveButtonDisabled: Bool {
 		_newKey.isEmpty || _newValue.isEmpty

@@ -81,16 +81,12 @@ public class InstallationProxy: Identifiable, ObservableObject {
 				throw IDeviceSwiftError(afc_make_directory_result)
 			}
 			
-			print("1")
-			
 			let remoteDir = "/\(stagingDir)/\(self._uuid).ipa"
 			
 			let afc_file_open_result = afc_file_open(afcClient, remoteDir, AfcWrOnly, &fileHandle)
 			guard afc_file_open_result == nil else {
 				throw IDeviceSwiftError(afc_file_open_result)
 			}
-			
-			print("2")
 			
 			try await self._updateStatus(with: .sendingPayload)
 			
@@ -123,8 +119,6 @@ public class InstallationProxy: Identifiable, ObservableObject {
 				try await self._updateUploadProgress(with: progress)
 			}
 			
-			print(2)
-			
 			let afc_file_close_result = afc_file_close(fileHandle)
 			guard afc_file_close_result == nil else {
 				throw IDeviceSwiftError(afc_file_close_result)
@@ -142,8 +136,6 @@ public class InstallationProxy: Identifiable, ObservableObject {
 					throw IDeviceSwiftError(message: "Cannot find RSD handshake")
 				}
 				
-				print(3)
-				
 				let installation_proxy_connect_rsd_result = installation_proxy_connect_rsd(adapter, handshake, &installproxy)
 				guard installation_proxy_connect_rsd_result == nil else {
 					throw IDeviceSwiftError(installation_proxy_connect_rsd_result)
@@ -157,8 +149,6 @@ public class InstallationProxy: Identifiable, ObservableObject {
 					throw IDeviceSwiftError(installation_proxy_connect_result)
 				}
 			}
-			
-			print(4)
 			
 			let installError: UnsafeMutablePointer<IdeviceFfiError>? = remoteDir.withCString { cString in
 				let context = Unmanaged.passUnretained(self).toOpaque()

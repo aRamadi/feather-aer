@@ -165,9 +165,7 @@ struct SigningView: View {
 					placement: .topBarTrailing,
 					isDisabled: _logID != nil
 				) {
-					_temporaryOptions = OptionsManager.shared.options
-					_optionsBeforeUse = nil
-					_didSeparateKeychain = false
+					_setUp()
 					appIcon = nil
 				}
 			}
@@ -205,38 +203,13 @@ struct SigningView: View {
 		.onAppear {
 			if !_didLoad {
 				_didLoad = true
-				_separateKeychainIfNeeded()
-				SigningSetup.addAutomaticTweaks(for: app, to: &_temporaryOptions)
+				_setUp()
 			}
 			
 			_groupUses = SigningSetup.groupUses()
 			
 			if let url = Storage.shared.getAppDirectory(for: app) {
 				_extensions = AppExtension.all(in: url)
-			}
-			
-			// ppq protection
-			if
-				_optionsManager.options.ppqProtection,
-				let identifier = app.identifier,
-				let cert = _selectedCert(),
-				cert.ppQCheck
-			{
-				_temporaryOptions.appIdentifier = "\(identifier).\(_optionsManager.options.ppqString)"
-			}
-			
-			if
-				let currentBundleId = app.identifier,
-				let newBundleId = _temporaryOptions.identifiers[currentBundleId]
-			{
-				_temporaryOptions.appIdentifier = newBundleId
-			}
-			
-			if
-				let currentName = app.name,
-				let newName = _temporaryOptions.displayNames[currentName]
-			{
-				_temporaryOptions.appName = newName
 			}
 		}
 	}
@@ -298,6 +271,14 @@ extension SigningView {
 	/// How this app was last signed with the selected certificate.
 	private func _lastRecord() -> SigningRecord? {
 		SigningSetup.lastRecord(for: app, certificate: _selectedCert())
+	}
+	
+	/// The options it starts with, also after Reset.
+	private func _setUp() {
+		_temporaryOptions = SigningSetup.options(for: app, certificate: _selectedCert(), usual: _optionsManager.options)
+		_optionsBeforeUse = nil
+		_didSeparateKeychain = false
+		_separateKeychainIfNeeded()
 	}
 	
 	/// Or an update would lose its logins.

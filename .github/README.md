@@ -54,7 +54,7 @@ Risha was called Feather AER before 3.2.0. It's a separate project, and isn't af
 
 - **Storage Used** shows what takes up space and clears what isn't needed.
 - **Tab bar settings** show or hide names, shrink the bar while scrolling, and choose the tab Risha opens on.
-- The donation card is gone from Settings, and the version is labelled AER.
+- The donation card is gone from Settings.
 
 ## Download
 

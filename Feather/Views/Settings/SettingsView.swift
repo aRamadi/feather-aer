@@ -8,8 +8,6 @@
 import SwiftUI
 import NimbleViews
 import UIKit
-import Darwin
-import IDeviceSwift
 
 // MARK: - View
 struct SettingsView: View {
@@ -26,16 +24,15 @@ struct SettingsView: View {
 	private var selectedCertificate: CertificatePair? {
 		_certificates.first { $0.uuid == _storedSelectedCert }
 	}
-
-    
+	
 	private let _githubUrl = "https://github.com/aRamadi/risha"
-    
+
 	// MARK: Body
 	var body: some View {
 		NBNavigationView(.localized("Settings")) {
 			Form {
 				_feedback()
-                
+				
 				Section {
 					NavigationLink(destination: AppearanceView()) {
 						Label(.localized("Appearance"), systemImage: "paintbrush")
@@ -44,9 +41,8 @@ struct SettingsView: View {
 						Label(.localized("App Icon"), systemImage: "app.badge")
 					}
 				}
-                
+				
 				NBSection(.localized("Certificates")) {
-                    
 					if let cert = selectedCertificate {
 						CertificatesCellView(cert: cert)
 					} else {
@@ -57,11 +53,10 @@ struct SettingsView: View {
 					NavigationLink(destination: CertificatesView()) {
 						Label(.localized("Certificates"), systemImage: "checkmark.seal")
 					}
-                 
 				} footer: {
 					Text(.localized("Add and manage certificates used for signing applications."))
 				}
-                
+				
 				NBSection(.localized("Features")) {
 					NavigationLink(destination: ConfigurationView()) {
 						Label(.localized("Signing Options"), systemImage: "signature")
@@ -84,9 +79,9 @@ struct SettingsView: View {
 				} footer: {
 					Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))
 				}
-                
+				
 				_directories()
-                
+				
 				Section {
 					NavigationLink(destination: BackupView()) {
 						Label(.localized("Backup"), systemImage: "externaldrive")
@@ -128,7 +123,7 @@ extension SettingsView {
 					Image(systemName: "arrow.triangle.2.circlepath")
 				}
 			}
-            
+
 			Button(.localized("Submit Feedback"), systemImage: "safari") {
 				UIApplication.open(URL(string: "\(_githubUrl)/issues/new/choose")!)
 			}
@@ -139,7 +134,7 @@ extension SettingsView {
 			Text(.localized("If any issues occur within the app please report it via the GitHub repository. When submitting an issue, make sure to submit detailed information."))
 		}
 	}
-    
+
 	@ViewBuilder
 	private func _directories() -> some View {
 		NBSection(.localized("Misc")) {

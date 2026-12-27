@@ -27,15 +27,21 @@ string ZSign::_DER(const jvalue& data)
 		strOutput.append(1, 1);
 		strOutput.append(1, data.as_bool() ? 1 : 0);
 	} else if (data.is_int()) {
-		uint64_t uVal = data.as_int64();
+		int64_t nVal = data.as_int64();
+		// The fewest bytes that keep the value and its sign.
+		int nBytes = 8;
+		while (nBytes > 1) {
+			int64_t nTop = nVal >> ((nBytes - 1) * 8 - 1);
+			if (nTop != 0 && nTop != -1) {
+				break;
+			}
+			nBytes--;
+		}
 		strOutput.append(1, 0x02);
-		_DERLength(strOutput, uVal);
-
-		uint32_t sLength = (64 - ZUtil::builtin_clzll(uVal) + 7) / 8;
-		sLength *= 8;
-		do {
-			strOutput.append(1, (char)(uVal >> (sLength -= 8)));
-		} while (sLength != 0);
+		_DERLength(strOutput, nBytes);
+		while (nBytes-- > 0) {
+			strOutput.append(1, (char)(nVal >> (nBytes * 8)));
+		}
 	} else if (data.is_string()) {
 		string strVal = data.as_cstr();
 		strOutput.append(1, 0x0c);

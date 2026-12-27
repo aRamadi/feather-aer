@@ -140,6 +140,29 @@ final class InstallLogs: ObservableObject {
 	
 	private let _file: URL
 	private let _queue = DispatchQueue(label: "Feather.installLogs", qos: .utility)
+	private let _unsaved = Unsaved()
+	
+	/// What's still to be written. While one version is being written, only the newest of
+	/// those that follow is kept.
+	private final class Unsaved: @unchecked Sendable {
+		private let _lock = NSLock()
+		private var _logs: [InstallLog]?
+		
+		/// - Returns: Whether nothing was waiting yet.
+		func set(_ logs: [InstallLog]) -> Bool {
+			_lock.lock()
+			defer { _lock.unlock() }
+			defer { _logs = logs }
+			return _logs == nil
+		}
+		
+		func take() -> [InstallLog]? {
+			_lock.lock()
+			defer { _lock.unlock() }
+			defer { _logs = nil }
+			return _logs
+		}
+	}
 	
 	init(file: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("InstallLogs.json"), limit: Int = 20) {
 		_file = file
@@ -193,7 +216,9 @@ final class InstallLogs: ObservableObject {
 	}
 	
 	private func _store() {
-		_queue.async { [all, _file] in
+		guard _unsaved.set(all) else { return }
+		_queue.async { [_unsaved, _file] in
+			guard let all = _unsaved.take() else { return }
 			try? FileManager.default.createDirectory(at: _file.deletingLastPathComponent(), withIntermediateDirectories: true)
 			try? JSONEncoder().encode(all).write(to: _file, options: .atomic)
 		}

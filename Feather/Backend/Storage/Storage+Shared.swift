@@ -22,16 +22,14 @@ extension Storage {
 	}
 	
 	func deleteApp(for app: AppInfoPresentable) {
-		do {
-			if let url = getUuidDirectory(for: app) {
-				_removeInBackground(url)
-			}
-			deleteSourceMetadata(for: app.uuid)
-			if let object = app as? NSManagedObject {
-				context.delete(object)
-			}
-			saveContext()
+		if let url = getUuidDirectory(for: app) {
+			_removeInBackground(url)
 		}
+		deleteSourceMetadata(for: app.uuid)
+		if let object = app as? NSManagedObject {
+			context.delete(object)
+		}
+		saveContext()
 	}
 	
 	/// Some apps have thousands of files, which take a while to delete. Moving them
@@ -80,7 +78,6 @@ protocol AppInfoPresentable {
 	var uuid: String? { get }
 	var source: URL? { get }
 	var isSigned: Bool { get }
-	
 }
 
 extension Signed: AppInfoPresentable {

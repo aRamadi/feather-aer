@@ -171,8 +171,6 @@ extension HeartbeatManager {
 		var newAdapter: AdapterHandle?
 		var newHandshake: RsdHandshakeHandle?
 		
-		print("h")
-		
 		let result = withUnsafePointer(to: &addr) {
 			$0.withMemoryRebound(to: idevice_sockaddr.self, capacity: 1) { ptr in
 				tunnel_create_rppairing(

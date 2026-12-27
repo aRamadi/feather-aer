@@ -8,7 +8,7 @@
 import Foundation
 import Combine
 import UIKit.UIImpactFeedbackGenerator
-import BackgroundTasks
+import OSLog
 
 class Download: Identifiable, @unchecked Sendable {
 	@Published var progress: Double = 0.0
@@ -23,8 +23,6 @@ class Download: Identifiable, @unchecked Sendable {
 	}
 	
 	var task: URLSessionDownloadTask?
-	var resumeData: Data?
-	
 	let id: String
 	let url: URL
 	let fileName: String
@@ -71,7 +69,7 @@ class DownloadManager: NSObject, ObservableObject {
 	override init() {
 		super.init()
 		let configuration = URLSessionConfiguration.default
-		_session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+		_session = URLSession(configuration: configuration, delegate: self, delegateQueue: .main)
 	}
 	
 	func startDownload(
@@ -83,7 +81,7 @@ class DownloadManager: NSObject, ObservableObject {
 		if let existingDownload = downloads.first(where: {
 			$0.url == url && ($0.sourceProvenance != nil) == requestHasSourceProvenance
 		}) {
-			resumeDownload(existingDownload)
+			// It's removed from here once it's done or has failed, so it's still going.
 			return existingDownload
 		}
 		
@@ -120,40 +118,23 @@ class DownloadManager: NSObject, ObservableObject {
 		return download
 	}
 	
-	func resumeDownload(_ download: Download) {
-		if let resumeData = download.resumeData {
-			let task = _session.downloadTask(withResumeData: resumeData)
-			download.task = task
-			task.resume()
-			
-			#if !targetEnvironment(macCatalyst)
-			_updateBackgroundAudioState()
-			#endif
-		} else if let url = download.task?.originalRequest?.url {
-			let task = _session.downloadTask(with: url)
-			download.task = task
-			task.resume()
-			
-			#if !targetEnvironment(macCatalyst)
-			_updateBackgroundAudioState()
-			#endif
-		}
-	}
-	
 	func cancelDownload(_ download: Download) {
 		download.task?.cancel()
+		_remove(download, success: false)
+	}
+	
+	/// Also lets iOS pause Risha again, if nothing else is going on.
+	private func _remove(_ download: Download, success: Bool) {
+		guard let index = getDownloadIndex(by: download.id) else { return }
+		downloads.remove(at: index)
 		
-		if let index = downloads.firstIndex(where: { $0.id == download.id }) {
-			downloads.remove(at: index)
-			
-			#if !targetEnvironment(macCatalyst)
-			_updateBackgroundAudioState()
-
-			if #available(iOS 26.0, *) {
-				BackgroundTaskManager.shared.stopTask(for: download.id, success: false)
-			}
-			#endif
+		#if !targetEnvironment(macCatalyst)
+		_updateBackgroundAudioState()
+		if #available(iOS 26.0, *) {
+			if success { BackgroundTaskManager.shared.updateProgress(for: download.id, progress: 1) }
+			BackgroundTaskManager.shared.stopTask(for: download.id, success: success)
 		}
+		#endif
 	}
 	
 	func isManualDownload(_ string: String) -> Bool {
@@ -176,7 +157,7 @@ class DownloadManager: NSObject, ObservableObject {
 extension DownloadManager: URLSessionDownloadDelegate {
 	
 	/// - Parameter temporaryFolder: Deleted once the file in it was imported.
-	func handlePachageFile(url: URL, dl: Download, temporaryFolder: URL? = nil) throws {
+	func handlePackageFile(url: URL, dl: Download, temporaryFolder: URL? = nil) {
 		FR.handlePackageFile(url, download: dl) { err in
 			if let temporaryFolder {
 				try? FileManager.default.removeItem(at: temporaryFolder)
@@ -187,17 +168,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			}
 			
 			DispatchQueue.main.async {
-				if let index = DownloadManager.shared.getDownloadIndex(by: dl.id) {
-					DownloadManager.shared.downloads.remove(at: index)
-					
-					#if !targetEnvironment(macCatalyst)
-					if #available(iOS 26.0, *) {
-						BackgroundTaskManager.shared.updateProgress(for: dl.id, progress: 1.0)
-					}
-					
-					self._updateBackgroundAudioState()
-					#endif
-				}
+				self._remove(dl, success: err == nil)
 			}
 		}
 	}
@@ -220,9 +191,10 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			try FileManager.default.removeFileIfNeeded(at: destinationURL)
 			try FileManager.default.moveItem(at: location, to: destinationURL)
 			
-			try handlePachageFile(url: destinationURL, dl: download, temporaryFolder: folder)
+			handlePackageFile(url: destinationURL, dl: download, temporaryFolder: folder)
 		} catch {
-			print("Error handling downloaded file: \(error.localizedDescription)")
+			Logger.misc.error("Error handling downloaded file: \(error.localizedDescription)")
+			_remove(download, success: false)
 		}
 	}
 	
@@ -253,10 +225,6 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			return
 		}
 		
-		DispatchQueue.main.async {
-			if let index = self.getDownloadIndex(by: download.id) {
-				self.downloads.remove(at: index)
-			}
-		}
+		_remove(download, success: false)
 	}
 }

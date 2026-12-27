@@ -64,7 +64,8 @@ struct FeatherApp: App {
 	}
 	
 	private func _handleURL(_ url: URL) {
-		if url.scheme == "feather" {
+		// Links made for Feather work too.
+		if ["risha", "feather"].contains(url.scheme?.lowercased()) {
 			/// feather://import-certificate?p12=<base64>&mobileprovision=<base64>&password=<base64>
 			if url.host == "import-certificate" {
 				guard
@@ -181,7 +182,10 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 				config.urlCache = nil
 				return DataLoader(configuration: config)
 			}()
-			let dataCache = try? DataCache(name: "thewonderofyou.Feather.datacache") // disk cache
+			let dataCache = try? DataCache(name: "com.ramadi.risha.datacache") // disk cache
+			// What it was called before 3.3.0. Everything in it is downloaded again when it's needed.
+			let oldCache = URL.cachesDirectory.appendingPathComponent("thewonderofyou.Feather.datacache")
+			DispatchQueue.global(qos: .utility).async { try? FileManager.default.removeItem(at: oldCache) }
 			let imageCache = Nuke.ImageCache() // memory cache
 			dataCache?.sizeLimit = 500 * 1024 * 1024
 			imageCache.costLimit = 100 * 1024 * 1024

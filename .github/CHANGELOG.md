@@ -2,6 +2,13 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.3.0
+
+- Risha's bundle ID is now com.ramadi.risha. Update from Settings > Updates and it replaces the copy you have, keeping its apps, certificates and settings.
+- If you're on 3.1.0 or older, install 3.2.0 first. Older versions don't recognise the new ID as an update.
+- If you sign it yourself with the new ID instead, it's installed next to the old copy, as a new app with nothing in it.
+- Links that start with risha:// work, as well as the feather:// ones.
+
 ## 3.2.0
 
 - Feather AER is now called Risha. It installs over the copy you have, and keeps your apps, certificates and settings.

@@ -96,6 +96,8 @@ You need a certificate with a tvOS profile that includes your Apple TV's UDID. O
 
 You can also import `Risha.ipa` and sign it yourself. Tap **Identifier > Update This Copy of Risha** before signing, so it replaces the copy you have.
 
+The bundle ID changed to `com.ramadi.risha` in 3.3.0. If you're on 3.1.0 or older, install 3.2.0 first, as those versions don't recognise the new ID as an update.
+
 ## Also in Risha
 
 - Sign and install apps on your device, with no tracking or analytics.

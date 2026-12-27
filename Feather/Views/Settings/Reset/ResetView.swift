@@ -111,6 +111,15 @@ extension ResetView {
 				}
 			}
 			
+			Button(.localized("Reset Tweaks"), systemImage: "xmark.circle") {
+				Self.resetAlert(
+					title: .localized("Reset Tweaks"),
+					message: "\(TweakLibrary.shared.all.count)"
+				) {
+					TweakLibrary.shared.deleteAll()
+				}
+			}
+			
 			Button(.localized("Reset Certificates"), systemImage: "xmark.circle") {
 				Self.resetAlert(
 					title: .localized("Reset Certificates"),
@@ -199,6 +208,7 @@ extension ResetView {
 		resetSources()
 		deleteSignedApps()
 		deleteImportedApps()
+		TweakLibrary.shared.deleteAll()
 		resetCertificates(resetAll: true)
 		resetUserDefaults()
 	}

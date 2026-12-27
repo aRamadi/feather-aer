@@ -2,6 +2,12 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.19.0
+
+- Saved tweaks: add .dylib and .deb files once in Settings > Tweaks, then tap the ones to inject when signing.
+- Signing an app again with a newer copy of a tweak replaces the old one.
+- With a wildcard certificate, the app and each extension are signed with their own ID. This fixes changing the icon inside some apps. Other certificates sign as before.
+
 ## 2.18.0
 
 - Last Signed With follows the certificate you've selected, and only shows how the app was signed with that one. If you change certificate, what you used from the history is undone.

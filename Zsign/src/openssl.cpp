@@ -566,6 +566,42 @@ ZSignAsset::ZSignAsset()
 	m_bSHA256Only = false;
 }
 
+string ZSignAsset::GetEntitleData(const string& strBundleId) const
+{
+	size_t nTeamEnd = m_strApplicationId.find('.');
+	if (string::npos == nTeamEnd || '*' != m_strApplicationId.back() || strBundleId.empty()) {
+		return m_strEntitleData;
+	}
+
+	// The profile can be for only some identifiers, such as TEAM.com.example.*
+	string strApplicationId = m_strApplicationId.substr(0, nTeamEnd + 1) + strBundleId;
+	if (0 != strApplicationId.compare(0, m_strApplicationId.size() - 1, m_strApplicationId, 0, m_strApplicationId.size() - 1) ||
+		string::npos != strBundleId.find_first_of("<>&*")) {
+		return m_strEntitleData;
+	}
+
+	// Only this value is changed, so that everything else stays exactly the same.
+	const string strKey = "<key>application-identifier</key>";
+	const string strOpen = "<string>";
+	size_t nKey = m_strEntitleData.find(strKey);
+	if (string::npos == nKey) {
+		return m_strEntitleData;
+	}
+	size_t nOpen = m_strEntitleData.find_first_not_of(" \t\r\n", nKey + strKey.size());
+	if (string::npos == nOpen || 0 != m_strEntitleData.compare(nOpen, strOpen.size(), strOpen)) {
+		return m_strEntitleData;
+	}
+	size_t nValue = nOpen + strOpen.size();
+	size_t nClose = m_strEntitleData.find("</string>", nValue);
+	if (string::npos == nClose) {
+		return m_strEntitleData;
+	}
+
+	string strResult = m_strEntitleData;
+	strResult.replace(nValue, nClose - nValue, strApplicationId);
+	return strResult;
+}
+
 bool ZSignAsset::Init(
 	const string& strCertFile,
 	const string& strPKeyFile, 

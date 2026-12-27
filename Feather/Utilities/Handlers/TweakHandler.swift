@@ -73,6 +73,7 @@ class TweakHandler {
 
 		let baseTmpDir = _fileManager.temporaryDirectory.appendingPathComponent("FeatherTweak_\(UUID().uuidString)")
 		try _fileManager.createDirectoryIfNeeded(at: baseTmpDir)
+		defer { try? _fileManager.removeItem(at: baseTmpDir) }
 		
 		// check for appropriate files, if theres debs
 		// it will extract then add a url, if theres no url, i.e.
@@ -80,7 +81,12 @@ class TweakHandler {
 		for url in _urls {
 			switch url.pathExtension.lowercased() {
 			case "dylib":
-				try await _handleDylib(at: url)
+				// It's moved into the app, and this one is kept for other apps.
+				let folder = baseTmpDir.appendingPathComponent(UUID().uuidString)
+				try _fileManager.createDirectoryIfNeeded(at: folder)
+				let copy = folder.appendingPathComponent(url.lastPathComponent)
+				try _fileManager.copyItem(at: url, to: copy)
+				try await _handleDylib(at: copy)
 			case "deb":
 				try await _handleDeb(at: url, baseTmpDir: baseTmpDir)
 			default:
@@ -143,6 +149,8 @@ class TweakHandler {
 		destinationURL = destinationURL.appendingPathComponent(url.lastPathComponent)
 		
 		
+		// The app has an older one if it was signed with it before.
+		try _fileManager.removeFileIfNeeded(at: destinationURL)
 		try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
 		
 		guard let appexe = Bundle(url: _app)?.executableURL else {

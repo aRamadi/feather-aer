@@ -53,6 +53,10 @@ public:
 	string	m_strEntitleData;
 	string	m_strApplicationId;
 
+	// The entitlements for one app or extension. A wildcard profile doesn't say which one it is,
+	// so its own identifier is filled in. For any other profile they're returned as they are.
+	string	GetEntitleData(const string& strBundleId) const;
+
 public:
 	void*	m_evpPKey;
 	void*	m_x509Cert;

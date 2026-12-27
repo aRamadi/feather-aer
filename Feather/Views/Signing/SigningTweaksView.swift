@@ -10,6 +10,7 @@ import NimbleViews
 
 // MARK: - View
 struct SigningTweaksView: View {
+	@ObservedObject private var _library = TweakLibrary.shared
 	@State private var _isAddingPresenting = false
 	
 	@Binding var options: Options
@@ -36,16 +37,17 @@ struct SigningTweaksView: View {
 				}
 			}
 			
-			NBSection(.localized("Tweaks")) {
-				if !options.injectionFiles.isEmpty {
-					ForEach(options.injectionFiles, id: \.absoluteString) { tweak in
-						_file(tweak: tweak)
-					}
-				} else {
-					Text(verbatim: .localized("No files chosen."))
+			NBSection(.localized("Saved Tweaks")) {
+				if _library.all.isEmpty {
+					Text(verbatim: .localized("No saved tweaks."))
 						.font(.footnote)
 						.foregroundColor(.disabled())
 				}
+				ForEach(_library.all) { tweak in
+					_row(tweak)
+				}
+			} footer: {
+				Text(.localized("Tap the ones to inject into this app. Tap + to add more, which are kept for other apps too."))
 			}
 		}
 		.toolbar {
@@ -57,51 +59,45 @@ struct SigningTweaksView: View {
 				_isAddingPresenting = true
 			}
 		}
-		.sheet(isPresented: $_isAddingPresenting) {
-			FileImporterRepresentableView(
-				allowedContentTypes: [.dylib, .deb],
-				allowsMultipleSelection: true,
-				onDocumentsPicked: { urls in
-					guard !urls.isEmpty else { return }
-					
-					for url in urls {
-						FileManager.default.moveAndStore(url, with: "FeatherTweak") { url in
-							options.injectionFiles.append(url)
-						}
-					}
-				}
-			)
-			.ignoresSafeArea()
+		.addsTweaks(isPresented: $_isAddingPresenting) { added in
+			options.injectionFiles += added.filter { !options.injectionFiles.contains($0) }
 		}
-		.animation(.smooth, value: options.injectionFiles)
+		.onAppear {
+			_library.reload()
+			// Some may have been deleted since.
+			options.injectionFiles.removeAll { !FileManager.default.fileExists(atPath: $0.path) }
+		}
+		.animation(.smooth, value: _library.all)
 	}
 }
 
 // MARK: - Extension: View
 extension SigningTweaksView {
 	@ViewBuilder
-	private func _file(tweak: URL) -> some View {
-		Label(tweak.lastPathComponent, systemImage: "folder.fill")
-			.lineLimit(2)
-			.frame(maxWidth: .infinity, alignment: .leading)
-			.swipeActions(edge: .trailing, allowsFullSwipe: true) {
-				_fileActions(tweak: tweak)
-			}
-			.contextMenu {
-				_fileActions(tweak: tweak)
-			}
-	}
-	
-	@ViewBuilder
-	private func _fileActions(tweak: URL) -> some View {
-		Button(role: .destructive) {
-			FileManager.default.deleteStored(tweak) { url in
-				if let index = options.injectionFiles.firstIndex(where: { $0 == url }) {
-					options.injectionFiles.remove(at: index)
-				}
+	private func _row(_ tweak: SavedTweak) -> some View {
+		let isChosen = options.injectionFiles.contains(tweak.url)
+		
+		Button {
+			if isChosen {
+				options.injectionFiles.removeAll { $0 == tweak.url }
+			} else {
+				options.injectionFiles.append(tweak.url)
 			}
 		} label: {
-			Label(.localized("Delete"), systemImage: "trash")
+			HStack {
+				TweakRowView(tweak: tweak)
+				Spacer()
+				Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
+					.foregroundColor(isChosen ? .accentColor : .secondary)
+			}
+			.contentShape(Rectangle())
+		}
+		.buttonStyle(.plain)
+		.accessibilityAddTraits(isChosen ? .isSelected : [])
+		.swipeActions {
+			TweakDeleteButton(tweak: tweak) {
+				options.injectionFiles.removeAll { $0 == tweak.url }
+			}
 		}
 	}
 }

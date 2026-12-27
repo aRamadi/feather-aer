@@ -361,6 +361,15 @@ void ZBundle::AddProgress(int64_t nBytes)
 	}
 }
 
+bool ZBundle::SignMachO(ZMachO& macho, bool bForce, const string& strOwnerId, const string& strBundleId, const string& strInfoSHA1, const string& strInfoSHA256, const string& strCodeResData)
+{
+	const string strEntitleData = m_pSignAsset->m_strEntitleData;
+	m_pSignAsset->m_strEntitleData = m_pSignAsset->GetEntitleData(strOwnerId);
+	bool bRet = macho.Sign(m_pSignAsset, bForce, strBundleId, strInfoSHA1, strInfoSHA256, strCodeResData);
+	m_pSignAsset->m_strEntitleData = strEntitleData;
+	return bRet;
+}
+
 bool ZBundle::SignNode(jvalue& jvNode)
 {
 	if (jvNode.has("files")) {
@@ -369,7 +378,7 @@ bool ZBundle::SignNode(jvalue& jvNode)
 			ZLog::PrintV(">>> SignFile: \t%s\n", strFile.c_str());
 			ZMachO macho;
 			if (macho.InitV("%s/%s", m_strAppFolder.c_str(), strFile.c_str())) {
-				macho.Sign(m_pSignAsset, m_bForceSign, "", "", "", "");
+				SignMachO(macho, m_bForceSign, jvNode["bundle_id"], "", "", "", "");
 			} else {
 				ZLog::WarnV(">>> Warning: Skipping non-Mach-O file: \t%s\n", strFile.c_str());
 			}
@@ -522,7 +531,7 @@ bool ZBundle::SignNode(jvalue& jvNode)
 		}
 	}
 
-	if (!macho.Sign(m_pSignAsset, bForceSign, strBundleId, strInfoSHA1, strInfoSHA256, strCodeResData)) {
+	if (!SignMachO(macho, bForceSign, strBundleId, strBundleId, strInfoSHA1, strInfoSHA256, strCodeResData)) {
 		return false;
 	}
 

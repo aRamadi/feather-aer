@@ -72,6 +72,9 @@ struct SettingsView: View {
 					NavigationLink(destination: ConfigurationView()) {
 						Label(.localized("Signing Options"), systemImage: "signature")
 					}
+					NavigationLink(destination: TweaksView()) {
+						Label(.localized("Tweaks"), systemImage: "wrench.and.screwdriver")
+					}
 					NavigationLink(destination: SigningHistoryView()) {
 						Label(.localized("Signing History"), systemImage: "clock.arrow.circlepath")
 					}

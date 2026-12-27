@@ -2,6 +2,7 @@
 #include "common.h"
 #include "json.h"
 #include "openssl.h"
+#include "macho.h"
 #include <vector>
 #include <list>
 #include <set>
@@ -39,6 +40,8 @@ public:
 
 private:
 	bool SignNode(jvalue& jvNode);
+	// strOwnerId is the app or extension the file is in.
+	bool SignMachO(ZMachO& macho, bool bForce, const string& strOwnerId, const string& strBundleId, const string& strInfoSHA1, const string& strInfoSHA256, const string& strCodeResData);
 	void GetNodeChangedFiles(jvalue& jvNode, bool dontGenerateEmbeddedMobileProvision);
 	void GetChangedFiles(jvalue& jvNode, vector<string>& arrChangedFiles);
 	bool ModifyPluginsBundleId(const string& strOldBundleId, const string& strNewBundleId);

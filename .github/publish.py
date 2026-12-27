@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
-"""Publishes an IPA as a release, with a source that lists every release.
+"""Publishes an IPA as a release, and adds it to the source, which lists every release.
 
-The source is attached to the release, so this address always has the newest one:
-https://github.com/<owner>/<repo>/releases/latest/download/app-repo.json
+The source is kept in the repository, so its address never changes:
+https://raw.githubusercontent.com/<owner>/<repo>/refs/heads/main/source.json
+It's also attached to the release, as copies of Risha before 3.5.4 look for it there.
 
 Usage: publish.py <ipa> [--only-write <releases.json>]
 """
 
+import base64
 import datetime
 import json
 import os
@@ -24,7 +26,8 @@ PREFIX = "aer-"
 IPA = "Risha.ipa"
 # What it was called before.
 OLD_IPA = "Feather.ipa"
-SOURCE = "app-repo.json"
+SOURCE = "source.json"
+OLD_SOURCE = "app-repo.json"
 
 
 def gh(*args, check=True):
@@ -104,6 +107,15 @@ def make_source(info, size, changes, releases):
     }
 
 
+def save_source(text, version):
+    """Saves the source to main. This doesn't start another build."""
+    address = f"repos/{REPO}/contents/{SOURCE}"
+    current = gh("api", f"{address}?ref=main", "--jq", ".sha", check=False)
+    replaced = ["-f", f"sha={current.stdout.strip()}"] if current.returncode == 0 else []
+    gh("api", "-X", "PUT", address, "-f", f"message=Add {version} to the source [skip ci]", "-f", "branch=main",
+       "-f", f"content={base64.b64encode(text.encode()).decode()}", *replaced)
+
+
 def main():
     ipa = pathlib.Path(sys.argv[1])
     info = read_app(ipa)
@@ -118,8 +130,9 @@ def main():
         releases = json.loads(gh("api", f"repos/{REPO}/releases?per_page=100").stdout)
 
     source = make_source(info, ipa.stat().st_size, changes, releases)
-    path = ipa.with_name(SOURCE)
-    path.write_text(json.dumps(source, indent=2, ensure_ascii=False) + "\n")
+    path = ipa.with_name(OLD_SOURCE)
+    text = json.dumps(source, indent=2, ensure_ascii=False) + "\n"
+    path.write_text(text)
     if test:
         return
 
@@ -139,6 +152,8 @@ def main():
 
     gh("release", "edit", tag, "-R", REPO, "--draft=false", "--title", title, "--notes", changes,
        f"--latest={'true' if is_newest else 'false'}")
+    # Last, so that it never lists something that isn't there yet.
+    save_source(text, version)
     print(f"Published {SITE}/releases/tag/{tag}")
 
 

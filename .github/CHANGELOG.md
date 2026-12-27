@@ -7,6 +7,7 @@ The section for a version is shown in Risha's source and on its release.
 - Import from URL fills in a copied link to an .ipa by itself. iOS may ask if Risha can paste.
 - It also has a Paste button, which works without iOS asking.
 - You can leave out https:// when you type a link.
+- Risha's source has a permanent address in its repository. The one before it still works.
 
 ## 3.5.3
 

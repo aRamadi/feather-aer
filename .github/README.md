@@ -58,10 +58,10 @@ Risha was called Feather AER before 3.2.0. It's a separate project, and isn't af
 
 ## Download
 
-Add this source in Risha, under **Sources**. Every build updates it by itself:
+Add this source in Risha, under **Sources**. Its address never changes, and new versions show up in it by themselves:
 
 ```
-https://github.com/aRamadi/risha/releases/latest/download/app-repo.json
+https://raw.githubusercontent.com/aRamadi/risha/refs/heads/main/source.json
 ```
 
 Or get `Risha.ipa` from the [latest release](https://github.com/aRamadi/risha/releases/latest). Sign it with your own certificate, as the builds aren't signed for any device.

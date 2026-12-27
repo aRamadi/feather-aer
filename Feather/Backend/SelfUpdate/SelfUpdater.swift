@@ -76,7 +76,7 @@ final class SelfUpdater: ObservableObject {
 	}
 	
 	static let shared = SelfUpdater()
-	static let source = URL(string: "https://github.com/aRamadi/risha/releases/latest/download/app-repo.json")!
+	static let source = URL(string: "https://raw.githubusercontent.com/aRamadi/risha/refs/heads/main/source.json")!
 	/// Off unless it's turned on.
 	static let checksKey = "Feather.updates.checksFeather"
 	static let checksAppsKey = "Feather.updates.checksApps"

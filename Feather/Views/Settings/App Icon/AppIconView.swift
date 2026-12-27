@@ -33,7 +33,11 @@ extension AppIconView {
 
 // MARK: - View
 struct AppIconView: View {
-	@Binding var currentIcon: String?
+	/// What was last chosen here, as iOS doesn't always tell.
+	static let chosenKey = "Feather.appIcon"
+	
+	@State private var _current: String? = Self.current
+	@State private var _problem: String?
 	
 	// dont translate
 	static let icons: [AltIcon] = [
@@ -49,7 +53,14 @@ struct AppIconView: View {
 		else {
 			return
 		}
+		UserDefaults.standard.removeObject(forKey: chosenKey)
 		UIApplication.shared.setAlternateIconName(nil)
+	}
+	
+	/// The key of the icon in use, or `nil` for the default one.
+	static var current: String? {
+		let key = UIApplication.shared.alternateIconName ?? UserDefaults.standard.string(forKey: chosenKey)
+		return icons.contains { $0.key == key } ? key : nil
 	}
 	
 	// MARK: Body
@@ -62,7 +73,31 @@ struct AppIconView: View {
 			}
 		}
 		.onAppear {
-			currentIcon = UIApplication.shared.alternateIconName
+			_current = Self.current
+		}
+		.alert(
+			.localized("Couldn't Change the Icon"),
+			isPresented: Binding(get: { _problem != nil }, set: { if !$0 { _problem = nil } })
+		) {
+			Button(.localized("OK"), role: .cancel) {}
+		} message: {
+			Text(verbatim: _problem ?? "")
+		}
+	}
+	
+	private func _choose(_ key: String?) {
+		let before = _current
+		_current = key
+		UIApplication.shared.setAlternateIconName(key) { error in
+			DispatchQueue.main.async {
+				// It can report an error even though it changed.
+				if let error, UIApplication.shared.alternateIconName != key {
+					_current = before
+					_problem = error.localizedDescription
+				} else {
+					UserDefaults.standard.set(key, forKey: Self.chosenKey)
+				}
+			}
 		}
 	}
 }
@@ -74,9 +109,7 @@ extension AppIconView {
 		icon: AppIconView.AltIcon
 	) -> some View {
 		Button {
-			UIApplication.shared.setAlternateIconName(icon.key) { _ in
-				currentIcon = UIApplication.shared.alternateIconName
-			}
+			_choose(icon.key)
 		} label: {
 			HStack(spacing: 18) {
 				Image(uiImage: icon.image)
@@ -88,7 +121,8 @@ extension AppIconView {
 					linelimit: 0
 				)
 				
-				if currentIcon == icon.key {
+				if _current == icon.key {
+					Spacer()
 					Image(systemName: "checkmark").bold()
 				}
 			}

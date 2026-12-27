@@ -11,7 +11,7 @@ enum Backup {
 	static let fileExtension = "rishabackup"
 	static let minimumPassword = 8
 	/// Only about the copy they were set in.
-	static let skippedSettings = ["Feather.selfUpdate.pending", BackupRestore.resultKey]
+	static let skippedSettings = ["Feather.selfUpdate.pending", BackupRestore.resultKey, "Feather.appIcon"]
 	
 	struct Contents: Codable, Equatable {
 		/// Imported and signed apps, and archives.

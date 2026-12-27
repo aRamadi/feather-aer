@@ -5,6 +5,7 @@ The section for a version is shown in Feather's source and on its release.
 ## 3.4.1
 
 - Settings > App Icon only has Risha's own icons now. If you chose one of the others, it goes back to the default one.
+- The checkmark in App Icon follows the icon you choose, and you're told if it couldn't be changed.
 
 ## 3.4.0
 

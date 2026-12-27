@@ -15,7 +15,6 @@ import IDeviceSwift
 struct SettingsView: View {
 	@AppStorage(SelectedCertificate.key) private var _storedSelectedCert: String = ""
 	@ObservedObject private var _updater = SelfUpdater.shared
-	@State private var _currentIcon: String? = UIApplication.shared.alternateIconName
 	
 	// MARK: Fetch
 	@FetchRequest(
@@ -41,7 +40,7 @@ struct SettingsView: View {
 					NavigationLink(destination: AppearanceView()) {
 						Label(.localized("Appearance"), systemImage: "paintbrush")
 					}
-					NavigationLink(destination: AppIconView(currentIcon: $_currentIcon)) {
+					NavigationLink(destination: AppIconView()) {
 						Label(.localized("App Icon"), systemImage: "app.badge")
 					}
 				}

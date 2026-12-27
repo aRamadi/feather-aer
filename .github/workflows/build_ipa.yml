@@ -3,7 +3,7 @@ name: Build IPA
 on:
   push:
     branches:
-      - local-certificate
+      - main
   workflow_dispatch:
 
 permissions:
@@ -87,7 +87,7 @@ jobs:
   publish:
     name: publish
     needs: build
-    if: github.ref == 'refs/heads/local-certificate'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

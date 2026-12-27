@@ -1,1 +1,8 @@
 * text=auto eol=lf
+
+# For GitHub's list of languages, which is about Risha's own code.
+# Zsign is another project, included here with changes.
+Zsign/** linguist-vendored
+# These only build it.
+*.sh linguist-detectable=false
+Makefile linguist-detectable=false

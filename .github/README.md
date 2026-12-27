@@ -12,6 +12,9 @@ A personal fork of [Feather](https://github.com/claration/feather), the on-devic
 
 This fork isn't affiliated with Feather's developers. Please report problems with it here, not to them.
 
+> [!NOTE]
+> Feather AER is a personal project, developed with AI assistance ("vibe coded") for the maintainer's own use. It's shared as is, without warranty. Back up anything important before you rely on it.
+
 ## What's different
 
 ### Apple TV
@@ -25,7 +28,7 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 
 - **Fully Local works again.** It relied on backloop.dev, whose certificate was revoked. Feather now makes its own local certificate on your device, which you install and trust once. You can also use a certificate for your own domain. The local certificate and paired Apple TVs are kept through updates, even if you sign them another way.
 - **Installs run in the background.** Swipe the install sheet away and carry on. Each install shows its progress in a pill, and several can run at once.
-- **Feather can update itself.** Import a newer build, sign it, and install it over the copy you're using without losing your data. It never checks for updates by itself.
+- **Feather can update itself.** Settings > Updates downloads, signs and installs a new version without losing your data, and can go back to an older one. It only checks by itself if you turn that on.
 
 ### Signing
 
@@ -36,6 +39,8 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 - **Signing History** keeps the bundle ID, keychain groups and shared groups each app was signed with, for each certificate, to use again.
 - **Updates** lists the apps in your Library that have a newer version in their source.
 - **Sign Several Apps** at once from your Library, each the way it was signed last time.
+- **Info.plist editor.** Add, change or remove entries when you sign an app.
+- **Fix File Picker** and **Enable iPhone Duo Support** for apps that need them.
 - **Saved Tweaks** keeps your .dylib and .deb files in Feather, to choose from when you sign an app.
 - **Install Log** shows each step of your last installs, with a button to copy it. Feather also warns you when an install stops making progress.
 - **Unique IDs** sign apps with an ID that starts with your certificate's, so more than one can be installed, and each can use its own shared group.
@@ -47,6 +52,8 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 
 ### Other changes
 
+- **Storage Used** shows what takes up space and clears what isn't needed.
+- **Tab bar settings** show or hide names, shrink the bar while scrolling, and choose the tab Feather opens on.
 - The donation card is gone from Settings, and the version is labelled AER.
 
 > [!NOTE]
@@ -83,9 +90,11 @@ You need a certificate with a tvOS profile that includes your Apple TV's UDID. O
 
 ### Updating Feather
 
-1. Download the new version from the source above, or import its `Feather.ipa`, and start signing it, with the same certificate as the copy you're using.
-2. Tap **Identifier > Update This Copy of Feather**, then save and sign.
-3. Install it, and leave Feather open until it closes by itself.
+1. Open **Settings > Updates**. If there's a new version, tap **Update**.
+2. Feather downloads it and signs it with the same certificate as the copy you're using.
+3. Leave Feather open until it closes by itself.
+
+You can also import `Feather.ipa` and sign it yourself. Tap **Identifier > Update This Copy of Feather** before signing, so it replaces the copy you have.
 
 ## Also in Feather
 
@@ -111,6 +120,7 @@ The IPA is saved as `packages/Feather.ipa`.
 This is a fork of [Feather](https://github.com/claration/feather) by [Samara](https://github.com/claration) and its contributors, who made nearly all of it. If you like the app, please [sponsor them](https://github.com/sponsors/claration).
 
 - [Ksign](https://github.com/Nyasami/Ksign) - The idea for signing with the certificate's bundle ID.
+- [RyukSign](https://github.com/faroukbmiled/RyukSign) - Fix File Picker and iPhone Duo support are based on it, and the ideas for the Info.plist editor, storage screen and tab bar settings.
 - [idevice](https://github.com/jkcoxson/idevice) - Backend for builds with this included, used for communication with `installd`, and for pairing with and installing to an Apple TV.
 - [Vapor](https://github.com/vapor/vapor) - A server-side Swift HTTP web framework.
 - [Zsign](https://github.com/zhlynn/zsign) - Allowing to sign on-device, reimplimented to work on other platforms such as iOS.

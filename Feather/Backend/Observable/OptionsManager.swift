@@ -70,6 +70,10 @@ struct Options: Codable, Equatable {
 	var appIdentifier: String?
 	/// App entitlements
 	var appEntitlementsFile: URL?
+	/// Entries to set in the app's Info.plist, as a property list
+	var infoPlistChanges: Data?
+	/// Entries to leave out of the app's Info.plist
+	var infoPlistRemovals: [String]?
 	/// App apparence (i.e. Light/Dark/Default)
 	var appAppearance: AppAppearance
 	/// App minimum iOS requirement (i.e. iOS 11.0)
@@ -127,6 +131,8 @@ struct Options: Codable, Equatable {
 	var injectIntoExtensions: Bool
 	/// If app should merge entitlements with the binary.
 	var mergeEntitlements: Bool
+	/// If the app should be given copies of the files picked in it, as it may not be able to read the originals
+	var fixFilePicker: Bool
 
 	// MARK: Experiments
 	
@@ -134,6 +140,8 @@ struct Options: Codable, Equatable {
 	var experiment_supportLiquidGlass: Bool
 	/// Modifies app to disable liquid glass
 	var experiment_disableLiquidGlass: Bool
+	/// Has iOS 27 show the app on all of an unfolded iPhone Duo
+	var experiment_supportIPhoneDuo: Bool
 	/// Modifies application to use ElleKit instead of CydiaSubstrate
 	var experiment_replaceSubstrateWithEllekit: Bool
 	
@@ -177,11 +185,13 @@ struct Options: Codable, Equatable {
 		changeLanguageFilesForCustomDisplayName: false,
 		injectIntoExtensions: false,
 		mergeEntitlements: false,
+		fixFilePicker: false,
 		
 		// MARK: Experiments
 		
 		experiment_supportLiquidGlass: false,
 		experiment_disableLiquidGlass: false,
+		experiment_supportIPhoneDuo: false,
 		experiment_replaceSubstrateWithEllekit: false,
 		
 		// MARK: Post Modifications

@@ -15,6 +15,17 @@ struct ExtendedTabbarView: View {
 	@AppStorage("Feather.tabCustomization") var customization = TabViewCustomization()
 	@StateObject var viewModel = SourcesViewModel.shared
 	
+	@ObservedObject private var _updater = SelfUpdater.shared
+	@AppStorage(TabBarSettings.showsNamesKey) private var _showsNames = true
+	@AppStorage(TabBarSettings.shrinksKey) private var _shrinks = false
+	
+	private enum Selection: Hashable {
+		case tab(TabEnum)
+		case allSources
+		case source(String)
+	}
+	
+	@State private var _selection = Selection.tab(TabBarSettings.launchTab)
 	@State private var _isAddingPresenting = false
 	
 	@FetchRequest(
@@ -24,15 +35,19 @@ struct ExtendedTabbarView: View {
 	) private var _sources: FetchedResults<AltSource>
 		
 	var body: some View {
-		TabView {
+		TabView(selection: $_selection) {
 			ForEach(TabEnum.defaultTabs, id: \.hashValue) { tab in
-				Tab(tab.title, systemImage: tab.icon) {
+				Tab(value: Selection.tab(tab)) {
 					TabEnum.view(for: tab)
+				} label: {
+					// The sidebar on iPad would have nothing to read without them.
+					TabBarLabel(tab: tab, showsName: _showsNames || horizontalSizeClass != .compact)
 				}
+				.badge(tab == .settings && _updater.hasNews ? 1 : 0)
 			}
 			
 			ForEach(TabEnum.customizableTabs, id: \.hashValue) { tab in
-				Tab(tab.title, systemImage: tab.icon) {
+				Tab(tab.title, systemImage: tab.icon, value: Selection.tab(tab)) {
 					TabEnum.view(for: tab)
 				}
 				.customizationID("tab.\(tab.rawValue)")
@@ -42,14 +57,14 @@ struct ExtendedTabbarView: View {
 			}
 			
 			TabSection("Sources") {
-				Tab(.localized("All Repositories"), systemImage: "globe.desk") {
+				Tab(.localized("All Repositories"), systemImage: "globe.desk", value: Selection.allSources) {
 					NavigationStack {
 						SourceAppsView(object: Array(_sources), viewModel: viewModel)
 					}
 				}
 				
 				ForEach(_sources, id: \.identifier) { source in
-					Tab {
+					Tab(value: Selection.source(source.identifier ?? "")) {
 						NavigationStack {
 							SourceAppsView(object: [source], viewModel: viewModel)
 						}
@@ -73,6 +88,13 @@ struct ExtendedTabbarView: View {
 		}
 		.tabViewStyle(.sidebarAdaptable)
 		.tabViewCustomization($customization)
+		.tabBarShrinks(_shrinks)
+		.onChange(of: _sources.map(\.identifier)) { _, identifiers in
+			// Its tab went away with it.
+			if case .source(let open) = _selection, !identifiers.contains(open) {
+				_selection = .allSources
+			}
+		}
 		.sheet(isPresented: $_isAddingPresenting) {
 			SourcesAddView()
 				.presentationDetents([.medium])

@@ -17,6 +17,7 @@ struct EntitlementValueView: View {
 	@Binding var value: Any
 	/// What the certificate's profile has for it.
 	let allowed: Any?
+	var title: String = .localized("Entitlement")
 	
 	@State private var _lines: [Line] = []
 	@State private var _isList = false
@@ -24,10 +25,10 @@ struct EntitlementValueView: View {
 	
 	// MARK: Body
 	var body: some View {
-		NBList(.localized("Entitlement"), displayMode: .inline) {
+		NBList(title, displayMode: .inline) {
 			Section {
 				ForEach($_lines) { $line in
-					TextField(.localized("Value"), text: $line.text)
+					TextField(.localized("Value"), text: $line.text, axis: .vertical)
 						.textInputAutocapitalization(.never)
 						.autocorrectionDisabled()
 						.deleteDisabled(!_isList)

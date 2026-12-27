@@ -64,6 +64,8 @@ struct AppearanceView: View {
 				)
 			}
 			
+			TabBarSettingsSection()
+			
 			if #available(iOS 18.0, *) {
 				NBSection(.localized("Library")) {
 					Toggle(.localized("Dynamic Icons"), isOn: $_shouldChangeIconsBasedOffStyle)

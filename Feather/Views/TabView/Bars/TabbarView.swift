@@ -8,15 +8,18 @@
 import SwiftUI
 
 struct TabbarView: View {
-	@State private var selectedTab: TabEnum = .sources
+	@State private var selectedTab: TabEnum = TabBarSettings.launchTab
+	@AppStorage(TabBarSettings.showsNamesKey) private var _showsNames = true
+	@ObservedObject private var _updater = SelfUpdater.shared
 
 	var body: some View {
 		TabView(selection: $selectedTab) {
 			ForEach(TabEnum.defaultTabs, id: \.hashValue) { tab in
 				TabEnum.view(for: tab)
 					.tabItem {
-						Label(tab.title, systemImage: tab.icon)
+						TabBarLabel(tab: tab, showsName: _showsNames)
 					}
+					.badge(tab == .settings && _updater.hasNews ? 1 : 0)
 					.tag(tab)
 			}
 		}

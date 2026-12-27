@@ -530,6 +530,16 @@ extension SigningView {
 					}
 				}
 				
+				NavigationLink {
+					InfoPlistView(app: app, options: $_temporaryOptions)
+				} label: {
+					LabeledContent("Info.plist") {
+						if _temporaryOptions.infoPlistChanges != nil || _temporaryOptions.infoPlistRemovals != nil {
+							Text(.localized("Edited"))
+						}
+					}
+				}
+				
 				NavigationLink(.localized("Tweaks")) {
 					SigningTweaksView(
 						options: $_temporaryOptions
@@ -592,7 +602,7 @@ extension SigningView {
 			notice: { message in
 				// Once this screen has closed, as it would close along with it.
 				DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-					UIAlertController.showAlertWithOk(title: .localized("Tweaks"), message: message)
+					UIAlertController.showAlertWithOk(title: .localized("Signing"), message: message)
 				}
 			}
 		) { error in

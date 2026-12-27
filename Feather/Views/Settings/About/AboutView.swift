@@ -21,12 +21,15 @@ extension AboutView {
 // MARK: - View
 struct AboutView: View {
 	@State private var _credits: [CreditsModel] = [
-		.init(name: "C", desc: "Developer", github: "claration"),
+		.init(name: "aRamadi", desc: "Feather-AER Developer", github: "aRamadi"),
+		.init(name: "C", desc: "Feather - Original Project", github: "claration"),
 		.init(name: "Asami", desc: "Developer", github: "Nyasami"),
 		.init(name: "Lakhan Lothiyi", desc: "AltStore Repositories", github: "llsc12"),
 	]
 	
-	let pngURL = URL(string: "https://sponsors.claration.dev/sponsors.png")!
+	private let _sourceURL = "https://github.com/aRamadi/feather-aer"
+	private let _licenseURL = "https://github.com/aRamadi/feather-aer/blob/main/LICENSE"
+	private let _originalURL = "https://github.com/claration/feather"
 	
 	// MARK: Body
 	var body: some View {
@@ -58,34 +61,18 @@ struct AboutView: View {
 				.transition(.slide)
 			}
 			
-			NBSection(.localized("Sponsors")) {
-				Text(.localized("💜 This couldn't of been done without my sponsors!"))
+			NBSection(.localized("Sources & Licenses")) {
+				_link(.localized("Source Code"), systemImage: "chevron.left.forwardslash.chevron.right", url: _sourceURL)
+				_link(.localized("License (GPL-3.0)"), systemImage: "doc.text", url: _licenseURL)
+				_link(.localized("Based on Feather"), systemImage: "arrow.triangle.branch", url: _originalURL)
+			} footer: {
+				Text(.localized("Feather-AER is free software under the GPL-3.0 license, derived from Feather by claration. Fix File Picker is based on RyukSign by Ryuk."))
+			}
+			
+			NBSection(.localized("About This Project")) {
+				Text(.localized("Feather-AER is a personal project, developed with AI assistance (\"vibe coded\") for the maintainer's own use. It's shared as is, without warranty, and isn't affiliated with the original Feather project."))
+					.font(.footnote)
 					.foregroundStyle(.secondary)
-					.padding(.vertical, 2)
-				AsyncImage(url: pngURL) { phase in
-					switch phase {
-					case .empty:
-						ProgressView()
-							.frame(maxWidth: .infinity)
-							.frame(height: 120)
-					case .success(let image):
-						image
-							.resizable()
-							.scaledToFit()
-							.frame(maxWidth: .infinity)
-							.listRowInsets(EdgeInsets())
-					case .failure:
-						Image(systemName: "photo")
-							.resizable()
-							.scaledToFit()
-							.frame(maxWidth: .infinity)
-							.foregroundColor(.gray)
-							.frame(height: 120)
-						
-					@unknown default:
-						EmptyView()
-					}
-				}
 			}
 		}
 	}
@@ -93,6 +80,20 @@ struct AboutView: View {
 
 // MARK: - Extension: view
 extension AboutView {
+	@ViewBuilder
+	private func _link(_ title: String, systemImage: String, url: String) -> some View {
+		Button {
+			UIApplication.open(url)
+		} label: {
+			HStack {
+				Label(title, systemImage: systemImage)
+				Spacer()
+				Image(systemName: "arrow.up.right")
+					.foregroundColor(.secondary.opacity(0.65))
+			}
+		}
+	}
+	
 	@ViewBuilder
 	private func _credit(
 		name: String?,

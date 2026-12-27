@@ -33,9 +33,14 @@ struct UpdatesView: View {
 			List {
 				if !updates.isEmpty {
 					Section {
-						ForEach(updates) { _row($0) }
+						ForEach(updates) { update in
+							_row(update)
+								.swipeActions {
+									Button(.localized("Ignore"), systemImage: "bell.slash") { _manager.ignore(update) }
+								}
+						}
 					} footer: {
-						Text(.localized("Updates are added to your Library. Sign and install them from there."))
+						Text(.localized("Updates are added to your Library. Sign and install them from there. Swipe left on an app to ignore its updates."))
 					}
 				} else if !_manager.isChecking, _manager.lastCheckedDate != nil {
 					Label(.localized("No Updates Found"), systemImage: "checkmark.circle")

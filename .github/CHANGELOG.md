@@ -2,6 +2,18 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.0.0
+
+- Updates, in Settings: check for a new Feather, read what changed, then download, sign and install it with one tap. You can also go back to an older version. Checking when Feather opens is off unless you turn it on.
+- Info.plist editor: when signing an app, open Modify > Info.plist to add, change or remove entries, pick background modes, or edit it as text.
+- Fix File Picker: a signing option for apps where nothing happens when you pick a file.
+- Enable iPhone Duo Support: a signing option that fills the unfolded screen. Apps that wouldn't open with it are signed without it, and you're told.
+- Signing options are grouped again, with a short explanation under the ones that need it.
+- Tab bar settings, in Appearance: show or hide names, shrink while scrolling (iPhone with iOS 26 or later), and choose the tab Feather opens on.
+- Storage Used, in Settings: see what takes up space, delete the biggest apps and archives, and clear what isn't needed.
+- Ignore an app's updates by swiping left on it in the updates list.
+- About has new credits, sources and licenses. The repository and feedback links go to this fork.
+
 ## 2.20.0
 
 - Updates: the arrows button in your Library now lists every app with a newer version in its source. Update one or all of them. It also tells you which sources couldn't be checked.

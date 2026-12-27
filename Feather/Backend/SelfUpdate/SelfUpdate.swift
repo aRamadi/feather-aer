@@ -35,6 +35,26 @@ enum SelfUpdate {
 		}
 	}
 	
+	/// Whether iOS would let Feather, signed with this, replace the copy in use.
+	static func canSign(with certificate: CertificatePair) -> Bool {
+		guard
+			let current = _identity(of: Bundle.main.bundleURL),
+			let identifier = Bundle.main.bundleIdentifier,
+			let profile = Storage.shared.getProvisionFileDecoded(for: certificate),
+			let new = _identity(of: profile),
+			let allowed = profile.Entitlements?["application-identifier"]?.value as? String
+		else {
+			return false
+		}
+		return current == new && allows(identifier, prefix: new.prefix, pattern: allowed)
+	}
+	
+	/// - Parameter pattern: What a profile is for, like `TEAM.com.example.*`.
+	static func allows(_ identifier: String, prefix: String, pattern: String) -> Bool {
+		let full = "\(prefix).\(identifier)"
+		return pattern.hasSuffix("*") ? full.hasPrefix(pattern.dropLast()) : full == pattern
+	}
+	
 	/// Closes Feather, so that iOS can replace it.
 	@MainActor
 	static func finish(_ app: AppInfoPresentable) {
@@ -92,8 +112,11 @@ enum SelfUpdate {
 			return Identity(team: team ?? String(prefix), prefix: String(prefix))
 		}
 		
+		return CertificateReader(app.appendingPathComponent("embedded.mobileprovision")).decoded.flatMap { _identity(of: $0) }
+	}
+	
+	private static func _identity(of profile: Certificate) -> Identity? {
 		guard
-			let profile = CertificateReader(app.appendingPathComponent("embedded.mobileprovision")).decoded,
 			let team = profile.TeamIdentifier.first,
 			let identifier = profile.Entitlements?["application-identifier"]?.value as? String,
 			let prefix = identifier.split(separator: ".").first

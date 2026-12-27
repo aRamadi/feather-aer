@@ -14,6 +14,7 @@ import IDeviceSwift
 // MARK: - View
 struct SettingsView: View {
 	@AppStorage(SelectedCertificate.key) private var _storedSelectedCert: String = ""
+	@ObservedObject private var _updater = SelfUpdater.shared
 	@State private var _currentIcon: String? = UIApplication.shared.alternateIconName
 	
 	// MARK: Fetch
@@ -28,7 +29,7 @@ struct SettingsView: View {
 	}
 
     
-	private let _githubUrl = "https://github.com/claration/Feather"
+	private let _githubUrl = "https://github.com/aRamadi/feather-aer"
     
 	// MARK: Body
 	var body: some View {
@@ -88,6 +89,9 @@ struct SettingsView: View {
 				_directories()
                 
 				Section {
+					NavigationLink(destination: StorageUsageView()) {
+						Label(.localized("Storage Used"), systemImage: "internaldrive")
+					}
 					NavigationLink(destination: ResetView()) {
 						Label(.localized("Reset"), systemImage: "trash")
 					}
@@ -109,6 +113,17 @@ extension SettingsView {
 					Text(verbatim: .localized("About %@", arguments: Bundle.main.name))
 				} icon: {
 					FRAppIconView(size: 23)
+				}
+			}
+			NavigationLink(destination: UpdateSettingsView()) {
+				Label {
+					LabeledContent(.localized("Updates")) {
+						if _updater.hasNews, let new = _updater.newest {
+							Text(verbatim: new.version)
+						}
+					}
+				} icon: {
+					Image(systemName: "arrow.triangle.2.circlepath")
 				}
 			}
             

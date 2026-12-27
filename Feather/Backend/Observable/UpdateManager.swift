@@ -36,7 +36,27 @@ final class UpdateManager: ObservableObject {
 	
 	private let _dataService = NBFetchService()
 	
-	private init() {}
+	nonisolated private static let _ignoredKey = "Feather.updates.ignored"
+	/// Apps whose updates aren't shown, and what they're called.
+	@Published private(set) var ignored: [String: String]
+	
+	private init() {
+		ignored = UserDefaults.standard.dictionary(forKey: Self._ignoredKey) as? [String: String] ?? [:]
+	}
+	
+	func ignore(_ update: AppUpdate) {
+		ignored[Self._appKey(update)] = update.appName
+		UserDefaults.standard.set(ignored, forKey: Self._ignoredKey)
+	}
+	
+	func stopIgnoring(_ key: String) {
+		ignored[key] = nil
+		UserDefaults.standard.set(ignored, forKey: Self._ignoredKey)
+	}
+	
+	nonisolated private static func _appKey(_ update: AppUpdate) -> String {
+		"\(_normalizedSourceURL(update.sourceURL))|\(update.bundleIdentifier)"
+	}
 	
 	func update(for app: AppInfoPresentable) -> AppUpdate? {
 		guard let uuid = app.uuid else { return nil }
@@ -55,7 +75,7 @@ final class UpdateManager: ObservableObject {
 			}
 			return Self._key(url, identifier, version)
 		}
-		return Self.unique(Array(updates.values), owned: Set(owned))
+		return Self.unique(updates.values.filter { ignored[Self._appKey($0)] == nil }, owned: Set(owned))
 	}
 	
 	nonisolated static func unique(_ updates: [AppUpdate], owned: Set<String>) -> [AppUpdate] {

@@ -55,13 +55,7 @@ enum SharedGroupsFix {
 	///   - groups: The ones it's going to be signed with. The first is used in place of others.
 	static func add(to app: URL, library: URL?, names: [String], groups: [String]) throws {
 		guard let group = groups.first else { throw Failure.noAllowedGroup }
-		guard
-			let library,
-			let compressed = NSData(contentsOf: library),
-			let data = (try? compressed.decompressed(using: .zlib)) as Data?
-		else {
-			throw Failure.missingLibrary
-		}
+		guard let data = AddedLibrary.data(from: library) else { throw Failure.missingLibrary }
 		
 		try _replace(Set(names).subtracting(groups), with: group, in: app)
 		for bundle in [app] + AppExtension.all(in: app).map(\.url) {

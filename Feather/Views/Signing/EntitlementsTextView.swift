@@ -18,7 +18,7 @@ struct EntitlementsTextView: View {
 	
 	// MARK: Body
 	var body: some View {
-		_PlainTextEditor(text: $_text)
+		PlainTextEditor(text: $_text)
 			.ignoresSafeArea(.container, edges: .bottom)
 			.navigationTitle(.localized("Entitlements"))
 			.navigationBarTitleDisplayMode(.inline)
@@ -50,7 +50,7 @@ struct EntitlementsTextView: View {
 }
 
 /// `TextEditor` turns quotes into curly ones, which breaks XML.
-private struct _PlainTextEditor: UIViewRepresentable {
+struct PlainTextEditor: UIViewRepresentable {
 	@Binding var text: String
 	
 	func makeUIView(context: Context) -> UITextView {

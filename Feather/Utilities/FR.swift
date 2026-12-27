@@ -96,9 +96,17 @@ enum FR {
 				try await handler.modify()
 				try? await handler.clean()
 				let skipped = handler.skippedExtensions
+				let skippedIPhoneDuo = handler.skippedIPhoneDuo
 				await MainActor.run {
+					var notices: [String] = []
 					if !skipped.isEmpty {
-						notice?(.localized("The app was signed, but the tweaks couldn't be added to these extensions:") + " \(skipped.joined(separator: ", "))")
+						notices.append(.localized("The app was signed, but the tweaks couldn't be added to these extensions:") + " \(skipped.joined(separator: ", "))")
+					}
+					if skippedIPhoneDuo {
+						notices.append(.localized("The app was signed without iPhone Duo support. It uses an older way of starting that iOS 27 doesn't open in apps marked as made for it."))
+					}
+					if !notices.isEmpty {
+						notice?(notices.joined(separator: "\n\n"))
 					}
 					completion(nil)
 				}

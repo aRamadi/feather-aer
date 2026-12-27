@@ -15,20 +15,33 @@ struct SigningOptionsView: View {
 	
 	// MARK: Body
 	var body: some View {
-		if (temporaryOptions == nil) {
-			NBSection(.localized("Protection")) {
-				_toggle(
-					.localized("PPQ Protection"),
-					systemImage: "shield",
-					isOn: $options.ppqProtection,
-					temporaryValue: temporaryOptions?.ppqProtection
-				)
-			} footer: {
-				Text(.localized("Enabling any protection will append a random string to the bundleidentifiers of the apps you sign, this is to ensure your Apple ID does not get flagged by Apple. However, when using a signing service you can ignore this."))
-			}
+		if temporaryOptions == nil { _protection() }
+		_app()
+		_features()
+		_compatibility()
+		_data()
+		_tweaks()
+		_signing()
+		_afterSigning()
+	}
+	
+	@ViewBuilder
+	private func _protection() -> some View {
+		NBSection(.localized("Protection")) {
+			_toggle(
+				.localized("PPQ Protection"),
+				systemImage: "shield",
+				isOn: $options.ppqProtection,
+				temporaryValue: temporaryOptions?.ppqProtection
+			)
+		} footer: {
+			Text(.localized("Enabling any protection will append a random string to the bundleidentifiers of the apps you sign, this is to ensure your Apple ID does not get flagged by Apple. However, when using a signing service you can ignore this."))
 		}
-		
-		NBSection(.localized("General")) {
+	}
+	
+	@ViewBuilder
+	private func _app() -> some View {
+		NBSection(.localized("App")) {
 			Self.picker(
 				.localized("Appearance"),
 				systemImage: "paintpalette",
@@ -42,43 +55,20 @@ struct SigningOptionsView: View {
 				selection: $options.minimumAppRequirement,
 				values: Options.MinimumAppRequirement.allCases
 			)
-		}
-		
-		Section {
-			Self.picker(
-				.localized("Signing Type"),
-				systemImage: "signature",
-				selection: $options.signingOption,
-				values: Options.SigningOption.allCases
+			
+			_toggle(
+				.localized("Force Localize"),
+				systemImage: "character.bubble",
+				isOn: $options.changeLanguageFilesForCustomDisplayName,
+				temporaryValue: temporaryOptions?.changeLanguageFilesForCustomDisplayName,
+				detail: .localized("Uses the name you choose in every language.")
 			)
 		}
-		
-		if (temporaryOptions == nil) {
-			NBSection(.localized("Tweaks")) {
-				Self.picker(
-					.localized("Injection Path"),
-					systemImage: "doc.badge.gearshape",
-					selection: $options.injectPath,
-					values: Options.InjectPath.allCases
-				)
-				
-				Self.picker(
-					.localized("Injection Folder"),
-					systemImage: "folder.badge.gearshape",
-					selection: $options.injectFolder,
-					values: Options.InjectFolder.allCases
-				)
-				
-				_toggle(
-					.localized("Inject into Extensions"),
-					systemImage: "syringe",
-					isOn: $options.injectIntoExtensions,
-					temporaryValue: temporaryOptions?.injectIntoExtensions
-				)
-			}
-		}
-		
-		NBSection(.localized("App Features")) {
+	}
+	
+	@ViewBuilder
+	private func _features() -> some View {
+		NBSection(.localized("Features")) {
 			_toggle(
 				.localized("File Sharing"),
 				systemImage: "folder.badge.person.crop",
@@ -114,104 +104,34 @@ struct SigningOptionsView: View {
 				temporaryValue: temporaryOptions?.ipadFullscreen
 			)
 		}
-		
-		NBSection(.localized("Removal")) {
+	}
+	
+	@ViewBuilder
+	private func _compatibility() -> some View {
+		NBSection(.localized("Compatibility")) {
 			_toggle(
-				.localized("Remove URL Scheme"),
-				systemImage: "ellipsis.curlybraces",
-				isOn: $options.removeURLScheme,
-				temporaryValue: temporaryOptions?.removeURLScheme
+				.localized("Fix File Picker"),
+				systemImage: "doc.badge.arrow.up",
+				isOn: $options.fixFilePicker,
+				temporaryValue: temporaryOptions?.fixFilePicker,
+				detail: .localized("For apps where nothing happens when you pick a file. The app gets a copy, so it can't save changes to the original.")
 			)
 			
 			_toggle(
-				.localized("Remove Provisioning"),
-				systemImage: "doc.badge.gearshape",
-				isOn: $options.removeProvisioning,
-				temporaryValue: temporaryOptions?.removeProvisioning
+				.localized("Enable iPhone Duo Support"),
+				systemImage: "rectangle.split.2x1",
+				isOn: $options.experiment_supportIPhoneDuo,
+				temporaryValue: temporaryOptions?.experiment_supportIPhoneDuo,
+				detail: .localized("Fills the unfolded screen by marking the app as made for iOS 27.1. It may bring the Liquid Glass look too. Turn it off if the app closes or looks wrong.")
 			)
-		} footer: {
-			Text(.localized("Removing the provisioning file will exclude the mobileprovision file from being embedded inside of the application when signing, to help prevent any detection."))
-		}
-		
-		Section {
+			
 			_toggle(
-				.localized("Force Localize"),
-				systemImage: "character.bubble",
-				isOn: $options.changeLanguageFilesForCustomDisplayName,
-				temporaryValue: temporaryOptions?.changeLanguageFilesForCustomDisplayName
-			)
-		} footer: {
-			Text(.localized("By default, localized titles for the app won't be changed, however this option overrides it."))
-		}
-		
-		NBSection(.localized("Post Signing")) {
-			_toggle(
-				.localized("Install After Signing"),
-				systemImage: "arrow.down.circle",
-				isOn: $options.post_installAppAfterSigned,
-				temporaryValue: temporaryOptions?.post_installAppAfterSigned
-			)
-			_toggle(
-				.localized("Delete After Signing"),
-				systemImage: "trash",
-				isOn: $options.post_deleteAppAfterSigned,
-				temporaryValue: temporaryOptions?.post_deleteAppAfterSigned
-			)
-		} footer: {
-			Text(.localized("This will delete your imported application after signing, to save on using unneeded space."))
-		}
-		
-		Section {
-			_toggle(
-				.localized("Merge Entitlements"),
-				systemImage: "doc.plaintext",
-				isOn: $options.mergeEntitlements,
-				temporaryValue: temporaryOptions?.mergeEntitlements
-			).disabled(options.appEntitlementsFile != nil)
-		} footer: {
-			Text(.localized("This option merges entitlements with the embedded entitlements from the app you're signing."))
-		}
-		
-		Section {
-			_toggle(
-				.localized("Separate Keychain"),
-				systemImage: "key",
-				isOn: $options.separateKeychain,
-				temporaryValue: temporaryOptions?.separateKeychain
-			)
-		} footer: {
-			Text(.localized("Keeps the app's saved logins apart from other apps signed with the same certificate, so they can't read each other's and copies don't share accounts. Turning this on or off for an app you already have signs you out of it once."))
-		}
-		
-		NBSection(.localized("Shared App Data")) {
-			_toggle(
-				.localized("Fix Shared App Data"),
-				systemImage: "square.on.square.dashed",
-				isOn: $options.fixSharedGroups,
-				temporaryValue: temporaryOptions?.fixSharedGroups
-			)
-		} footer: {
-			Text(.localized("Makes the app and its extensions share data through a group your certificate allows. Try it if widgets or Top Shelf stay empty. Apps you fix with the same certificate share the same group, so their data can mix."))
-		}
-		
-		Section {
-			_toggle(
-				.localized("Add Profile to Extensions"),
-				systemImage: "puzzlepiece.extension",
-				isOn: $options.addProfileToExtensions,
-				temporaryValue: temporaryOptions?.addProfileToExtensions
-			).disabled(options.removeProvisioning)
-		} footer: {
-			Text(.localized("Puts your certificate's profile in widgets, Top Shelf and other extensions too. Some need it to find the data they share with the app. Turn it off if the app won't install."))
-		}
-		
-		NBSection(.localized("Experiments")) {			
-			_toggle(
-				.localized("Replace Substrate with ElleKit"),
-				systemImage: "pencil",
-				isOn: $options.experiment_replaceSubstrateWithEllekit,
-				temporaryValue: temporaryOptions?.experiment_replaceSubstrateWithEllekit
-			)
+				.localized("Enable Liquid Glass"),
+				systemImage: "26.circle",
+				isOn: $options.experiment_supportLiquidGlass,
+				temporaryValue: temporaryOptions?.experiment_supportLiquidGlass,
+				detail: .localized("Has the app try the iOS 26 design. It doesn't suit every app.")
+			).disabled(options.experiment_disableLiquidGlass)
 			
 			_toggle(
 				.localized("Disable Liquid Glass"),
@@ -219,15 +139,128 @@ struct SigningOptionsView: View {
 				isOn: $options.experiment_disableLiquidGlass,
 				temporaryValue: temporaryOptions?.experiment_disableLiquidGlass
 			).disabled(options.experiment_supportLiquidGlass)
+		} footer: {
+			Text(.localized("The first three are for iPhone and iPad apps only."))
+		}
+	}
+	
+	@ViewBuilder
+	private func _data() -> some View {
+		NBSection(.localized("Data & Extensions")) {
+			_toggle(
+				.localized("Fix Shared App Data"),
+				systemImage: "square.on.square.dashed",
+				isOn: $options.fixSharedGroups,
+				temporaryValue: temporaryOptions?.fixSharedGroups,
+				detail: .localized("Try it if widgets or Top Shelf stay empty. The app and its extensions share data through a group your certificate allows. Apps with the same group can mix data.")
+			)
 			
 			_toggle(
-				.localized("Enable Liquid Glass"),
-				systemImage: "26.circle",
-				isOn: $options.experiment_supportLiquidGlass,
-				temporaryValue: temporaryOptions?.experiment_supportLiquidGlass
-			).disabled(options.experiment_disableLiquidGlass)
-		} footer: {
-			Text(.localized("This option force converts apps to try to use the new liquid glass redesign iOS 26 introduced, this may not work for all applications due to differing frameworks."))
+				.localized("Separate Keychain"),
+				systemImage: "key",
+				isOn: $options.separateKeychain,
+				temporaryValue: temporaryOptions?.separateKeychain,
+				detail: .localized("Keeps saved logins apart from other apps with the same certificate. Changing this for an app you already have signs you out of it once.")
+			)
+			
+			_toggle(
+				.localized("Add Profile to Extensions"),
+				systemImage: "puzzlepiece.extension",
+				isOn: $options.addProfileToExtensions,
+				temporaryValue: temporaryOptions?.addProfileToExtensions,
+				detail: .localized("Some extensions need your certificate's profile to find shared data. Turn it off if the app won't install.")
+			).disabled(options.removeProvisioning)
+		}
+	}
+	
+	@ViewBuilder
+	private func _tweaks() -> some View {
+		NBSection(.localized("Tweaks")) {
+			if temporaryOptions == nil {
+				Self.picker(
+					.localized("Injection Path"),
+					systemImage: "doc.badge.gearshape",
+					selection: $options.injectPath,
+					values: Options.InjectPath.allCases
+				)
+				
+				Self.picker(
+					.localized("Injection Folder"),
+					systemImage: "folder.badge.gearshape",
+					selection: $options.injectFolder,
+					values: Options.InjectFolder.allCases
+				)
+			}
+			
+			_toggle(
+				.localized("Inject into Extensions"),
+				systemImage: "syringe",
+				isOn: $options.injectIntoExtensions,
+				temporaryValue: temporaryOptions?.injectIntoExtensions
+			)
+			
+			_toggle(
+				.localized("Replace Substrate with ElleKit"),
+				systemImage: "pencil",
+				isOn: $options.experiment_replaceSubstrateWithEllekit,
+				temporaryValue: temporaryOptions?.experiment_replaceSubstrateWithEllekit
+			)
+		}
+	}
+	
+	@ViewBuilder
+	private func _signing() -> some View {
+		NBSection(.localized("Signing")) {
+			Self.picker(
+				.localized("Signing Type"),
+				systemImage: "signature",
+				selection: $options.signingOption,
+				values: Options.SigningOption.allCases
+			)
+			
+			_toggle(
+				.localized("Merge Entitlements"),
+				systemImage: "doc.plaintext",
+				isOn: $options.mergeEntitlements,
+				temporaryValue: temporaryOptions?.mergeEntitlements,
+				detail: .localized("Adds the app's own entitlements to your certificate's.")
+			).disabled(options.appEntitlementsFile != nil)
+			
+			_toggle(
+				.localized("Remove Provisioning"),
+				systemImage: "doc.badge.gearshape",
+				isOn: $options.removeProvisioning,
+				temporaryValue: temporaryOptions?.removeProvisioning,
+				detail: .localized("Leaves your certificate's profile out of the app, so the app can't find it.")
+			)
+			
+			_toggle(
+				.localized("Remove URL Scheme"),
+				systemImage: "ellipsis.curlybraces",
+				isOn: $options.removeURLScheme,
+				temporaryValue: temporaryOptions?.removeURLScheme,
+				detail: .localized("Links and other apps can't open the app.")
+			)
+		}
+	}
+	
+	@ViewBuilder
+	private func _afterSigning() -> some View {
+		NBSection(.localized("After Signing")) {
+			_toggle(
+				.localized("Install After Signing"),
+				systemImage: "arrow.down.circle",
+				isOn: $options.post_installAppAfterSigned,
+				temporaryValue: temporaryOptions?.post_installAppAfterSigned
+			)
+			
+			_toggle(
+				.localized("Delete After Signing"),
+				systemImage: "trash",
+				isOn: $options.post_deleteAppAfterSigned,
+				temporaryValue: temporaryOptions?.post_deleteAppAfterSigned,
+				detail: .localized("Deletes the imported app to save space. The signed one stays.")
+			)
 		}
 	}
 	
@@ -252,14 +285,22 @@ struct SigningOptionsView: View {
 		_ title: String,
 		systemImage: String,
 		isOn: Binding<Bool>,
-		temporaryValue: Bool? = nil
+		temporaryValue: Bool? = nil,
+		detail: String? = nil
 	) -> some View {
 		Toggle(isOn: isOn) {
 			Label {
-				if let tempValue = temporaryValue, tempValue != isOn.wrappedValue {
-					Text(title).bold()
-				} else {
-					Text(title)
+				VStack(alignment: .leading, spacing: 2) {
+					if let tempValue = temporaryValue, tempValue != isOn.wrappedValue {
+						Text(title).bold()
+					} else {
+						Text(title)
+					}
+					if let detail {
+						Text(detail)
+							.font(.caption)
+							.foregroundStyle(.secondary)
+					}
 				}
 			} icon: {
 				Image(systemName: systemImage)

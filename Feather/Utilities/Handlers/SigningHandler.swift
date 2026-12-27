@@ -35,6 +35,8 @@ final class SigningHandler: NSObject {
 	var onProgress: ((Double) -> Void)?
 	/// Extensions the tweaks couldn't be added to.
 	private(set) var skippedExtensions: [String] = []
+	/// Whether it was left out because the app wouldn't open with it.
+	private(set) var skippedIPhoneDuo = false
 	
 	init(app: AppInfoPresentable, options: Options = OptionsManager.shared.options) {
 		self._app = app
@@ -101,12 +103,26 @@ final class SigningHandler: NSObject {
 			try await _locateMachosAndChangeToSDK26(for: movedAppPath)
 		}
 		
+		// After that, as it's for a newer version.
+		if _options.experiment_supportIPhoneDuo, !AppleTVCheck.isAppleTVApp(infoDictionary) {
+			_supportIPhoneDuo(for: movedAppPath, info: infoDictionary)
+		}
+		
 		if _options.experiment_replaceSubstrateWithEllekit {
 			try await _inject(for: movedAppPath, with: _options)
 		} else {
 			if !_options.injectionFiles.isEmpty {
 				try await _inject(for: movedAppPath, with: _options)
 			}
+		}
+		
+		// Apple TV has no files to pick.
+		if _options.fixFilePicker, !AppleTVCheck.isAppleTVApp(infoDictionary) {
+			skippedExtensions += try FilePickerFix.add(
+				to: movedAppPath,
+				library: Bundle.main.url(forResource: "FilePickerFix-ios", withExtension: "z"),
+				includingExtensions: _options.injectIntoExtensions
+			).filter { !skippedExtensions.contains($0) }
 		}
 		
 		// iOS "26" (19) needs special treatment
@@ -245,43 +261,8 @@ final class SigningHandler: NSObject {
 
 extension SigningHandler {
 	private func _modifyDict(using infoDictionary: NSMutableDictionary, with options: Options, to app: URL) async throws {
-		if options.fileSharing { infoDictionary.setObject(true, forKey: "UISupportsDocumentBrowser" as NSCopying) }
-		if options.itunesFileSharing { infoDictionary.setObject(true, forKey: "UIFileSharingEnabled" as NSCopying) }
-		if options.proMotion { infoDictionary.setObject(true, forKey: "CADisableMinimumFrameDurationOnPhone" as NSCopying) }
-		if options.gameMode { infoDictionary.setObject(true, forKey: "GCSupportsGameMode" as NSCopying)}
-		if options.ipadFullscreen { infoDictionary.setObject(true, forKey: "UIRequiresFullScreen" as NSCopying) }
-		if options.removeURLScheme { infoDictionary.removeObject(forKey: "CFBundleURLTypes") }
-		
-		if options.appAppearance != .default {
-			infoDictionary.setObject(options.appAppearance.rawValue, forKey: "UIUserInterfaceStyle" as NSCopying)
-		}
-		// These are iOS versions.
-		if options.minimumAppRequirement != .default, !AppleTVCheck.isAppleTVApp(infoDictionary) {
-			infoDictionary.setObject(options.minimumAppRequirement.rawValue, forKey: "MinimumOSVersion" as NSCopying)
-		}
-		
-		if options.experiment_disableLiquidGlass { infoDictionary.setObject(true, forKey: "UIDesignRequiresCompatibility" as NSCopying) }
-		if options.experiment_supportLiquidGlass { infoDictionary.setObject(false, forKey: "UIDesignRequiresCompatibility" as NSCopying) }
-		
-		// useless crap
-		if infoDictionary["UISupportedDevices"] != nil {
-			infoDictionary.removeObject(forKey: "UISupportedDevices")
-		}
-		
-		// MARK: Prominant values
-		
-		if let customIdentifier = options.appIdentifier {
-			infoDictionary.setObject(customIdentifier, forKey: "CFBundleIdentifier" as NSCopying)
-		}
-		if let customName = options.appName {
-			infoDictionary.setObject(customName, forKey: "CFBundleDisplayName" as NSCopying)
-			infoDictionary.setObject(customName, forKey: "CFBundleName" as NSCopying)
-		}
-		if let customVersion = options.appVersion {
-			infoDictionary.setObject(customVersion, forKey: "CFBundleShortVersionString" as NSCopying)
-			infoDictionary.setObject(customVersion, forKey: "CFBundleVersion" as NSCopying)
-		}
-		
+		let plan = InfoPlistPlan(options: options, isAppleTV: AppleTVCheck.isAppleTVApp(infoDictionary))
+		infoDictionary.setDictionary(plan.applied(to: infoDictionary as? [String: Any] ?? [:]))
 		try infoDictionary.write(to: app.appendingPathComponent("Info.plist"))
 	}
 	
@@ -459,6 +440,16 @@ extension SigningHandler {
 		if let url = Bundle(url: app)?.executableURL {
 			LCPatchMachOForSDK26(app.appendingPathComponent(url.relativePath).relativePath)
 		}
+	}
+	
+	/// iOS only opens apps made for iOS 27 if they support scenes, which older ones don't.
+	private func _supportIPhoneDuo(for app: URL, info: NSDictionary) {
+		guard info["UIApplicationSceneManifest"] is [String: Any], let url = Bundle(url: app)?.executableURL else {
+			skippedIPhoneDuo = true
+			return
+		}
+		let result = LCPatchMachOForIPhoneDuo(url.path) ?? ""
+		Logger.signing.info("[\(self._uuid)] iPhone Duo: \(result)")
 	}
 	
 	private func _locateCodeSignatureDirectories(for app: URL) async throws -> [URL] {

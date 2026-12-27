@@ -16,7 +16,7 @@ struct SigningView: View {
 	@ObservedObject private var _history = SigningHistory.shared
 	
 	@State private var _temporaryOptions: Options = OptionsManager.shared.options
-	@State private var _temporaryCertificate: Int
+	@State private var _temporaryCertificate: String
 	@State private var _isAltPickerPresenting = false
 	@State private var _isFilePickerPresenting = false
 	@State private var _isImagePickerPresenting = false
@@ -42,8 +42,7 @@ struct SigningView: View {
 	) private var certificates: FetchedResults<CertificatePair>
 	
 	private func _selectedCert() -> CertificatePair? {
-		guard certificates.indices.contains(_temporaryCertificate) else { return nil }
-		return certificates[_temporaryCertificate]
+		certificates.first { $0.uuid == _temporaryCertificate }
 	}
 	
 	/// Whether this is a copy of Feather, and so could update the one in use.
@@ -94,8 +93,7 @@ struct SigningView: View {
 	init(app: AppInfoPresentable) {
 		self.app = app
 		self._isAppleTVApp = AppleTVCheck.isAppleTVApp(app)
-		let storedCert = UserDefaults.standard.integer(forKey: "feather.selectedCert")
-		__temporaryCertificate = State(initialValue: AppleTVCheck.certificateIndex(for: app, default: storedCert))
+		__temporaryCertificate = State(initialValue: AppleTVCheck.certificateID(for: app, default: SelectedCertificate.id) ?? "")
 	}
 		
 	// MARK: Body
@@ -621,7 +619,13 @@ extension SigningView {
 			using: _temporaryOptions,
 			icon: appIcon,
 			certificate: _selectedCert(),
-			progress: { _signingProgress = max(_signingProgress, $0) }
+			progress: { _signingProgress = max(_signingProgress, $0) },
+			notice: { message in
+				// Once this screen has closed, as it would close along with it.
+				DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+					UIAlertController.showAlertWithOk(title: .localized("Tweaks"), message: message)
+				}
+			}
 		) { error in
 			if let error {
 				let ok = UIAlertAction(title: .localized("Dismiss"), style: .cancel) { _ in

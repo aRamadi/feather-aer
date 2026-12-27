@@ -22,6 +22,8 @@ extension Storage {
 	) {
 		let generator = UIImpactFeedbackGenerator(style: .light)
 		
+		SelectedCertificate.added(uuid, others: getAllCertificates().map(\.uuid))
+		
 		let new = CertificatePair(context: context)
 		new.uuid = uuid
 		new.date = Date()
@@ -37,6 +39,12 @@ extension Storage {
 	}
 	
 	func deleteCertificate(for cert: CertificatePair) {
+		let others = getAllCertificates().filter { $0 != cert }
+		let isAppleTV = AppleTVCheck.covers(cert)
+		SelectedCertificate.deleted(
+			cert.uuid,
+			next: (others.first { AppleTVCheck.covers($0) == isAppleTV } ?? others.first)?.uuid
+		)
 		if let url = getUuidDirectory(for: cert) {
 			try? FileManager.default.removeItem(at: url)
 		}
@@ -44,18 +52,9 @@ extension Storage {
 		saveContext()
 	}
 	
-	func getCertificate(for index: Int) -> CertificatePair? {
-		let fetchRequest: NSFetchRequest<CertificatePair> = CertificatePair.fetchRequest()
-		fetchRequest.sortDescriptors = [NSSortDescriptor(keyPath: \CertificatePair.date, ascending: false)]
-
-		guard
-			let results = try? context.fetch(fetchRequest),
-			index >= 0 && index < results.count
-		else {
-			return nil
-		}
-		
-		return results[index]
+	func getCertificate(for id: String?) -> CertificatePair? {
+		guard let id else { return nil }
+		return getAllCertificates().first { $0.uuid == id }
 	}
 	
 	func revokagedCertificate(for cert: CertificatePair) {

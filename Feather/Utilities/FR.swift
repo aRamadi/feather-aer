@@ -80,6 +80,7 @@ enum FR {
 		icon: UIImage?,
 		certificate: CertificatePair?,
 		progress: ((Double) -> Void)? = nil,
+		notice: ((String) -> Void)? = nil,
 		completion: @escaping (Error?) -> Void
 	) {
 		Task.detached(priority: .userInitiated) {
@@ -94,7 +95,11 @@ enum FR {
 				try await handler.copy()
 				try await handler.modify()
 				try? await handler.clean()
+				let skipped = handler.skippedExtensions
 				await MainActor.run {
+					if !skipped.isEmpty {
+						notice?(.localized("The app was signed, but the tweaks couldn't be added to these extensions:") + " \(skipped.joined(separator: ", "))")
+					}
 					completion(nil)
 				}
 			} catch {

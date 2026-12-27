@@ -13,7 +13,7 @@ import IDeviceSwift
 
 // MARK: - View
 struct SettingsView: View {
-	@AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
+	@AppStorage(SelectedCertificate.key) private var _storedSelectedCert: String = ""
 	@State private var _currentIcon: String? = UIApplication.shared.alternateIconName
 	
 	// MARK: Fetch
@@ -24,13 +24,7 @@ struct SettingsView: View {
 	) private var _certificates: FetchedResults<CertificatePair>
 	
 	private var selectedCertificate: CertificatePair? {
-		guard
-			_storedSelectedCert >= 0,
-			_storedSelectedCert < _certificates.count
-		else {
-			return nil
-		}
-		return _certificates[_storedSelectedCert]
+		_certificates.first { $0.uuid == _storedSelectedCert }
 	}
 
     

@@ -14,7 +14,11 @@ class TweakHandler {
 	private let _fileManager = FileManager.default
 	private var _urlsToInject: [URL] = []
 	private var _directoriesToCheck: [URL] = []
+	/// Which .deb each folder in there came from.
+	private var _debs: [URL: String] = [:]
 	private var _injectedDylibNames: [String] = []
+	/// Extensions a tweak couldn't be added to. The app itself still works without it there.
+	private(set) var skippedExtensions: [String] = []
 
 	private let _app: URL
 	private var _options: Options
@@ -90,7 +94,7 @@ class TweakHandler {
 			case "deb":
 				try await _handleDeb(at: url, baseTmpDir: baseTmpDir)
 			default:
-				Logger.misc.warning("Unsupported file type: \(url.lastPathComponent), skipping.")
+				throw TweakError.unsupported(url.lastPathComponent)
 			}
 		}
 		
@@ -154,7 +158,7 @@ class TweakHandler {
 		try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
 		
 		guard let appexe = Bundle(url: _app)?.executableURL else {
-			return
+			throw TweakError.notInjected(url.lastPathComponent)
 		}
 		
 		// change paths because some tweaks hardlink, which is not ideal.
@@ -167,10 +171,12 @@ class TweakHandler {
 			with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate"
 		)
 		// inject if there's a valid app main executable
-		_ = Zsign.injectDyLib(
+		guard Zsign.injectDyLib(
 			appExecutable: appexe.path,
 			with: "\(_options.injectPath.rawValue)\(injectFolder.rawValue)\(destinationURL.lastPathComponent)"
-		)
+		) else {
+			throw TweakError.notInjected(url.lastPathComponent)
+		}
 
 		_injectedDylibNames.append(destinationURL.lastPathComponent)
 	}
@@ -181,7 +187,7 @@ class TweakHandler {
 			let fexe = Bundle(url: framework)?.executableURL,
 			let appexe = Bundle(url: _app)?.executableURL
 		else {
-			return
+			throw TweakError.notInjected(framework.lastPathComponent)
 		}
 		
 		// change paths because some tweaks hardlink, which is not ideal.
@@ -194,10 +200,12 @@ class TweakHandler {
 			with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate"
 		)
 		// inject if there's a valid app main executable
-		_ = Zsign.injectDyLib(
+		guard Zsign.injectDyLib(
 			appExecutable: appexe.path,
 			with: "@executable_path/Frameworks/\(framework.lastPathComponent)/\(fexe.lastPathComponent)"
-		)
+		) else {
+			throw TweakError.notInjected(framework.lastPathComponent)
+		}
 	}
 	
 	// Extracy imported deb file
@@ -212,6 +220,7 @@ class TweakHandler {
 		let handler = AR(with: url)
 		let arFiles = try await handler.extract()
 		
+		let checked = _directoriesToCheck.count
 		for arFile in arFiles {
 			let outputPath = uniqueSubDir.appendingPathComponent(arFile.name)
 			try arFile.content.write(to: outputPath)
@@ -221,7 +230,11 @@ class TweakHandler {
 				try extractFile(at: &fileToProcess)
 				try extractFile(at: &fileToProcess)
 				_directoriesToCheck.append(fileToProcess)
+				_debs[fileToProcess] = url.lastPathComponent
 			}
+		}
+		if _directoriesToCheck.count == checked {
+			throw TweakError.empty(url.lastPathComponent)
 		}
 	}
 	
@@ -240,6 +253,7 @@ class TweakHandler {
 		]
 				
 		for baseURL in urls {
+			let found = _urlsToInject.count
 			for (directoryType, paths) in directoryPaths {
 				for path in paths {
 					let directoryURL = baseURL.appendingPathComponent(path)
@@ -262,6 +276,9 @@ class TweakHandler {
 						try await _searchForBundles(in: directoryURL)
 					}
 				}
+			}
+			if _urlsToInject.count == found, let name = _debs[baseURL] {
+				throw TweakError.empty(name)
 			}
 		}
 	}
@@ -331,6 +348,9 @@ class TweakHandler {
 			Logger.misc.info("Injected \(dylibName) into extension: \(extensionURL.lastPathComponent)")
 		} else {
 			Logger.misc.warning("Failed to inject into extension: \(extensionURL.lastPathComponent)")
+			if !skippedExtensions.contains(extensionURL.lastPathComponent) {
+				skippedExtensions.append(extensionURL.lastPathComponent)
+			}
 		}
 	}
 
@@ -412,4 +432,23 @@ enum TweakHandlerError: Error {
 	case decompressionFailed(String)
 	case missingFile(String)
 	case noAccess
+}
+
+// MARK: - Errors
+enum TweakError: LocalizedError, Equatable {
+	case notInjected(String)
+	case empty(String)
+	case unsupported(String)
+	
+	var errorDescription: String? {
+		switch self {
+		case .notInjected(let name):
+			return .localized("The app wasn't signed, because this tweak couldn't be added to it:") + " \(name)\n\n"
+				+ .localized("The app may not have room for more tweaks. Remove some, or sign it without this one.")
+		case .empty(let name):
+			return .localized("The app wasn't signed, because there's nothing in this file that Feather can add:") + " \(name)"
+		case .unsupported(let name):
+			return .localized("The app wasn't signed, because this isn't a .dylib or .deb file:") + " \(name)"
+		}
+	}
 }

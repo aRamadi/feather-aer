@@ -10,7 +10,7 @@ import NimbleViews
 
 // MARK: - View
 struct CertificatesView: View {
-	@AppStorage("feather.selectedCert") private var _storedSelectedCert: Int = 0
+	@AppStorage(SelectedCertificate.key) private var _storedSelectedCert: String = ""
 	
 	@State private var _isAddingPresenting = false
 	@State private var _isRenamingPresenting = false
@@ -26,14 +26,14 @@ struct CertificatesView: View {
 	) private var _certificates: FetchedResults<CertificatePair>
 	
 	//
-	private var _bindingSelectedCert: Binding<Int>?
-	private var _selectedCertBinding: Binding<Int> {
+	private var _bindingSelectedCert: Binding<String>?
+	private var _selectedCertBinding: Binding<String> {
 		_bindingSelectedCert ?? $_storedSelectedCert
 	}
 	
 	private let _appleTVOnly: Bool
 	
-	init(selectedCert: Binding<Int>? = nil, appleTVOnly: Bool = false) {
+	init(selectedCert: Binding<String>? = nil, appleTVOnly: Bool = false) {
 		self._bindingSelectedCert = selectedCert
 		self._appleTVOnly = appleTVOnly
 	}
@@ -95,18 +95,17 @@ struct CertificatesView: View {
 
 // MARK: - View extension
 extension CertificatesView {
-	/// The certificates for one kind of device. They keep their place in the whole
-	/// list, as that's how the selected one is remembered.
+	/// The certificates for one kind of device.
 	@ViewBuilder
 	private func _section(_ title: String, systemImage: String, appleTV: Bool) -> some View {
-		let certificates = Array(_certificates.enumerated()).filter {
-			AppleTVCheck.covers($0.element) == appleTV
+		let certificates = _certificates.filter {
+			AppleTVCheck.covers($0) == appleTV
 		}
 		
 		if !certificates.isEmpty {
 			Section {
-				ForEach(certificates, id: \.element.uuid) { index, cert in
-					_cellButton(for: cert, at: index)
+				ForEach(certificates, id: \.uuid) { cert in
+					_cellButton(for: cert)
 				}
 			} header: {
 				Label(title, systemImage: systemImage)
@@ -119,7 +118,7 @@ extension CertificatesView {
 	}
 	
 	@ViewBuilder
-	private func _cellButton(for cert: CertificatePair, at index: Int) -> some View {
+	private func _cellButton(for cert: CertificatePair) -> some View {
 		let cornerRadius = {
 			if #available(iOS 26.0, *) {
 				28.0
@@ -129,7 +128,7 @@ extension CertificatesView {
 		}()
 		
 		Button {
-			_selectedCertBinding.wrappedValue = index
+			_selectedCertBinding.wrappedValue = cert.uuid ?? ""
 		} label: {
 			CertificatesCellView(
 				cert: cert
@@ -142,7 +141,7 @@ extension CertificatesView {
 			.overlay(
 				RoundedRectangle(cornerRadius: cornerRadius)
 					.strokeBorder(
-						_selectedCertBinding.wrappedValue == index ? Color.accentColor : Color.clear,
+						_selectedCertBinding.wrappedValue == cert.uuid ? Color.accentColor : Color.clear,
 						lineWidth: 2
 					)
 			)

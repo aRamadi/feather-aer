@@ -18,7 +18,7 @@ struct FeatherApp: App {
 	
 	@StateObject var downloadManager = DownloadManager.shared
 	@StateObject var installManager = InstallManager.shared
-	let storage = Storage.shared
+	@StateObject var storage = Storage.shared
 	
 	var body: some Scene {
 		WindowGroup {
@@ -26,10 +26,14 @@ struct FeatherApp: App {
 				DownloadHeaderView(downloadManager: downloadManager)
 					.transition(.move(edge: .top).combined(with: .opacity))
 				InstallPillsView(manager: installManager)
-				VariedTabbarView()
-					.environment(\.managedObjectContext, storage.context)
-					.onOpenURL(perform: _handleURL)
-					.transition(.move(edge: .top).combined(with: .opacity))
+				if let problem = storage.problem {
+					LibraryProblemView(problem: problem)
+				} else {
+					VariedTabbarView()
+						.environment(\.managedObjectContext, storage.context)
+						.onOpenURL(perform: _handleURL)
+						.transition(.move(edge: .top).combined(with: .opacity))
+				}
 			}
 			.animation(.smooth, value: downloadManager.manualDownloads.description)
 			.sheet(item: $installManager.presented) { task in
@@ -207,6 +211,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 	
 	private func _addDefaultCertificates() {
 		guard
+			Storage.shared.problem == nil,
 			UserDefaults.standard.bool(forKey: "feather.didImportDefaultCertificates") == false,
 			let signingAssetsURL = Bundle.main.url(forResource: "signing-assets", withExtension: nil)
 		else {

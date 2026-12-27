@@ -2,6 +2,13 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.19.1
+
+- Feather no longer deletes your apps and certificates when its database can't be opened. It tells you what's wrong and lets you try again. Only you can choose to start over.
+- The certificate you selected stays selected when you add or delete others. After importing a renewed certificate, tap it to start using it.
+- Apps that aren't for Apple TV start with an iPhone & iPad certificate, even if an Apple TV one is selected.
+- If a tweak can't be added to an app, signing stops and tells you which one. If it's only an extension, the app is signed and you're told.
+
 ## 2.19.0
 
 - Saved tweaks: add .dylib and .deb files once in Settings > Tweaks, then tap the ones to inject when signing.

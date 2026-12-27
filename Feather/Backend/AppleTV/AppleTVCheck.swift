@@ -70,15 +70,39 @@ enum AppleTVCheck {
 		return nil
 	}
 	
-	/// The certificate to start with when signing `app`, by its place in the list,
-	/// or -1 if it's an Apple TV app and none of them are for tvOS.
-	static func certificateIndex(for app: AppInfoPresentable, default index: Int) -> Int {
-		guard isAppleTVApp(app) else { return index }
-		let covering = Storage.shared.getAllCertificates().enumerated().filter { covers($0.element) }
-		if covering.contains(where: { $0.offset == index }) { return index }
-		
+	/// Whether a certificate is for Apple TV and nothing else.
+	static func coversOnly(_ certificate: CertificatePair) -> Bool {
+		guard covers(certificate) else { return false }
+		let platforms = Storage.shared.getProvisionFileDecoded(for: certificate)?.Platform ?? []
+		return !platforms.contains { $0.lowercased() == "ios" }
+	}
+	
+	/// The certificate to start with when signing `app`: the selected one if it's for the
+	/// right device, or else the newest that is. `nil` if it's an Apple TV app and none
+	/// of them are for tvOS.
+	static func certificateID(for app: AppInfoPresentable, default id: String?) -> String? {
+		let isAppleTV = isAppleTVApp(app)
+		let choices = Storage.shared.getAllCertificates().map {
+			Choice(
+				id: $0.uuid,
+				fits: isAppleTV ? covers($0) : !coversOnly($0),
+				isUsable: !$0.revoked && ($0.expiration ?? .distantFuture) > Date()
+			)
+		}
+		return pick(from: choices, selected: id) ?? (isAppleTV ? nil : id)
+	}
+	
+	struct Choice {
+		let id: String?
+		let fits: Bool
+		let isUsable: Bool
+	}
+	
+	/// - Parameter choices: Newest first.
+	static func pick(from choices: [Choice], selected: String?) -> String? {
+		let fitting = choices.filter(\.fits)
+		if let selected, fitting.contains(where: { $0.id == selected }) { return selected }
 		// Prefer one that still works.
-		let usable = covering.first { !$0.element.revoked && ($0.element.expiration ?? .distantFuture) > Date() }
-		return (usable ?? covering.first)?.offset ?? -1
+		return (fitting.first(where: \.isUsable) ?? fitting.first)?.id
 	}
 }

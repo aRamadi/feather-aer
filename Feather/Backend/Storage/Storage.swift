@@ -14,6 +14,9 @@ final class Storage: ObservableObject {
 	let container: NSPersistentContainer
 	
 	private let _name: String = "Feather"
+	
+	/// Why the database couldn't be opened. Nothing is saved until it is.
+	@Published private(set) var problem: StoreLoader.Problem?
 
 	init(inMemory: Bool = false) {
 		container = NSPersistentContainer(name: _name)
@@ -26,7 +29,7 @@ final class Storage: ObservableObject {
 		container.persistentStoreDescriptions.first?.shouldMigrateStoreAutomatically = true
 		container.persistentStoreDescriptions.first?.shouldInferMappingModelAutomatically = true
 
-		_loadPersistentStoreAggressively()
+		_opened(StoreLoader.load(container))
 		container.viewContext.automaticallyMergesChangesFromParent = true
 		container.viewContext.mergePolicy = NSMergeByPropertyObjectTrumpMergePolicy
 	}
@@ -53,17 +56,21 @@ final class Storage: ObservableObject {
 		return "\((try? context.count(for: request)) ?? 0)"
 	}
 
-	private func _loadPersistentStoreAggressively() {
-		container.loadPersistentStores { description, error in
-			if error != nil {
-				self._destroyStore(at: description.url)
-				self.container.loadPersistentStores { _, error in
-					if let error {
-						fatalError("Core Data unrecoverable: \(error)")
-					}
-				}
-			}
-		}
+	func retry() {
+		guard problem != nil else { return }
+		_opened(StoreLoader.reload(container))
+	}
+	
+	/// Deletes the database and everything in it. Only when asked to.
+	func startOver() {
+		guard problem != nil else { return }
+		_destroyStore(at: container.persistentStoreDescriptions.first?.url)
+		_opened(StoreLoader.reload(container))
+	}
+	
+	private func _opened(_ result: StoreLoader.Problem?) {
+		if problem != result { problem = result }
+		if result == nil { SelectedCertificate.migrate(from: getAllCertificates().map(\.uuid)) }
 	}
 
 	private func _destroyStore(at url: URL?) {
@@ -85,6 +92,6 @@ final class Storage: ObservableObject {
 		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.signed)
 		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.unsigned)
 		try? FileManager.default.removeFileIfNeeded(at: FileManager.default.certificates)
-		UserDefaults.standard.set(0, forKey: "feather.selectedCert")
+		SelectedCertificate.id = nil
 	}
 }

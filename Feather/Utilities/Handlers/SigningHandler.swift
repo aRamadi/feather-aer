@@ -33,6 +33,8 @@ final class SigningHandler: NSObject {
 	var appCertificate: CertificatePair?
 	/// Called from a background thread with how much is done, from 0 to 1.
 	var onProgress: ((Double) -> Void)?
+	/// Extensions the tweaks couldn't be added to.
+	private(set) var skippedExtensions: [String] = []
 	
 	init(app: AppInfoPresentable, options: Options = OptionsManager.shared.options) {
 		self._app = app
@@ -445,6 +447,7 @@ extension SigningHandler {
 	private func _inject(for app: URL, with options: Options) async throws {
 		let handler = TweakHandler(app: app, options: options)
 		try await handler.getInputFiles()
+		skippedExtensions = handler.skippedExtensions
 	}
 	
 	private func _locateMachosAndChangeToSDK26(for app: URL) async throws {

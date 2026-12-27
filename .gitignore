@@ -9,3 +9,4 @@ Feather/Resources/SharedGroupsFix-*.z
 Feather/Resources/FilePickerFix-*.z
 _build
 .zsign_cache/
+__pycache__/

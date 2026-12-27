@@ -5,6 +5,7 @@
 
 import CoreData
 import UIKit
+import IDeviceSwift
 import NimbleExtensions
 
 /// Downloads an app's new version, signs it like last time, and installs it.

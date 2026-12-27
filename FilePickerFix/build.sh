@@ -4,7 +4,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-OUT="../Feather/Resources"
+OUT="../Risha/Resources"
 TMP="$(mktemp -d)"
 trap 'rm -rf "$TMP"' EXIT
 

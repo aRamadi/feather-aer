@@ -1,5 +1,5 @@
-NAME := Feather
-SCHEME := Feather
+NAME := Risha
+SCHEME := Risha
 PLATFORMS := iphoneos maccatalyst
 
 TMP := $(TMPDIR)/$(NAME)
@@ -24,7 +24,7 @@ $(PLATFORMS):
 		DEST="generic/platform=macOS,variant=Mac Catalyst"; \
 	fi; \
 	xcodebuild \
-		-project Feather.xcodeproj \
+		-project Risha.xcodeproj \
 		-scheme $(SCHEME) \
 		-configuration Release \
 		-destination "$$DEST" \
@@ -40,7 +40,7 @@ $(PLATFORMS):
 	@if [ "$@" = "iphoneos" ]; then \
 		codesign --force --sign - --timestamp=none _build/Payload/Feather.app; \
 	else \
-		codesign --force --sign - --timestamp=none --entitlements "Feather/Supporting Files/Feather-Catalyst.entitlements" _build/Payload/Feather.app; \
+		codesign --force --sign - --timestamp=none --entitlements "Risha/Supporting Files/Risha-Catalyst.entitlements" _build/Payload/Feather.app; \
 	fi;
 
 	mkdir -p packages

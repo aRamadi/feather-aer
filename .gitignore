@@ -5,8 +5,8 @@ Payload
 xcuserdata/
 deps
 cert.json
-Feather/Resources/SharedGroupsFix-*.z
-Feather/Resources/FilePickerFix-*.z
+Risha/Resources/SharedGroupsFix-*.z
+Risha/Resources/FilePickerFix-*.z
 _build
 .zsign_cache/
 __pycache__/

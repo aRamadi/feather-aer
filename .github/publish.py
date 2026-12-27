@@ -22,7 +22,7 @@ import zipfile
 REPO = os.environ["GITHUB_REPOSITORY"]
 SITE = f"https://github.com/{REPO}"
 # Not "v", which the original Feather's tags start with.
-PREFIX = "aer-"
+PREFIX = "Risha-"
 IPA = "Risha.ipa"
 # What it was called before.
 OLD_IPA = "Feather.ipa"
@@ -77,7 +77,7 @@ def make_source(info, size, changes, releases):
     versions.sort(key=lambda v: order(v["version"]), reverse=True)
 
     newest = versions[0]
-    icon = f"https://raw.githubusercontent.com/{REPO}/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png"
+    icon = f"https://raw.githubusercontent.com/{REPO}/main/Risha/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png"
     return {
         "name": "Risha",
         "identifier": "aer.feather.source",

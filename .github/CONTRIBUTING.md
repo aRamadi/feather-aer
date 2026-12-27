@@ -17,7 +17,7 @@ cd risha
 make iphoneos
 ```
 
-To edit it, open `Feather.xcodeproj`. The project and its scheme kept the original app's name.
+To edit it, open `Risha.xcodeproj`. The app's target, database and saved settings keep the name Feather, so that updates find what's already on a device.
 
 ## Licenses
 

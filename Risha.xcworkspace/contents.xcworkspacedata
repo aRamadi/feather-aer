@@ -5,7 +5,7 @@
       location = "group:LICENSE">
    </FileRef>
    <FileRef
-      location = "group:Feather.xcodeproj">
+      location = "group:Risha.xcodeproj">
    </FileRef>
    <FileRef
       location = "group:Zsign">

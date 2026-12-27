@@ -18,7 +18,7 @@
                BlueprintIdentifier = "3379C1B82DA869A1004372DA"
                BuildableName = "Feather.app"
                BlueprintName = "Feather"
-               ReferencedContainer = "container:Feather.xcodeproj">
+               ReferencedContainer = "container:Risha.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
       </BuildActionEntries>
@@ -47,7 +47,7 @@
             BlueprintIdentifier = "3379C1B82DA869A1004372DA"
             BuildableName = "Feather.app"
             BlueprintName = "Feather"
-            ReferencedContainer = "container:Feather.xcodeproj">
+            ReferencedContainer = "container:Risha.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </LaunchAction>
@@ -64,7 +64,7 @@
             BlueprintIdentifier = "3379C1B82DA869A1004372DA"
             BuildableName = "Feather.app"
             BlueprintName = "Feather"
-            ReferencedContainer = "container:Feather.xcodeproj">
+            ReferencedContainer = "container:Risha.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
    </ProfileAction>

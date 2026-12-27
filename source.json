@@ -3,7 +3,7 @@
   "identifier": "aer.feather.source",
   "subtitle": "Builds of Risha",
   "website": "https://github.com/aRamadi/risha",
-  "iconURL": "https://raw.githubusercontent.com/aRamadi/risha/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png",
+  "iconURL": "https://raw.githubusercontent.com/aRamadi/risha/main/Risha/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png",
   "tintColor": "14898f",
   "apps": [
     {
@@ -12,7 +12,7 @@
       "developerName": "aRamadi",
       "subtitle": "On-device signing application",
       "localizedDescription": "An on-device signer based on Feather, with Apple TV installs, background installs and self-updating.",
-      "iconURL": "https://raw.githubusercontent.com/aRamadi/risha/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png",
+      "iconURL": "https://raw.githubusercontent.com/aRamadi/risha/main/Risha/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png",
       "tintColor": "14898f",
       "category": "utilities",
       "versions": [

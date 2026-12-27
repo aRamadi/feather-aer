@@ -2,6 +2,10 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.4.0
+
+- Settings > Storage Used > Temporary Files lists what's there, with what each one is from and its size. Delete one, clear those older than an hour, or clear all of them.
+
 ## 3.3.0
 
 - Settings > Backup saves everything to one password-protected file: certificates, sources, settings, signing history, logs, pairings, apps and tweaks. Apps and tweaks can be left out. Restore it in any copy of Risha, also one with another bundle ID.

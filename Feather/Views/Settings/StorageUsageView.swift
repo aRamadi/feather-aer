@@ -160,7 +160,7 @@ struct StorageUsageView: View {
 		Section {
 			ForEach(StorageUsage.Kind.allCases, id: \.self) { kind in
 				let size = usage.sizes[kind] ?? 0
-				if size > 0 {
+				if size > 0 || kind == .temporary {
 					switch kind {
 					case .signed:
 						NavigationLink { StorageAppsView(kind: kind, sizes: usage.apps) } label: { _row(kind, size: size) }
@@ -170,6 +170,8 @@ struct StorageUsageView: View {
 						NavigationLink { StorageArchivesView() } label: { _row(kind, size: size) }
 					case .tweaks:
 						NavigationLink { TweaksView() } label: { _row(kind, size: size) }
+					case .temporary:
+						NavigationLink { TemporaryFilesView() } label: { _row(kind, size: size) }
 					default:
 						_row(kind, size: size)
 					}

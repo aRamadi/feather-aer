@@ -207,25 +207,30 @@ final class SigningHandler: NSObject {
 		await withCheckedContinuation { (continuation: CheckedContinuation<Void, Never>) in
 			let bundle = Bundle(url: appUrl)
 			
-			Storage.shared.addSigned(
-				uuid: _uuid,
-				source: _app.source,
-				certificate: _options.signingOption != .default ? nil : appCertificate,
-				appName: bundle?.name,
-				appIdentifier: bundle?.bundleIdentifier,
-				appVersion: bundle?.version,
-				appIcon: bundle?.iconFileName
-			) { _ in
-				Logger.signing.info("[\(self._uuid)] Added to database")
-				continuation.resume()
+			// The library is being shown from the same place.
+			DispatchQueue.main.async {
+				Storage.shared.addSigned(
+					uuid: self._uuid,
+					source: self._app.source,
+					certificate: self._options.signingOption != .default ? nil : self.appCertificate,
+					appName: bundle?.name,
+					appIdentifier: bundle?.bundleIdentifier,
+					appVersion: bundle?.version,
+					appIcon: bundle?.iconFileName
+				) { _ in
+					Logger.signing.info("[\(self._uuid)] Added to database")
+					continuation.resume()
+				}
 			}
 		}
 		
-		Storage.shared.copySourceMetadata(
-			from: _app.uuid,
-			to: _uuid,
-			kind: .signed
-		)
+		await MainActor.run {
+			Storage.shared.copySourceMetadata(
+				from: _app.uuid,
+				to: _uuid,
+				kind: .signed
+			)
+		}
 	}
 	
 	private func _directory() async throws -> URL {

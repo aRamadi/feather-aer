@@ -20,8 +20,8 @@ struct LibraryView: View {
 	@State private var _isImportingPresenting = false
 	@State private var _isDownloadingPresenting = false
 	@State private var _alertDownloadString: String = "" // for _isDownloadingPresenting
-	@State private var _updateCheckRotation = 0.0
-	@State private var _isUpdateCheckCompleteVisible = false
+	@State private var _isUpdatesPresenting = false
+	@State private var _batch: BatchApps?
 	
 	// MARK: Selection State
 	@State private var _selectedAppUUIDs: Set<String> = []
@@ -63,10 +63,10 @@ struct LibraryView: View {
 	) private var _importedApps: FetchedResults<Imported>
 	
 	@FetchRequest(
-		entity: AltSource.entity(),
-		sortDescriptors: [NSSortDescriptor(keyPath: \AltSource.name, ascending: true)],
+		entity: AppSourceMetadata.entity(),
+		sortDescriptors: [],
 		animation: .snappy
-	) private var _sources: FetchedResults<AltSource>
+	) private var _metadata: FetchedResults<AppSourceMetadata>
 	
 	// MARK: Body
 	var body: some View {
@@ -148,6 +148,13 @@ struct LibraryView: View {
 				
 				if _editMode.isEditing {
 					NBToolbarButton(
+						.localized("Sign"),
+						systemImage: "signature",
+						isDisabled: _selectedAppUUIDs.isEmpty
+					) {
+						_batch = BatchApps(apps: _selectedApps())
+					}
+					NBToolbarButton(
 						.localized("Delete"),
 						systemImage: "trash",
 						isDisabled: _selectedAppUUIDs.isEmpty
@@ -156,22 +163,14 @@ struct LibraryView: View {
 					}
 				} else {
 					ToolbarItem(placement: .topBarTrailing) {
+						let count = updateManager.available(metadata: Array(_metadata)).count
 						Button {
-							Task {
-								await _checkForUpdates()
-							}
+							_isUpdatesPresenting = true
 						} label: {
-							Image(systemName: _isUpdateCheckCompleteVisible ? "checkmark.circle.fill" : "arrow.triangle.2.circlepath")
-								.rotationEffect(.degrees(_updateCheckRotation))
-								.animation(
-									updateManager.isChecking
-										? .linear(duration: 0.8).repeatForever(autoreverses: false)
-										: .default,
-									value: _updateCheckRotation
-								)
+							Image(systemName: count > 0 ? "arrow.down.circle.fill" : "arrow.triangle.2.circlepath")
 						}
-						.disabled(updateManager.isChecking)
-						.accessibilityLabel(.localized("Check for Updates"))
+						.accessibilityLabel(.localized("Updates"))
+						.accessibilityValue(count > 0 ? "\(count)" : "")
 					}
 					
 					NBToolbarMenu(
@@ -184,6 +183,12 @@ struct LibraryView: View {
 				}
 			}
 			.environment(\.editMode, $_editMode)
+			.sheet(isPresented: $_isUpdatesPresenting) {
+				UpdatesView()
+			}
+			.sheet(item: $_batch, onDismiss: { _editMode = .inactive }) { batch in
+				BatchSigningView(apps: batch.apps)
+			}
 			.sheet(item: $_selectedInfoAppPresenting) { app in
 				LibraryInfoView(app: app.base)
 			}
@@ -253,9 +258,6 @@ struct LibraryView: View {
 					_selectedAppUUIDs.removeAll()
 				}
 			}
-			.onChange(of: updateManager.isChecking) { isChecking in
-				_handleUpdateCheckStateChange(isChecking)
-			}
 		}
 	}
 }
@@ -276,18 +278,20 @@ extension LibraryView {
 // MARK: - Extension: Bulk Delete
 extension LibraryView {
 	private func _bulkDeleteSelectedApps() {
-		let selectedApps = _getAllApps().filter { app in
-			guard let uuid = app.uuid else { return false }
-			return _selectedAppUUIDs.contains(uuid)
-		}
-		
-		for app in selectedApps {
+		for app in _selectedApps() {
 			Storage.shared.deleteApp(for: app)
 		}
 		
 		_selectedAppUUIDs.removeAll()
 		
 		// _editMode = .inactive
+	}
+	
+	private func _selectedApps() -> [AppInfoPresentable] {
+		_getAllApps().filter { app in
+			guard let uuid = app.uuid else { return false }
+			return _selectedAppUUIDs.contains(uuid)
+		}
 	}
 	
 	private func _getAllApps() -> [AppInfoPresentable] {
@@ -304,35 +308,6 @@ extension LibraryView {
 		return allApps
 	}
 	
-	private func _checkForUpdates() async {
-		let localApps = _signedApps.map { $0 as AppInfoPresentable } + _importedApps.map { $0 as AppInfoPresentable }
-		await updateManager.checkForUpdates(
-			sources: Array(_sources),
-			localApps: localApps
-		)
-	}
-	
-	private func _handleUpdateCheckStateChange(_ isChecking: Bool) {
-		if isChecking {
-			_isUpdateCheckCompleteVisible = false
-			_updateCheckRotation = 0
-			withAnimation(.linear(duration: 0.8).repeatForever(autoreverses: false)) {
-				_updateCheckRotation = 360
-			}
-		} else {
-			withAnimation(.none) {
-				_updateCheckRotation = 0
-			}
-			
-			_isUpdateCheckCompleteVisible = true
-			Task { @MainActor in
-				try? await Task.sleep(nanoseconds: 900_000_000)
-				if !updateManager.isChecking {
-					_isUpdateCheckCompleteVisible = false
-				}
-			}
-		}
-	}
 }
 
 // MARK: - Extension: View (Sort)
@@ -350,4 +325,10 @@ extension LibraryView {
 			}
 		}
 	}
+}
+
+/// The apps to sign together.
+private struct BatchApps: Identifiable {
+	let id = UUID()
+	let apps: [AppInfoPresentable]
 }

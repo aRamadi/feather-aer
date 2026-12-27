@@ -73,18 +73,12 @@ struct SigningView: View {
 	
 	/// The app groups that can be used in place of the app's own.
 	private func _allowedGroups() -> [String] {
-		guard let profile = _selectedCert().flatMap({ EntitlementsFile(certificate: $0) }) else { return [] }
-		let edited = _temporaryOptions.appEntitlementsFile
-			.flatMap { try? Data(contentsOf: $0) }
-			.flatMap { try? EntitlementsFile(data: $0) }
-		return SharedGroupsFix.usableGroups(in: (edited ?? profile).values)
-			.filter { profile.allows($0, for: SharedGroups.key) }
+		SigningSetup.allowedGroups(_temporaryOptions, certificate: _selectedCert())
 	}
 	
 	/// The one that will be used.
 	private func _sharedGroup(from allowed: [String]) -> String? {
-		if let chosen = _temporaryOptions.sharedGroup, allowed.contains(chosen) { return chosen }
-		return SharedGroupUse.group(for: app.identifier, name: app.name, allowed: allowed, uses: _groupUses)
+		SigningSetup.sharedGroup(for: app, options: _temporaryOptions, allowed: allowed, uses: _groupUses)
 	}
 	
 	var app: AppInfoPresentable
@@ -190,15 +184,12 @@ struct SigningView: View {
 			_groups = await Task.detached(priority: .userInitiated) { SharedGroups.find(in: url) }.value
 		}
 		.onAppear {
-			let signed: [Signed] = (try? Storage.shared.context.fetch(Signed.fetchRequest())) ?? []
 			if !_didLoad {
 				_didLoad = true
 				_separateKeychainIfNeeded()
 			}
 			
-			_groupUses = signed
-				.compactMap { Storage.shared.getAppDirectory(for: $0) }
-				.compactMap { SharedGroupUse(signed: $0) } + SharedGroupUse.saved
+			_groupUses = SigningSetup.groupUses()
 			
 			if let url = Storage.shared.getAppDirectory(for: app) {
 				_extensions = AppExtension.all(in: url)
@@ -286,22 +277,14 @@ extension SigningView {
 	
 	/// How this app was last signed with the selected certificate.
 	private func _lastRecord() -> SigningRecord? {
-		guard let certificate = _selectedCert() else { return nil }
-		return _history.last(
-			identifier: app.identifier,
-			name: app.name,
-			isAppleTV: _isAppleTVApp,
-			certificateID: SigningRecord.id(of: certificate),
-			certificate: SigningRecord.name(of: certificate)
-		)
+		SigningSetup.lastRecord(for: app, certificate: _selectedCert())
 	}
 	
 	/// Or an update would lose its logins.
 	private func _separateKeychainIfNeeded() {
 		guard
 			!_temporaryOptions.separateKeychain,
-			let last = _lastRecord(),
-			KeychainSeparation.isSeparate(last.keychainGroups, identifier: last.signedIdentifier)
+			SigningSetup.needsSeparateKeychain(_lastRecord())
 		else {
 			return
 		}
@@ -354,24 +337,10 @@ extension SigningView {
 	/// Sets up the app the way it was signed before.
 	private func _use(_ record: SigningRecord) {
 		if _optionsBeforeUse == nil { _optionsBeforeUse = _temporaryOptions }
-		_temporaryOptions.appIdentifier = record.signedIdentifier
-		_temporaryOptions.fixSharedGroups = record.isFixed
-		_temporaryOptions.sharedGroup = record.isFixed ? record.sharedGroups.first : nil
-		
-		guard let profile = _selectedCert().flatMap({ EntitlementsFile(certificate: $0) }) else { return }
-		let current = _temporaryOptions.appEntitlementsFile
-			.flatMap { try? Data(contentsOf: $0) }
-			.flatMap { try? EntitlementsFile(data: $0) } ?? profile
-		if let file = record.entitlements(from: current, profile: profile) {
-			let url = FileManager.default.temporaryDirectory
-				.appendingPathComponent("FeatherEntitlements-\(UUID().uuidString)")
-				.appendingPathExtension("entitlements")
-			do {
-				try file.xml().write(to: url, options: .atomic)
-				_temporaryOptions.appEntitlementsFile = url
-			} catch {
-				UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
-			}
+		do {
+			try SigningSetup.use(record, in: &_temporaryOptions, certificate: _selectedCert())
+		} catch {
+			UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
 		}
 	}
 	

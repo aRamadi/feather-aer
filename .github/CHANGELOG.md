@@ -2,6 +2,12 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 2.20.0
+
+- Updates: the arrows button in your Library now lists every app with a newer version in its source. Update one or all of them. It also tells you which sources couldn't be checked.
+- Sign several apps at once: tap Edit in your Library, choose the apps, then tap Sign. Each app can be signed like last time, and one that fails doesn't stop the rest.
+- Downloads with the same file name no longer overwrite each other.
+
 ## 2.19.1
 
 - Feather no longer deletes your apps and certificates when its database can't be opened. It tells you what's wrong and lets you try again. Only you can choose to start over.

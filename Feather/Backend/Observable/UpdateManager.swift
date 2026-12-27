@@ -31,6 +31,8 @@ final class UpdateManager: ObservableObject {
 	@Published private(set) var updates: [String: AppUpdate] = [:]
 	@Published private(set) var isChecking = false
 	@Published private(set) var lastCheckedDate: Date?
+	/// Sources that didn't load.
+	@Published private(set) var failedSources: [String] = []
 	
 	private let _dataService = NBFetchService()
 	
@@ -39,6 +41,42 @@ final class UpdateManager: ObservableObject {
 	func update(for app: AppInfoPresentable) -> AppUpdate? {
 		guard let uuid = app.uuid else { return nil }
 		return updates[uuid]
+	}
+	
+	/// The updates to show: each app once, and not if its newer version is in the library already.
+	func available(metadata: [AppSourceMetadata]) -> [AppUpdate] {
+		let owned = metadata.compactMap { item -> String? in
+			guard
+				let url = item.sourceRepositoryURL,
+				let identifier = item.sourceAppIdentifier,
+				let version = item.sourceAppVersion
+			else {
+				return nil
+			}
+			return Self._key(url, identifier, version)
+		}
+		return Self.unique(Array(updates.values), owned: Set(owned))
+	}
+	
+	nonisolated static func unique(_ updates: [AppUpdate], owned: Set<String>) -> [AppUpdate] {
+		let groups = Dictionary(grouping: updates) { _key($0.sourceURL, $0.bundleIdentifier, $0.remoteVersion) }
+		return groups
+			.filter { !owned.contains($0.key) }
+			.compactMap { _, copies in
+				// Of several old ones, the newest.
+				copies.max {
+					let order = ($0.localVersion ?? "").compare($1.localVersion ?? "", options: .numeric)
+					return order == .orderedSame ? $0.localUUID < $1.localUUID : order == .orderedAscending
+				}
+			}
+			.sorted {
+				let order = $0.appName.localizedStandardCompare($1.appName)
+				return order == .orderedSame ? $0.localUUID < $1.localUUID : order == .orderedAscending
+			}
+	}
+	
+	nonisolated private static func _key(_ url: URL, _ identifier: String, _ version: String) -> String {
+		"\(_normalizedSourceURL(url))|\(identifier)|\(version)"
 	}
 	
 	func checkForUpdates(
@@ -59,19 +97,25 @@ final class UpdateManager: ObservableObject {
 	
 	private func _fetchRepositories(from sources: [AltSource]) async -> [(AltSource, ASRepository)] {
 		var repositories: [(AltSource, ASRepository)] = []
+		var failed: [String] = []
 		
-		for source in sources {
-			guard let url = source.sourceURL else {
-				continue
+		// A few at a time, as going through them one by one takes long.
+		for start in stride(from: 0, to: sources.count, by: 4) {
+			let batch = sources[start..<min(start + 4, sources.count)]
+				.compactMap { source in source.sourceURL.map { (source, $0) } }
+			let requests = batch.map { source, url in
+				(source, url, Task { await self._fetchRepository(from: url) })
 			}
-			
-			guard let repository = await _fetchRepository(from: url) else {
-				continue
+			for (source, url, request) in requests {
+				if let repository = await request.value {
+					repositories.append((source, repository))
+				} else {
+					failed.append(source.name ?? url.absoluteString)
+				}
 			}
-			
-			repositories.append((source, repository))
 		}
 		
+		failedSources = failed
 		return repositories
 	}
 	
@@ -211,10 +255,10 @@ final class UpdateManager: ObservableObject {
 		storedSourceURL: URL,
 		sourceURL: URL
 	) -> Bool {
-		_normalizedSourceURL(storedSourceURL) == _normalizedSourceURL(sourceURL)
+		Self._normalizedSourceURL(storedSourceURL) == Self._normalizedSourceURL(sourceURL)
 	}
 	
-	private func _normalizedSourceURL(_ url: URL) -> String {
+	nonisolated private static func _normalizedSourceURL(_ url: URL) -> String {
 		var components = URLComponents(url: url, resolvingAgainstBaseURL: false)
 		let scheme = components?.scheme?.lowercased()
 		let host = components?.host?.lowercased()

@@ -175,8 +175,12 @@ class DownloadManager: NSObject, ObservableObject {
 
 extension DownloadManager: URLSessionDownloadDelegate {
 	
-	func handlePachageFile(url: URL, dl: Download) throws {
+	/// - Parameter temporaryFolder: Deleted once the file in it was imported.
+	func handlePachageFile(url: URL, dl: Download, temporaryFolder: URL? = nil) throws {
 		FR.handlePackageFile(url, download: dl) { err in
+			if let temporaryFolder {
+				try? FileManager.default.removeItem(at: temporaryFolder)
+			}
 			if err != nil {
 				let generator = UINotificationFeedbackGenerator()
 				generator.notificationOccurred(.error)
@@ -205,16 +209,18 @@ extension DownloadManager: URLSessionDownloadDelegate {
 		let customTempDir = tempDirectory.appendingPathComponent("FeatherDownloads", isDirectory: true)
 		
 		do {
-			try FileManager.default.createDirectoryIfNeeded(at: customTempDir)
+			// Several can have the same name, and be downloading at once.
+			let folder = customTempDir.appendingPathComponent(UUID().uuidString, isDirectory: true)
+			try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 			
 			// Use the server-suggested filename if available, otherwise fallback
 			let suggestedFileName = downloadTask.response?.suggestedFilename ?? download.fileName
-			let destinationURL = customTempDir.appendingPathComponent(suggestedFileName)
+			let destinationURL = folder.appendingPathComponent(suggestedFileName)
 			
 			try FileManager.default.removeFileIfNeeded(at: destinationURL)
 			try FileManager.default.moveItem(at: location, to: destinationURL)
 			
-			try handlePachageFile(url: destinationURL, dl: download)
+			try handlePachageFile(url: destinationURL, dl: download, temporaryFolder: folder)
 		} catch {
 			print("Error handling downloaded file: \(error.localizedDescription)")
 		}

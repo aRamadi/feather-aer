@@ -13,6 +13,8 @@ extension Date {
 		public let formatted: String
 		public let color: Color
 		public let icon: String
+		/// If it has expired or will soon. The theme color can be the same as a warning's, so the color alone doesn't tell.
+		public let needsAttention: Bool
 	}
 	
 	/// Gathers data for `ExpirationInfo`
@@ -25,12 +27,14 @@ extension Date {
 			return ExpirationInfo(
 				formatted: .localized("Expired"),
 				color: .gray,
-				icon: "xmark.octagon"
+				icon: "xmark.octagon",
+				needsAttention: true
 			)
 		}
 		
 		let daysLeft = Int(timeLeft / 86400)
 		let color = Color.expiration(days: daysLeft)
+		let isSoon = daysLeft < 30
 		
 		let formatter = Date._expirationFormatter(for: timeLeft)
 		let timeString = formatter.string(from: timeLeft) ?? .localized("%lld days", arguments: daysLeft)
@@ -38,7 +42,8 @@ extension Date {
 		return ExpirationInfo(
 			formatted: timeString,
 			color: color,
-			icon: "clock"
+			icon: isSoon ? "exclamationmark.triangle.fill" : "clock",
+			needsAttention: isSoon
 		)
 	}
 	

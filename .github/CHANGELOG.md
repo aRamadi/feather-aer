@@ -2,6 +2,10 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.5.2
+
+- The days left on your certificate look like the other buttons, and only become a solid orange or red with a warning icon in the last 30 days. That way they can't be mistaken for your theme color.
+
 ## 3.5.1
 
 - The days left on your certificate are shown in your theme color instead of green. They still turn another color when it's about to expire.

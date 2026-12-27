@@ -18,21 +18,26 @@ struct FRExpirationPillView: View {
 			? .localized("Revoked")
 			: expiration?.formatted ?? title
 		
-		let textForeground = (expiration == nil)
-			? Color.accentColor
-			: .white
+		// Only filled in when something is wrong.
+		let warning = revoked
+			? Color.red
+			: expiration.flatMap { $0.needsAttention ? $0.color.opacity(0.85) : nil }
 		
-		let textBackground = revoked
-			? .red
-			: expiration?.color.opacity(0.85) ?? Color(uiColor: .quaternarySystemFill)
-		
-		Text(textLabel)
-			.lineLimit(0)
+		HStack(spacing: 4) {
+			if warning != nil {
+				Image(systemName: revoked ? "xmark.octagon" : expiration?.icon ?? "clock")
+					.imageScale(.small)
+					.accessibilityHidden(true)
+			}
+			Text(textLabel)
+				.lineLimit(1)
+		}
+			.fixedSize()
 			.font(.headline.bold())
-			.foregroundStyle(textForeground)
+			.foregroundStyle(warning == nil ? Color.accentColor : .white)
 			.padding(.horizontal, 12)
 			.padding(.vertical, 6)
-			.background(textBackground)
+			.background(warning ?? Color(uiColor: .quaternarySystemFill))
 			.clipShape(Capsule())
 	}
 }

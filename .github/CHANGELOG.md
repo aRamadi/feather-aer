@@ -2,6 +2,10 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.4.1
+
+- Settings > App Icon only has Risha's own icons now. If you chose one of the others, it goes back to the default one.
+
 ## 3.4.0
 
 - Settings > Storage Used > Temporary Files lists what's there, with what each one is from and its size. Delete one, clear those older than an hour, or clear all of them.

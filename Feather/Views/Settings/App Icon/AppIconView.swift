@@ -36,32 +36,28 @@ struct AppIconView: View {
 	@Binding var currentIcon: String?
 	
 	// dont translate
-	var sections: [String: [AltIcon]] = [
-		"Main": [
-			AltIcon(displayName: "Risha", author: "aRamadi", key: nil),
-			AltIcon(displayName: "Risha (Inverted)", author: "aRamadi", key: "RishaInverted"),
-			AltIcon(displayName: "Feather", author: "Samara", key: "V2"),
-			AltIcon(displayName: "Feather (macOS)", author: "Samara", key: "V2Mac"),
-			AltIcon(displayName: "Feather v1", author: "Samara", key: "V1"),
-			AltIcon(displayName: "Feather v1 (macOS)", author: "Samara", key: "V1Mac"),
-			AltIcon(displayName: "Feather v0", author: "Samara", key: "V0"),
-			AltIcon(displayName: "Feather Donor", author: "Samara", key: "Donor")
-		],
-		"Wingio": [
-			AltIcon(displayName: "Feather", author: "Wingio", key: "Wing"),
-		]
+	static let icons: [AltIcon] = [
+		AltIcon(displayName: "Risha", author: "aRamadi", key: nil),
+		AltIcon(displayName: "Risha (Inverted)", author: "aRamadi", key: "RishaInverted"),
 	]
+	
+	/// Goes back to the default icon if the chosen one isn't in Risha any more.
+	static func resetIfRemoved() {
+		guard
+			let current = UIApplication.shared.alternateIconName,
+			!icons.contains(where: { $0.key == current })
+		else {
+			return
+		}
+		UIApplication.shared.setAlternateIconName(nil)
+	}
 	
 	// MARK: Body
 	var body: some View {
 		NBList(.localized("App Icon")) {
-			ForEach(sections.keys.sorted(), id: \.self) { section in
-				if let icons = sections[section] {
-					NBSection(section) {
-						ForEach(icons) { icon in
-							_icon(icon: icon)
-						}
-					}
+			Section {
+				ForEach(Self.icons) { icon in
+					_icon(icon: icon)
 				}
 			}
 		}

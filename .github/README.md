@@ -56,9 +56,6 @@ Risha was called Feather AER before 3.2.0. It's a separate project, and isn't af
 - **Tab bar settings** show or hide names, shrink the bar while scrolling, and choose the tab Risha opens on.
 - The donation card is gone from Settings, and the version is labelled AER.
 
-> [!NOTE]
-> Apple TV support is new and hasn't been tested much on real devices.
-
 ## Download
 
 Add this source in Risha, under **Sources**. Every build updates it by itself:

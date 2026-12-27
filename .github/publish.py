@@ -53,6 +53,13 @@ def read_changes(version):
     return found.group(1).strip() if found else "Improvements and fixes."
 
 
+def plain(text):
+    """Notes without Markdown's marks. Releases on GitHub show those, but apps that read the source don't."""
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+    return re.sub(r"`([^`]+)`", r"\1", text)
+
+
 def make_source(info, size, changes, releases):
     version = info["CFBundleShortVersionString"]
 
@@ -60,7 +67,7 @@ def make_source(info, size, changes, releases):
         return {
             "version": version,
             "date": date,
-            "localizedDescription": changes,
+            "localizedDescription": plain(changes),
             "downloadURL": f"{SITE}/releases/download/{PREFIX}{version}/{name}",
             "size": size,
             "minOSVersion": info["MinimumOSVersion"],

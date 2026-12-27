@@ -135,6 +135,7 @@ final class AppFileHandler: NSObject, @unchecked Sendable {
 					provenance: sourceProvenance
 				)
 			}
+			_download?.importedID = _uuid
 		}
 	}
 	

@@ -21,6 +21,8 @@ struct SigningView: View {
 	@State private var _isFilePickerPresenting = false
 	@State private var _isImagePickerPresenting = false
 	@State private var _isSigning = false
+	/// Whether it's being looked at, or asked about, before it's signed.
+	@State private var _isChecking = false
 	@State private var _signingProgress = 0.0
 	/// The log on screen, in front of the options.
 	@State private var _logID: UUID?
@@ -585,7 +587,18 @@ extension SigningView {
 			)
 			return
 		}
-
+		
+		guard !_isChecking else { return }
+		_isChecking = true
+		Task {
+			let issues = await AppCheck.issues(with: app, options: _temporaryOptions, certificate: _selectedCert())
+			let isConfirmed = await AppCheck.confirm([(app.name ?? .localized("Unknown"), issues)])
+			_isChecking = false
+			if isConfirmed { _sign() }
+		}
+	}
+	
+	private func _sign() {
 		let generator = UIImpactFeedbackGenerator(style: .light)
 		generator.impactOccurred()
 		_signingProgress = 0

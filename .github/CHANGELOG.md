@@ -2,6 +2,14 @@
 
 The section for a version is shown in Risha's source and on its release.
 
+## 3.6.0
+
+- **Update and install in one tap.** Updating an app downloads it, signs it like last time and opens the install. From this version on, Risha keeps every option you sign an app with: name, icon, tweaks from Saved Tweaks and the rest. For apps you signed before, it reuses the ID, shared app data and keychain.
+- **Check before signing.** Risha warns you if an app is still encrypted, needs a newer iOS, is for iPad only or won't fit, or if the certificate has expired, is revoked or doesn't include your iPhone. You can still sign it.
+- **Install errors in plain language,** with the cause and what to do. When iOS shows an error by itself, look it up in Settings > Logs.
+- **Links ask first.** A link can't add a certificate or a source by itself anymore, or have your certificate sent to a website.
+- With Shrink While Scrolling on, the tab bar comes back as soon as you scroll up.
+
 ## 3.5.4
 
 - Import from URL fills in a copied link to an .ipa by itself. iOS may ask if Risha can paste.

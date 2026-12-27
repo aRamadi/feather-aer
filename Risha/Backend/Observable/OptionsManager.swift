@@ -25,17 +25,7 @@ class OptionsManager: ObservableObject {
 		
 		if let data = UserDefaults.standard.data(forKey: _key) {
 			do {
-				let savedDict = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
-				
-				let defaultData = try JSONEncoder().encode(defaults)
-				var mergedDict = try JSONSerialization.jsonObject(with: defaultData) as? [String: Any] ?? [:]
-
-				for (key, value) in savedDict {
-					mergedDict[key] = value
-				}
-				
-				let mergedData = try JSONSerialization.data(withJSONObject: mergedDict)
-				self.options = try JSONDecoder().decode(Options.self, from: mergedData)
+				self.options = try Options.reading(data)
 				return
 			} catch {
 				print("Failed to decode or merge options, falling back to defaults :/ \(error)")
@@ -199,6 +189,14 @@ struct Options: Codable, Equatable {
 		post_installAppAfterSigned: false,
 		post_deleteAppAfterSigned: false
 	)
+	
+	/// Reads saved options. Those that were added since then get their usual value.
+	static func reading(_ data: Data) throws -> Options {
+		var values = try JSONSerialization.jsonObject(with: JSONEncoder().encode(defaultOptions)) as? [String: Any] ?? [:]
+		let saved = try JSONSerialization.jsonObject(with: data) as? [String: Any] ?? [:]
+		values.merge(saved) { $1 }
+		return try JSONDecoder().decode(Options.self, from: JSONSerialization.data(withJSONObject: values))
+	}
 	
 	// MARK: duplicate values are not recommended!
 

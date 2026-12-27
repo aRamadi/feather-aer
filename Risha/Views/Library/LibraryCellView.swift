@@ -112,6 +112,9 @@ struct LibraryCellView: View {
 				selectedInstallAppPresenting = AnyApp(base: app, appleTV: AppleTVCheck.isAppleTVApp(app))
 			}
 			if let update = _signedUpdateConfirmation {
+				Button(.localized("Update and Install"), systemImage: "arrow.down.app") {
+					UpdateInstaller.shared.start(update)
+				}
 				Button(.localized("Download Update"), systemImage: "arrow.down.circle") {
 					_startUpdateDownload(update)
 				}
@@ -179,6 +182,9 @@ extension LibraryCellView {
 				} else {
 					_startUpdateDownload(update)
 				}
+			}
+			Button(.localized("Update and Install"), systemImage: "arrow.down.app") {
+				UpdateInstaller.shared.start(update)
 			}
 		}
 		

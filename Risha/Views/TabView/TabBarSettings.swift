@@ -61,12 +61,29 @@ struct TabBarLabel: View {
 	}
 }
 
+#if compiler(>=6.2)
+/// By itself, iOS only makes the bar large again at the top of a page. This does so on the way back up.
+@available(iOS 26, *)
+private struct ShrinkingTabBar: ViewModifier {
+	let shrinks: Bool
+	@State private var _isScrollingUp = false
+	
+	func body(content: Content) -> some View {
+		content
+			.tabBarMinimizeBehavior(shrinks && !_isScrollingUp ? .onScrollDown : .never)
+			.background {
+				if shrinks { ScrollDirectionReader { _isScrollingUp = $0 } }
+			}
+	}
+}
+#endif
+
 extension View {
 	@ViewBuilder
 	func tabBarShrinks(_ shrinks: Bool) -> some View {
 		#if compiler(>=6.2)
 		if #available(iOS 26, *) {
-			tabBarMinimizeBehavior(shrinks ? .onScrollDown : .never)
+			modifier(ShrinkingTabBar(shrinks: shrinks))
 		} else {
 			self
 		}

@@ -22,6 +22,8 @@ final class SigningHandler: NSObject {
 	// type of app it is
 	private var _app: AppInfoPresentable
 	private var _options: Options
+	/// Before anything is worked out from them.
+	private let _chosenOptions: Options
 	private let _uniqueWorkDir: URL
 	// the options struct is not gonna decode these so
 	// we're just going to do this. If appicon is not
@@ -42,6 +44,7 @@ final class SigningHandler: NSObject {
 	init(app: AppInfoPresentable, options: Options = OptionsManager.shared.options) {
 		self._app = app
 		self._options = options
+		self._chosenOptions = options
 		self._uniqueWorkDir = _fileManager.temporaryDirectory
 			.appendingPathComponent("FeatherSigning_\(_uuid)", isDirectory: true)
 		super.init()
@@ -199,7 +202,21 @@ final class SigningHandler: NSObject {
 		try await self.addToDatabase()
 		log("Added it to the Library", .step)
 		if let _record {
-			await MainActor.run { SigningHistory.shared.add([_record]) }
+			let icon = appIcon?.pngData()
+			// Both at once, as setups without a record are deleted.
+			let problem = await MainActor.run { () -> Error? in
+				defer { SigningHistory.shared.add([_record]) }
+				do {
+					try SavedSetup.save(_chosenOptions, icon: icon, for: _record.id, tweaks: TweakLibrary.shared.directory)
+					return nil
+				} catch {
+					return error
+				}
+			}
+			// The app is still signed.
+			if let problem {
+				log("The options couldn't be kept for next time: \(problem.localizedDescription)", .warning)
+			}
 		}
 		if let _sharedGroup {
 			SharedGroupUse(identifier: _app.identifier, name: _app.name, group: _sharedGroup).save(replacing: _allowedGroups)

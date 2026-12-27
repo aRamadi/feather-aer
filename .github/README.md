@@ -8,6 +8,9 @@ An on-device signer and installer for iPhone, iPad and Apple TV apps, using your
 
 *Risha* (ريشة) is Arabic for feather.
 
+[![Release](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FaRamadi%2Frisha%2Frefs%2Fheads%2Fmain%2Fsource.json&query=%24.apps%5B0%5D.version&prefix=v&label=release&color=blue)](https://github.com/aRamadi/risha/releases/latest)
+[![License](https://img.shields.io/badge/license-GPL--3.0-c06ba8)](../LICENSE)
+
 </div>
 
 Risha was called Feather AER before 3.2.0. It's a separate project, and isn't affiliated with Feather's developers. Please report problems with it here, not to them.
@@ -27,6 +30,8 @@ Risha was called Feather AER before 3.2.0. It's a separate project, and isn't af
 ### Installing
 
 - **Fully Local works again.** It relied on backloop.dev, whose certificate was revoked. Risha now makes its own local certificate on your device, which you install and trust once. You can also use a certificate for your own domain. The local certificate and paired Apple TVs are kept through updates, even if you sign them another way.
+- **Install errors in plain language,** with what caused them and what to do.
+- **Links ask first** before they add a certificate or a source.
 - **Installs run in the background.** Swipe the install sheet away and carry on. Each install shows its progress in a pill, and several can run at once.
 - **Risha can update itself.** Settings > Updates downloads, signs and installs a new version without losing your data, and can go back to an older one. It only checks by itself if you turn that on.
 
@@ -37,7 +42,8 @@ Risha was called Feather AER before 3.2.0. It's a separate project, and isn't af
 - **Fix Shared App Data** makes an app and its widgets, Top Shelf and other extensions share data through a group your certificate allows.
 - **Separate Keychain** keeps each app's saved logins apart from other apps signed with the same certificate.
 - **Signing History** keeps the bundle ID, keychain groups and shared groups each app was signed with, for each certificate, to use again.
-- **Updates** lists the apps in your Library that have a newer version in their source.
+- **Updates** lists the apps in your Library that have a newer version in their source. One tap downloads it, signs it with the same options as last time and installs it.
+- **Checks before signing.** Risha warns you if an app is still encrypted, isn't made for your device or won't fit, or if your device isn't in the certificate's profile.
 - **Sign Several Apps** at once from your Library, each the way it was signed last time.
 - **Info.plist editor.** Add, change or remove entries when you sign an app.
 - **Fix File Picker** and **Enable iPhone Duo Support** for apps that need them.
@@ -126,6 +132,7 @@ Risha is based on [Feather](https://github.com/claration/feather) by [Samara](ht
 
 - [Ksign](https://github.com/Nyasami/Ksign) - The idea for signing with the certificate's bundle ID.
 - [RyukSign](https://github.com/faroukbmiled/RyukSign) - Fix File Picker and iPhone Duo support are based on it, and the ideas for the Info.plist editor, storage screen and tab bar settings.
+- [Quill](https://github.com/NuzProjects/Quill) - The ideas for checking apps before signing, explaining install errors, asking before links add things, and updating in one tap.
 - [idevice](https://github.com/jkcoxson/idevice) - Backend for builds with this included, used for communication with `installd`, and for pairing with and installing to an Apple TV.
 - [Vapor](https://github.com/vapor/vapor) - A server-side Swift HTTP web framework.
 - [Zsign](https://github.com/zhlynn/zsign) - Allowing to sign on-device, reimplimented to work on other platforms such as iOS.

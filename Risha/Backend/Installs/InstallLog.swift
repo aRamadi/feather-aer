@@ -178,8 +178,8 @@ final class InstallLogs: ObservableObject {
 		_store()
 	}
 	
-	func add(_ text: String, to id: UUID?) {
-		_change(id) { $0.add(text) }
+	func add(_ text: String, level: InstallLog.Level? = nil, to id: UUID?) {
+		_change(id) { $0.add(text, level: level) }
 	}
 	
 	/// Several at once, from when they happened.

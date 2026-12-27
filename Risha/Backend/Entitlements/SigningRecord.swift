@@ -56,6 +56,30 @@ struct SigningRecord: Codable, Identifiable, Equatable {
 			|| isFrom(certificateID: other.certificateID, name: other.certificate)
 	}
 	
+	/// How to sign an app's next version. Unlike a name, which another app could have too, the
+	/// identifier has to match.
+	/// - Parameters:
+	///   - all: Newest first.
+	///   - signedIdentifier: What the copy that's being updated was signed as, if it's known.
+	static func best(
+		in all: [SigningRecord],
+		identifiers: [String],
+		signedIdentifier: String?,
+		isAppleTV: Bool,
+		certificateID: String?,
+		certificate: String?
+	) -> SigningRecord? {
+		func score(_ record: SigningRecord) -> Int {
+			(signedIdentifier != nil && record.signedIdentifier == signedIdentifier ? 2 : 0)
+				+ (record.isFrom(certificateID: certificateID, name: certificate) ? 1 : 0)
+		}
+		let fitting = all.filter { record in
+			record.isAppleTV == isAppleTV && identifiers.contains { $0 == record.appIdentifier || $0 == record.signedIdentifier }
+		}
+		guard let best = fitting.map(score).max() else { return nil }
+		return fitting.first { score($0) == best }
+	}
+	
 	/// Those of each certificate together, in the order they come in.
 	static func grouped(_ all: [SigningRecord]) -> [[SigningRecord]] {
 		all.reduce(into: []) { groups, record in
@@ -160,6 +184,7 @@ final class SigningHistory: ObservableObject {
 	}
 	
 	private func _store() {
+		SavedSetup.keep(only: Set(all.map(\.id)))
 		UserDefaults.standard.set(try? JSONEncoder().encode(all), forKey: Self._key)
 	}
 }

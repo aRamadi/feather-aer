@@ -31,6 +31,7 @@ struct FeatherApp: App {
 			VStack {
 				DownloadHeaderView(downloadManager: downloadManager)
 					.transition(.move(edge: .top).combined(with: .opacity))
+				UpdatePillsView()
 				InstallPillsView(manager: installManager)
 				if let problem = storage.problem {
 					LibraryProblemView(problem: problem)
@@ -109,15 +110,28 @@ struct FeatherApp: App {
 					return
 				}
 				
-				FR.handleCertificateFiles(
-					p12URL: p12URL,
-					provisionURL: provisionURL,
-					p12Password: password
-				) { error in
-					if let error = error {
-						UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
-					} else {
-						generator.notificationOccurred(.success)
+				let profile = CertificateReader(provisionURL).decoded
+				Task { @MainActor in
+					guard await UIAlertController.confirm(
+						title: .localized("Add This Certificate?"),
+						message: .localized("A link wants to add it to Risha. Only continue if you expected this.")
+							+ "\n\n" + [profile?.Name, profile?.TeamName].compactMap { $0 }.joined(separator: "\n"),
+						action: .localized("Add")
+					) else {
+						try? FileManager.default.removeItem(at: p12URL)
+						try? FileManager.default.removeItem(at: provisionURL)
+						return
+					}
+					FR.handleCertificateFiles(
+						p12URL: p12URL,
+						provisionURL: provisionURL,
+						p12Password: password
+					) { error in
+						if let error = error {
+							UIAlertController.showAlertWithOk(title: .localized("Error"), message: error.localizedDescription)
+						} else {
+							generator.notificationOccurred(.success)
+						}
 					}
 				}
 				
@@ -142,7 +156,14 @@ struct FeatherApp: App {
 			}
 			/// feather://source/<url>
 			if let fullPath = url.validatedScheme(after: "/source/") {
-				FR.handleSource(fullPath) { }
+				Task { @MainActor in
+					guard await UIAlertController.confirm(
+						title: .localized("Add This Source?"),
+						message: .localized("A link wants to add it to Risha. Only add sources you trust.") + "\n\n\(fullPath)",
+						action: .localized("Add")
+					) else { return }
+					FR.handleSource(fullPath) { }
+				}
 			}
 			/// feather://install/<url.ipa>
 			if

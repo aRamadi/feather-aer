@@ -43,6 +43,7 @@ final class InstallTask: ObservableObject, Identifiable {
 	private var _status: AnyCancellable?
 	private var _watching: Task<Void, Never>?
 	private var _loggedStatus: String?
+	private var _hasExplained = false
 	private weak var _webview: SFSafariViewController?
 	
 	init(app: AppInfoPresentable, isSharing: Bool, appleTV: AppleTVRecord? = nil) {
@@ -245,7 +246,9 @@ final class InstallTask: ObservableObject, Identifiable {
 			_loggedStatus = label
 			switch status {
 			case .completed: InstallLogs.shared.finish(.installed, "Installed", id: logID)
-			case .broken(let error): InstallLogs.shared.finish(.failed, "Error: \(error)", id: logID)
+			case .broken(let error):
+				InstallLogs.shared.finish(.failed, "Error: \(error)", id: logID)
+				_explain("\(error)")
 			default: _log("\(label)…")
 			}
 		}
@@ -332,6 +335,12 @@ final class InstallTask: ObservableObject, Identifiable {
 	// MARK: Log
 	private func _log(_ text: String) {
 		InstallLogs.shared.add(text, to: logID)
+	}
+	
+	private func _explain(_ error: String) {
+		guard !_hasExplained, let problem = InstallProblem(error: error) else { return }
+		_hasExplained = true
+		InstallLogs.shared.add("\(problem.title). \(problem.advice(isAppleTV: appleTV != nil))", level: .warning, to: logID)
 	}
 	
 	private func _startLog() {
@@ -448,12 +457,14 @@ final class InstallTask: ObservableObject, Identifiable {
 	// MARK: End
 	private func _fail(_ message: String) {
 		InstallLogs.shared.finish(.failed, "Error: \(message)", id: logID)
+		_explain(message)
 		viewModel.status = .broken(ServerInstallerError(description: message))
 		InstallManager.shared.statusChanged(of: self)
 		
+		let problem = InstallProblem(error: message)
 		UIAlertController.showAlertWithOk(
-			title: name,
-			message: message,
+			title: problem.map { "\(name): \($0.title)" } ?? name,
+			message: problem.map { $0.advice(isAppleTV: appleTV != nil) + "\n\n" + message } ?? message,
 			action: { [weak self] in
 				if self?._isIdevice == true {
 					HeartbeatManager.shared.start(true)

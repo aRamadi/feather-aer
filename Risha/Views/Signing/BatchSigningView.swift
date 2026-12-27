@@ -18,6 +18,7 @@ struct BatchSigningView: View {
 	@State private var _certificate: String
 	@State private var _appleTVCertificate: String
 	@State private var _isLikeLastTime = true
+	@State private var _isChecking = false
 	/// What each app will be called once signed, by its place in the library.
 	@State private var _identifiers: [String: String] = [:]
 	/// The log of each app that was signed here, by its place in the library.
@@ -243,6 +244,17 @@ extension BatchSigningView {
 	}
 	
 	private func _start() async {
+		guard !_isChecking else { return }
+		_isChecking = true
+		var found: [(name: String, issues: [AppCheck.Issue])] = []
+		for item in _signer.left {
+			guard let app = _apps[item.id] else { continue }
+			found.append((item.name, await AppCheck.issues(with: app, options: _optionsManager.options, certificate: _certificate(for: app))))
+		}
+		let isConfirmed = await AppCheck.confirm(found)
+		_isChecking = false
+		guard isConfirmed else { return }
+		
 		await _signer.run { id, progress, notice in
 			guard let app = _apps[id] else { return }
 			let certificate = _certificate(for: app)

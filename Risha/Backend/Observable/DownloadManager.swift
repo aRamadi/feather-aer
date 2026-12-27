@@ -28,6 +28,10 @@ class Download: Identifiable, @unchecked Sendable {
 	let fileName: String
 	let onlyArchiving: Bool
 	var sourceProvenance: SourceAppProvenance?
+	/// Where it is in the library, once it's there.
+	var importedID: String?
+	/// Called once with that, or with what went wrong. Only used on the main thread.
+	var onFinish: [(Result<String, Error>) -> Void] = []
 	
 	init(
 		id: String,
@@ -124,9 +128,13 @@ class DownloadManager: NSObject, ObservableObject {
 	}
 	
 	/// Also lets iOS pause Risha again, if nothing else is going on.
-	private func _remove(_ download: Download, success: Bool) {
+	private func _remove(_ download: Download, success: Bool, error: Error? = nil) {
 		guard let index = getDownloadIndex(by: download.id) else { return }
 		downloads.remove(at: index)
+		
+		let actions = download.onFinish
+		download.onFinish = []
+		actions.forEach { $0(error == nil && success ? download.importedID.map { .success($0) } ?? .failure(CancellationError()) : .failure(error ?? CancellationError())) }
 		
 		#if !targetEnvironment(macCatalyst)
 		_updateBackgroundAudioState()
@@ -168,7 +176,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			}
 			
 			DispatchQueue.main.async {
-				self._remove(dl, success: err == nil)
+				self._remove(dl, success: err == nil, error: err)
 			}
 		}
 	}
@@ -194,7 +202,7 @@ extension DownloadManager: URLSessionDownloadDelegate {
 			handlePackageFile(url: destinationURL, dl: download, temporaryFolder: folder)
 		} catch {
 			Logger.misc.error("Error handling downloaded file: \(error.localizedDescription)")
-			_remove(download, success: false)
+			_remove(download, success: false, error: error)
 		}
 	}
 	
@@ -218,13 +226,13 @@ extension DownloadManager: URLSessionDownloadDelegate {
 	
 	func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
 		guard
-			let _ = error,
+			let error,
 			let downloadTask = task as? URLSessionDownloadTask,
 			let download = getDownloadTask(by: downloadTask)
 		else {
 			return
 		}
 		
-		_remove(download, success: false)
+		_remove(download, success: false, error: error)
 	}
 }

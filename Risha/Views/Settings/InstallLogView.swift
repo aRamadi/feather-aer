@@ -37,6 +37,11 @@ struct InstallLogsView: View {
 					footer: .localized("What happened the last 40 times you signed an app, with its tweaks.")
 				)
 			case .installing:
+				Section {
+					NavigationLink(destination: InstallHelpView()) {
+						Label(.localized("If iOS Shows an Error"), systemImage: "questionmark.circle")
+					}
+				}
 				InstallLogsSection(
 					logs: .shared,
 					none: .localized("Apps you install are listed here."),
@@ -170,6 +175,11 @@ struct InstallLogList: View {
 			Button(_hasCopied ? .localized("Copied") : .localized("Copy Log"), systemImage: _hasCopied ? "checkmark" : "doc.on.doc") {
 				UIPasteboard.general.string = log.text
 				_hasCopied = true
+			}
+			if log.isSigning != true, !log.isAppleTV {
+				NavigationLink(destination: InstallHelpView()) {
+					Label(.localized("If iOS Shows an Error"), systemImage: "questionmark.circle")
+				}
 			}
 		} footer: {
 			Text(log.isSigning == true

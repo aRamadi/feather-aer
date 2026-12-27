@@ -230,6 +230,17 @@ enum FR {
 	}
 	
 	static func exportCertificateAndOpenUrl(using template: String) {
+		// An app has a scheme of its own. On the web, it'd be sent to whoever made the link.
+		guard let scheme = LinkTarget.scheme(of: template) else {
+			DispatchQueue.main.async {
+				UIAlertController.showAlertWithOk(
+					title: .localized("Export Certificate"),
+					message: .localized("Risha didn't send your certificate, as the link asked for it to go to a website instead of an app.")
+				)
+			}
+			return
+		}
+		
 		// Helper that performs the export for a given certificate
 		func performExport(for certificate: CertificatePair) {
 			guard
@@ -283,7 +294,8 @@ enum FR {
 			
 			UIAlertController.showAlertWithCancel(
 				title: .localized("Export Certificate"),
-				message: .localized("Do you want to export your certificate to an external app? That app will be able to sign apps using your certificate."),
+				message: .localized("Do you want to export your certificate to an external app? That app will be able to sign apps using your certificate.")
+					+ "\n\n" + .localized("It goes to the app that opens %@ links.", arguments: "\(scheme)://"),
 				style: .alert,
 				actions: selectionActions
 			)

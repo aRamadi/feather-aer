@@ -2,6 +2,11 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.2.0
+
+- Feather AER is now called Quill. It installs over the copy you have, and keeps your apps, certificates and settings.
+- Quill has its own project page, github.com/aRamadi/quill. Sources you've already added keep working.
+
 ## 3.1.0
 
 - Signing log: see each step live while an app is signed, with warnings and errors in color. It covers every tweak: what was in it, where it was added, and why if it couldn't be.

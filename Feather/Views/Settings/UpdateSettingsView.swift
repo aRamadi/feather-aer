@@ -45,7 +45,7 @@ struct UpdateSettingsView: View {
 extension UpdateSettingsView {
 	@ViewBuilder
 	private func _feather() -> some View {
-		NBSection("Feather") {
+		NBSection("Quill") {
 			LabeledContent(.localized("Installed"), value: _updater.current)
 			
 			if let release = _updater.newest {
@@ -126,7 +126,7 @@ extension UpdateSettingsView {
 	@ViewBuilder
 	private func _options() -> some View {
 		Section {
-			Toggle(.localized("Check When Feather Opens"), isOn: $_checksFeather)
+			Toggle(.localized("Check When Quill Opens"), isOn: $_checksFeather)
 			if _certificates.count > 1 {
 				Picker(.localized("Certificate"), selection: $_certificate) {
 					Text(.localized("Automatic")).tag("")
@@ -137,7 +137,7 @@ extension UpdateSettingsView {
 			}
 		} footer: {
 			Text(_certificates.isEmpty
-				? .localized("None of your certificates can update this copy of Feather. Import the one it was signed with.")
+				? .localized("None of your certificates can update this copy of Quill. Import the one it was signed with.")
 				: .localized("A new version is marked on the Settings tab. Nothing is installed until you tap Update."))
 		}
 	}
@@ -145,7 +145,7 @@ extension UpdateSettingsView {
 	@ViewBuilder
 	private func _library() -> some View {
 		NBSection(.localized("Apps")) {
-			Toggle(.localized("Check When Feather Opens"), isOn: $_checksApps)
+			Toggle(.localized("Check When Quill Opens"), isOn: $_checksApps)
 			Button(.localized("Show App Updates"), systemImage: "square.grid.2x2") { _isAppsPresenting = true }
 		} footer: {
 			Text(.localized("Loads your sources to find newer versions of the apps in your Library."))

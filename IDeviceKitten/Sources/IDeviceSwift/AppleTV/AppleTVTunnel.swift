@@ -42,7 +42,7 @@ final class AppleTVTunnel {
 				return
 			} catch {
 				if isUnknown {
-					throw AppleTVError("\(record.name) no longer recognises this device. Forget it in Feather, then pair it again.")
+					throw AppleTVError("\(record.name) no longer recognises this device. Forget it in Quill, then pair it again.")
 				}
 				lastError = error
 			}

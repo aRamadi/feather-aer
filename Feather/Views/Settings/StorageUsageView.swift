@@ -306,7 +306,7 @@ private struct StorageArchivesView: View {
 					}
 				}
 			} footer: {
-				Text(.localized("Files Feather made when you exported or shared an app. Swipe left to delete one."))
+				Text(.localized("Files Quill made when you exported or shared an app. Swipe left to delete one."))
 			}
 		}
 		.onAppear(perform: _load)

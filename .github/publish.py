@@ -21,6 +21,9 @@ REPO = os.environ["GITHUB_REPOSITORY"]
 SITE = f"https://github.com/{REPO}"
 # Not "v", which the original Feather's tags start with.
 PREFIX = "aer-"
+IPA = "Quill.ipa"
+# What it was called before.
+OLD_IPA = "Feather.ipa"
 SOURCE = "app-repo.json"
 
 
@@ -50,12 +53,12 @@ def read_changes(version):
 def make_source(info, size, changes, releases):
     version = info["CFBundleShortVersionString"]
 
-    def entry(version, date, size, changes):
+    def entry(version, date, size, changes, name=IPA):
         return {
             "version": version,
             "date": date,
             "localizedDescription": changes,
-            "downloadURL": f"{SITE}/releases/download/{PREFIX}{version}/Feather.ipa",
+            "downloadURL": f"{SITE}/releases/download/{PREFIX}{version}/{name}",
             "size": size,
             "minOSVersion": info["MinimumOSVersion"],
         }
@@ -64,23 +67,23 @@ def make_source(info, size, changes, releases):
     versions = [entry(version, now, size, changes)]
     for release in releases:
         other = release["tag_name"].removeprefix(PREFIX)
-        ipa = next((a for a in release["assets"] if a["name"] == "Feather.ipa"), None)
+        ipa = next((a for a in release["assets"] if a["name"] in (IPA, OLD_IPA)), None)
         if release["draft"] or not release["tag_name"].startswith(PREFIX) or other == version or not ipa:
             continue
-        versions.append(entry(other, release["published_at"], ipa["size"], release["body"] or ""))
+        versions.append(entry(other, release["published_at"], ipa["size"], release["body"] or "", ipa["name"]))
     versions.sort(key=lambda v: order(v["version"]), reverse=True)
 
     newest = versions[0]
     icon = f"https://raw.githubusercontent.com/{REPO}/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png"
     return {
-        "name": "Feather AER",
+        "name": "Quill",
         "identifier": "aer.feather.source",
-        "subtitle": "Builds of Feather AER",
+        "subtitle": "Builds of Quill",
         "website": SITE,
         "iconURL": icon,
         "tintColor": "848ef9",
         "apps": [{
-            "name": "Feather AER",
+            "name": "Quill",
             "bundleIdentifier": info["CFBundleIdentifier"],
             "developerName": REPO.split("/")[0],
             "subtitle": "On-device signing application",
@@ -121,7 +124,7 @@ def main():
         return
 
     commit = os.environ["GITHUB_SHA"]
-    title = f"Feather {version} - AER"
+    title = f"Quill {version}"
     is_newest = source["apps"][0]["version"] == version
 
     # A version that's built again replaces the one before it.

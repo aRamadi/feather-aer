@@ -21,14 +21,14 @@ extension AboutView {
 // MARK: - View
 struct AboutView: View {
 	@State private var _credits: [CreditsModel] = [
-		.init(name: "aRamadi", desc: "Feather-AER Developer", github: "aRamadi"),
+		.init(name: "aRamadi", desc: "Quill Developer", github: "aRamadi"),
 		.init(name: "C", desc: "Feather - Original Project", github: "claration"),
 		.init(name: "Asami", desc: "Developer", github: "Nyasami"),
 		.init(name: "Lakhan Lothiyi", desc: "AltStore Repositories", github: "llsc12"),
 	]
 	
-	private let _sourceURL = "https://github.com/aRamadi/feather-aer"
-	private let _licenseURL = "https://github.com/aRamadi/feather-aer/blob/main/LICENSE"
+	private let _sourceURL = "https://github.com/aRamadi/quill"
+	private let _licenseURL = "https://github.com/aRamadi/quill/blob/main/LICENSE"
 	private let _originalURL = "https://github.com/claration/feather"
 	
 	// MARK: Body
@@ -38,14 +38,14 @@ struct AboutView: View {
 				VStack {
 					FRAppIconView(size: 72)
 					
-					Text(Bundle.main.exec)
+					Text(Bundle.main.name)
 						.font(.largeTitle)
 						.bold()
 						.foregroundStyle(Color.accentColor)
 					
 					HStack(spacing: 4) {
 						Text(.localized("Version"))
-						Text(verbatim: "\(Bundle.main.version) - AER")
+						Text(verbatim: "\(Bundle.main.version)")
 					}
 					.font(.footnote)
 					.foregroundStyle(.secondary)
@@ -66,11 +66,11 @@ struct AboutView: View {
 				_link(.localized("License (GPL-3.0)"), systemImage: "doc.text", url: _licenseURL)
 				_link(.localized("Based on Feather"), systemImage: "arrow.triangle.branch", url: _originalURL)
 			} footer: {
-				Text(.localized("Feather-AER is free software under the GPL-3.0 license, derived from Feather by claration. Fix File Picker is based on RyukSign by Ryuk."))
+				Text(.localized("Quill is free software under the GPL-3.0 license, derived from Feather by claration. Fix File Picker is based on RyukSign by Ryuk."))
 			}
 			
 			NBSection(.localized("About This Project")) {
-				Text(.localized("Feather-AER is a personal project, developed with AI assistance (\"vibe coded\") for the maintainer's own use. It's shared as is, without warranty, and isn't affiliated with the original Feather project."))
+				Text(.localized("Quill is a personal project, developed with AI assistance (\"vibe coded\") for the maintainer's own use. It's shared as is, without warranty, and isn't affiliated with the original Feather project."))
 					.font(.footnote)
 					.foregroundStyle(.secondary)
 			}

@@ -59,7 +59,7 @@ public final class AppleTVBrowser: NSObject, ObservableObject {
 				return service
 			}
 			if browser.isDenied {
-				throw AppleTVError("Feather isn't allowed to use the local network. Turn it on in Settings > Privacy & Security > Local Network, then try again.")
+				throw AppleTVError("Quill isn't allowed to use the local network. Turn it on in Settings > Privacy & Security > Local Network, then try again.")
 			}
 			try await Task.sleep(nanoseconds: 200_000_000)
 		}

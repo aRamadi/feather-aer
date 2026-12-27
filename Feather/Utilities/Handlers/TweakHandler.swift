@@ -44,7 +44,7 @@ class TweakHandler {
 				self._urls.insert(ellekitURL, at: 0)
 				log("Adding ElleKit, which most tweaks need", .step)
 			} else {
-				log("ElleKit is missing from Feather, so tweaks that need it won't work", .warning)
+				log("ElleKit is missing from Quill, so tweaks that need it won't work", .warning)
 			}
 			
 			try _fileManager.createDirectoryIfNeeded(at: _app.appendingPathComponent("Frameworks"))
@@ -133,7 +133,7 @@ class TweakHandler {
 				try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
 				log("Added \(url.lastPathComponent)", .detail)
 			default:
-				log("Skipped \(url.lastPathComponent), which isn't something Feather can add", .warning)
+				log("Skipped \(url.lastPathComponent), which isn't something Quill can add", .warning)
 			}
 		}
 	}
@@ -471,7 +471,7 @@ enum TweakError: LocalizedError, Equatable {
 			return .localized("The app wasn't signed, because this tweak couldn't be added to it:") + " \(name)\n\n"
 				+ .localized("The app may not have room for more tweaks. Remove some, or sign it without this one.")
 		case .empty(let name):
-			return .localized("The app wasn't signed, because there's nothing in this file that Feather can add:") + " \(name)"
+			return .localized("The app wasn't signed, because there's nothing in this file that Quill can add:") + " \(name)"
 		case .unsupported(let name):
 			return .localized("The app wasn't signed, because this isn't a .dylib or .deb file:") + " \(name)"
 		}

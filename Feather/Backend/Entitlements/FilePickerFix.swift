@@ -24,7 +24,7 @@ enum FilePickerFix {
 		var errorDescription: String? {
 			switch self {
 			case .missingLibrary:
-				"The library for Fix File Picker is missing from Feather."
+				"The library for Fix File Picker is missing from Quill."
 			case .notAdded(let name):
 				"Fix File Picker couldn't be added to \(name), which may not have room for it. Turn it off to sign the app."
 			}

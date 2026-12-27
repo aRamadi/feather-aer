@@ -181,7 +181,7 @@ class ServerInstaller: Identifiable, ObservableObject {
 		}
 		
 		guard try Self.isLocalCertificateTrusted() else {
-			throw ServerInstallerError(description: .localized("The local certificate isn't trusted yet. Go to Settings > Installation in Feather and follow the steps under Install Local Certificate."))
+			throw ServerInstallerError(description: .localized("The local certificate isn't trusted yet. Go to Settings > Installation in Quill and follow the steps under Install Local Certificate."))
 		}
 	}
 	

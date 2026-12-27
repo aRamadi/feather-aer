@@ -79,7 +79,7 @@ struct AppleTVView: View {
 						UIApplication.open(URL(string: UIApplication.openSettingsURLString)!)
 					}
 				} footer: {
-					Text(.localized("Feather can't look for Apple TVs until you turn on Local Network for it in Settings."))
+					Text(.localized("Quill can't look for Apple TVs until you turn on Local Network for it in Settings."))
 				}
 			}
 			

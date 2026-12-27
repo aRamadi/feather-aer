@@ -70,7 +70,7 @@ struct ServerView: View {
 						}
 					}
 				} footer: {
-					Text(.localized("1. Tap Install Local Certificate and allow the download in Safari.\n2. In the Settings app, open Profile Downloaded and install it.\n3. Go to General > About > Certificate Trust Settings and turn on Feather Local Root CA.\n\nIt's made on this device, and can only be used for localhost addresses."))
+					Text(.localized("1. Tap Install Local Certificate and allow the download in Safari.\n2. In the Settings app, open Profile Downloaded and install it.\n3. Go to General > About > Certificate Trust Settings and turn on Quill Local Root CA. It's called Feather Local Root CA if you installed it before Feather AER became Quill.\n\nIt's made on this device, and can only be used for localhost addresses."))
 				}
 			}
 		}

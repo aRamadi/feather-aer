@@ -37,6 +37,12 @@ int zsign(
 	void(^completionHandler)(BOOL success)
 );
 
+/// Gives what's printed during `body` to `handler`. Only what this thread prints.
+void ZsignWithLog(
+	void(NS_NOESCAPE ^handler)(BOOL isError, NSString *message),
+	void(NS_NOESCAPE ^body)(void)
+);
+
 int checkCert(
 	NSString *prov,
 	NSString *key,

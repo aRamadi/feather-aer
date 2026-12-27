@@ -5,15 +5,21 @@
 
 import Foundation
 
-/// What happened during one install.
+/// What happened while an app was installed, or signed.
 struct InstallLog: Codable, Identifiable, Equatable {
 	struct Line: Codable, Equatable {
 		var date: Date
 		var text: String
+		/// `nil` in logs from before there were any.
+		var level: Level?
+	}
+	
+	enum Level: String, Codable {
+		case step, detail, success, warning, error
 	}
 	
 	enum Outcome: String, Codable {
-		case installed, failed, stopped
+		case installed, signed, failed, stopped
 	}
 	
 	static let lineLimit = 500
@@ -29,26 +35,32 @@ struct InstallLog: Codable, Identifiable, Equatable {
 	var lines: [Line] = []
 	/// `nil` while it's going, or if Feather closed before the end.
 	var outcome: Outcome?
+	/// Whether it's about signing instead of installing.
+	var isSigning: Bool?
 	
-	mutating func add(_ text: String, at date: Date = Date()) {
+	mutating func add(_ text: String, level: Level? = nil, at date: Date = Date()) {
 		var text = text
 		if let privateName, !privateName.isEmpty {
 			text = text.replacingOccurrences(of: privateName, with: "the Apple TV")
 		}
-		lines.append(Line(date: date, text: text))
+		lines.append(Line(date: date, text: text, level: level))
 		// Keeps the start, which says what's being installed.
-		if lines.count > Self.lineLimit { lines.remove(at: Self.lineLimit / 4) }
+		if lines.count > Self.lineLimit {
+			// What went wrong matters more than the files in between.
+			let old = lines[(Self.lineLimit / 4)...].firstIndex { $0.level == .detail }
+			lines.remove(at: old ?? Self.lineLimit / 4)
+		}
 	}
 	
 	/// The log as text, with how long after the start each step was.
 	var text: String {
 		let header = [
 			"\(name) \(version ?? "") (\(identifier))",
-			"To: \(isAppleTV ? "Apple TV" : "this device")",
+			isSigning == true ? "Signing" : "To: \(isAppleTV ? "Apple TV" : "this device")",
 			"Started: \(date.formatted(.iso8601))",
 			"Result: \(outcome?.rawValue ?? "none")"
 		]
-		return (header + [""] + lines.map { "\(time(of: $0))  \($0.text)" }).joined(separator: "\n")
+		return (header + [""] + lines.map { "\(time(of: $0))  \($0.level == .error && !$0.text.hasPrefix("Error") ? "Error: " : $0.level == .warning ? "Warning: " : "")\($0.text)" }).joined(separator: "\n")
 	}
 	
 	func time(of line: Line) -> String {
@@ -57,8 +69,8 @@ struct InstallLog: Codable, Identifiable, Equatable {
 	}
 	
 	/// Newest first, without the oldest ones.
-	static func adding(_ log: InstallLog, to all: [InstallLog]) -> [InstallLog] {
-		Array(([log] + all).prefix(20))
+	static func adding(_ log: InstallLog, to all: [InstallLog], limit: Int = 20) -> [InstallLog] {
+		Array(([log] + all).prefix(limit))
 	}
 }
 
@@ -110,25 +122,36 @@ struct StallWatch {
 	}
 }
 
-/// The logs of the last installs. Written as they go, so they're there after a crash.
+/// The logs of the last installs, or of the last apps signed. Written as they go, so they're there after a crash.
 @MainActor
 final class InstallLogs: ObservableObject {
 	static let shared = InstallLogs()
+	/// Kept apart, so that signing many apps doesn't push the installs out.
+	static let signing = InstallLogs(
+		file: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("SigningLogs.json"),
+		limit: 40
+	)
 	
 	@Published private(set) var all: [InstallLog] = []
+	/// Those that aren't done, and haven't been since Feather opened.
+	private(set) var running: Set<UUID> = []
+	
+	let limit: Int
 	
 	private let _file: URL
 	private let _queue = DispatchQueue(label: "Feather.installLogs", qos: .utility)
 	
-	init(file: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("InstallLogs.json")) {
+	init(file: URL = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("InstallLogs.json"), limit: Int = 20) {
 		_file = file
+		self.limit = limit
 		if let data = try? Data(contentsOf: file) {
 			all = (try? JSONDecoder().decode([InstallLog].self, from: data)) ?? []
 		}
 	}
 	
 	func start(_ log: InstallLog) {
-		all = InstallLog.adding(log, to: all)
+		running.insert(log.id)
+		all = InstallLog.adding(log, to: all, limit: limit)
 		_store()
 	}
 	
@@ -136,11 +159,19 @@ final class InstallLogs: ObservableObject {
 		_change(id) { $0.add(text) }
 	}
 	
+	/// Several at once, from when they happened.
+	func add(_ lines: [InstallLog.Line], to id: UUID?) {
+		_change(id) { log in
+			lines.forEach { log.add($0.text, level: $0.level, at: $0.date) }
+		}
+	}
+	
 	/// Only the first outcome counts.
 	func finish(_ outcome: InstallLog.Outcome, _ text: String, id: UUID?) {
+		if let id { running.remove(id) }
 		_change(id) {
 			guard $0.outcome == nil else { return }
-			$0.add(text)
+			$0.add(text, level: outcome == .failed ? .error : outcome == .stopped ? .warning : .success)
 			$0.outcome = outcome
 		}
 	}

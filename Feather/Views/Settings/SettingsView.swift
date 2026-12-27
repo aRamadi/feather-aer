@@ -80,7 +80,7 @@ struct SettingsView: View {
 						Label(.localized("Installation"), systemImage: "arrow.down.circle")
 					}
 					NavigationLink(destination: InstallLogsView()) {
-						Label(.localized("Install Log"), systemImage: "list.bullet.rectangle")
+						Label(.localized("Logs"), systemImage: "list.bullet.rectangle")
 					}
 				} footer: {
 					Text(.localized("Configure the apps way of installing, its zip compression levels, and custom modifications to apps."))

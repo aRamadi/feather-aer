@@ -99,6 +99,17 @@ public enum Zsign {
 		}
 		return true
 	}
+	/// Gives what the signer prints during `body` to `handler`.
+	/// - Parameters:
+	///   - handler: Called with a message, and whether it's an error
+	///   - body: What to do meanwhile
+	static public func logging<T>(_ handler: (Bool, String) -> Void, _ body: () -> T) -> T {
+		var result: T!
+		ZsignWithLog({ isError, message in
+			if let message { handler(isError, message) }
+		}, { result = body() })
+		return result
+	}
 	/// Check revokage
 	/// - Parameters:
 	///   - provisionPath: Relative path to a provisioning file (i.e. `samara.mobileprovision`)

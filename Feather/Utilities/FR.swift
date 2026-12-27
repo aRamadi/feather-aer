@@ -79,6 +79,7 @@ enum FR {
 		using options: Options,
 		icon: UIImage?,
 		certificate: CertificatePair?,
+		logID: UUID = UUID(),
 		progress: ((Double) -> Void)? = nil,
 		notice: ((String) -> Void)? = nil,
 		completion: @escaping (Error?) -> Void
@@ -87,6 +88,8 @@ enum FR {
 			let handler = SigningHandler(app: app, options: options)
 			handler.appCertificate = certificate
 			handler.appIcon = icon
+			let log = await _startLog(logID, for: app)
+			handler.log = { log.add($0, $1) }
 			handler.onProgress = { value in
 				DispatchQueue.main.async { progress?(value) }
 			}
@@ -98,6 +101,7 @@ enum FR {
 				let skipped = handler.skippedExtensions
 				let skippedIPhoneDuo = handler.skippedIPhoneDuo
 				await MainActor.run {
+					log.finish(.signed, options.signingOption == .default ? "Signed" : "Done")
 					var notices: [String] = []
 					if !skipped.isEmpty {
 						notices.append(.localized("The app was signed, but the tweaks couldn't be added to these extensions:") + " \(skipped.joined(separator: ", "))")
@@ -113,10 +117,28 @@ enum FR {
 			} catch {
 				try? await handler.clean()
 				await MainActor.run {
+					log.finish(.failed, "Error: \(error.localizedDescription)")
 					completion(error)
 				}
 			}
 		}
+	}
+	
+	@MainActor
+	private static func _startLog(_ id: UUID, for app: AppInfoPresentable) -> SigningLogWriter {
+		let isAppleTV = AppleTVCheck.isAppleTVApp(app)
+		InstallLogs.signing.start(InstallLog(
+			id: id,
+			date: Date(),
+			name: app.name ?? .localized("Unknown"),
+			identifier: app.identifier ?? "",
+			version: app.version,
+			isAppleTV: isAppleTV,
+			isSigning: true
+		))
+		let log = SigningLogWriter(id: id, logs: .signing)
+		log.add("Feather \(Bundle.main.version), iOS \(UIDevice.current.systemVersion)", .detail)
+		return log
 	}
 	
 	static func handleCertificateFiles(

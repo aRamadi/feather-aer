@@ -42,7 +42,7 @@ This fork isn't affiliated with Feather's developers. Please report problems wit
 - **Info.plist editor.** Add, change or remove entries when you sign an app.
 - **Fix File Picker** and **Enable iPhone Duo Support** for apps that need them.
 - **Saved Tweaks** keeps your .dylib and .deb files in Feather, to choose from when you sign an app.
-- **Install Log** shows each step of your last installs, with a button to copy it. Feather also warns you when an install stops making progress.
+- **Logs.** Watch each signing step live, including every tweak and any error. Each app you sign or install keeps its own log, with a button to copy it. Feather also warns you when an install stops making progress.
 - **Unique IDs** sign apps with an ID that starts with your certificate's, so more than one can be installed, and each can use its own shared group.
 - **Add Profile to Extensions** gives widgets, Top Shelf and other extensions the profile some need to find data they share with the app.
 - **Signing progress** is shown as a percentage.

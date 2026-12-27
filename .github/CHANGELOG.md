@@ -2,6 +2,13 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.1.0
+
+- Signing log: see each step live while an app is signed, with warnings and errors in color. It covers every tweak: what was in it, where it was added, and why if it couldn't be.
+- Each app you sign gets its own log. Find them in Settings > Logs, next to the install logs, or with Show Log when signing several apps.
+- If signing fails, you can read the log, go back to the options and try again.
+- An app that couldn't be signed is no longer added to the Library as if it was. Feather now says why, such as a certificate that couldn't be opened.
+
 ## 3.0.0
 
 - Updates, in Settings: check for a new Feather, read what changed, then download, sign and install it with one tap. You can also go back to an older version. Checking when Feather opens is off unless you turn it on.

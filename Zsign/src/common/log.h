@@ -1,5 +1,6 @@
 #pragma once
 #include "common.h"
+#include <functional>
 
 class ZLog
 {
@@ -30,6 +31,10 @@ public:
 	static void Print(int nLevel, const char* szLog);
 	static void PrintV(int nLevel, const char* szFormat, ...);
 	static void SetLogLever(int nLogLevel) { g_nLogLevel = nLogLevel; }
+
+	// Also gets what's printed by this thread. Returns the one from before.
+	typedef std::function<void(bool bError, const char* szLog)> Handler;
+	static Handler SetHandler(Handler fnHandler);
 
 private:
 	static void _Print(const char* szLog, int nColor = 0);

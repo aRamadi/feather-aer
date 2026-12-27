@@ -33,6 +33,8 @@ final class SigningHandler: NSObject {
 	var appCertificate: CertificatePair?
 	/// Called from a background thread with how much is done, from 0 to 1.
 	var onProgress: ((Double) -> Void)?
+	/// Called from a background thread with what happens, for the log.
+	var log: (String, InstallLog.Level) -> Void = { _, _ in }
 	/// Extensions the tweaks couldn't be added to.
 	private(set) var skippedExtensions: [String] = []
 	/// Whether it was left out because the app wouldn't open with it.
@@ -58,6 +60,7 @@ final class SigningHandler: NSObject {
 		try _fileManager.copyItem(at: appUrl, to: movedAppURL)
 		_movedAppPath = movedAppURL
 		Logger.misc.info("[\(self._uuid)] Moved Payload to: \(movedAppURL.path)")
+		log("Copied the app's files", .step)
 		onProgress?(0.05)
 	}
 	
@@ -78,6 +81,7 @@ final class SigningHandler: NSObject {
 			let identifier = _options.appIdentifier,
 			let oldIdentifier = infoDictionary["CFBundleIdentifier"] as? String
 		{
+			if oldIdentifier != identifier { log("Changing the bundle ID from \(oldIdentifier) to \(identifier)", .step) }
 			try await _modifyPluginIdentifiers(old: oldIdentifier, new: identifier, for: movedAppPath)
 		}
 		
@@ -86,6 +90,7 @@ final class SigningHandler: NSObject {
 		// Apple TV icons are layered, and not something we can make from a picture.
 		if let icon = appIcon, !AppleTVCheck.isAppleTVApp(infoDictionary) {
 			try await _modifyDict(using: infoDictionary, for: icon, to: movedAppPath)
+			log("Changed the icon", .step)
 		}
 		
 		if let name = _options.appName {
@@ -118,19 +123,24 @@ final class SigningHandler: NSObject {
 		
 		// Apple TV has no files to pick.
 		if _options.fixFilePicker, !AppleTVCheck.isAppleTVApp(infoDictionary) {
-			skippedExtensions += try FilePickerFix.add(
+			let skipped = try FilePickerFix.add(
 				to: movedAppPath,
 				library: Bundle.main.url(forResource: "FilePickerFix-ios", withExtension: "z"),
 				includingExtensions: _options.injectIntoExtensions
-			).filter { !skippedExtensions.contains($0) }
+			)
+			log("Added Fix File Picker", .step)
+			skipped.forEach { log("Fix File Picker couldn't be added to \($0)", .warning) }
+			skippedExtensions += skipped.filter { !skippedExtensions.contains($0) }
 		}
 		
 		// iOS "26" (19) needs special treatment
 		try await _locateMachosAndFixupArm64eSlice(for: movedAppPath)
 		
 		if let edited = _options.appEntitlementsFile {
+			log("Using the edited entitlements", .step)
 			try _fitEntitlements(edited)
 		} else if _options.mergeEntitlements {
+			log("Merging the app's entitlements with the certificate's", .step)
 			try await _mergeEntitlements(for: movedAppPath, with: _options)
 		}
 		
@@ -148,6 +158,10 @@ final class SigningHandler: NSObject {
 			}
 			
 			let entitlements = try _entitlements(with: appCertificate).values
+			for (name, key) in [("Shared groups", SharedGroups.key), ("Keychain groups", SigningRecord.keychainKey)] {
+				let groups = entitlements[key] as? [String] ?? []
+				log("\(name): \(groups.isEmpty ? "none" : groups.joined(separator: ", "))", .detail)
+			}
 			_record = SigningRecord(
 				date: Date(),
 				appIdentifier: _app.identifier,
@@ -166,27 +180,34 @@ final class SigningHandler: NSObject {
 		onProgress?(0.1)
 		let handler = ZsignHandler(appUrl: movedAppPath, options: _options, cert: appCertificate)
 		handler.onProgress = { [onProgress] in onProgress?(0.1 + $0 * 0.88) }
+		handler.log = log
 		try await handler.disinject()
 		
 		if
 			_options.signingOption == .default,
 			appCertificate != nil
 		{
+			if let expiration = appCertificate?.expiration {
+				let date = expiration.formatted(.iso8601.year().month().day())
+				log(expiration < Date() ? "The certificate expired on \(date)" : "Signing with a certificate that expires on \(date)", expiration < Date() ? .warning : .step)
+			}
 			try await handler.sign()
 //		} else if _options.signingOption == .adhoc {
 //			try await handler.adhocSign()
 		} else if _options.signingOption == .onlyModify {
-			//
+			log("Not signing it, only changing it", .step)
 		} else {
 			throw SigningFileHandlerError.missingCertifcate
 		}
 		
-		try await self.move()
-		try await self.addToDatabase()
-		
+		// It wouldn't open, so it doesn't belong in the library.
 		if let error = handler.hadError {
 			throw error
 		}
+		
+		try await self.move()
+		try await self.addToDatabase()
+		log("Added it to the Library", .step)
 		if let _record {
 			await MainActor.run { SigningHistory.shared.add([_record]) }
 		}
@@ -262,7 +283,10 @@ final class SigningHandler: NSObject {
 extension SigningHandler {
 	private func _modifyDict(using infoDictionary: NSMutableDictionary, with options: Options, to app: URL) async throws {
 		let plan = InfoPlistPlan(options: options, isAppleTV: AppleTVCheck.isAppleTVApp(infoDictionary))
-		infoDictionary.setDictionary(plan.applied(to: infoDictionary as? [String: Any] ?? [:]))
+		let before = infoDictionary as? [String: Any] ?? [:]
+		let after = plan.applied(to: before)
+		InfoPlistPlan.changes(from: before, to: after).forEach { log("Info.plist: \($0)", .detail) }
+		infoDictionary.setDictionary(after)
 		try infoDictionary.write(to: app.appendingPathComponent("Info.plist"))
 	}
 	
@@ -421,24 +445,25 @@ extension SigningHandler {
 	}
 	
 	private func _removeFiles(for app: URL, from appendingComponent: [String]) async throws {
-		let filesToRemove = appendingComponent.map {
-			app.appendingPathComponent($0)
-		}
-		
-		for url in filesToRemove {
+		for name in appendingComponent {
+			let url = app.appendingPathComponent(name)
+			let exists = _fileManager.fileExists(atPath: url.path)
 			try _fileManager.removeFileIfNeeded(at: url)
+			log(exists ? "Removed \(name)" : "\(name) wasn't there to remove", exists ? .step : .warning)
 		}
 	}
 	
 	private func _inject(for app: URL, with options: Options) async throws {
 		let handler = TweakHandler(app: app, options: options)
+		handler.log = log
 		try await handler.getInputFiles()
 		skippedExtensions = handler.skippedExtensions
 	}
 	
 	private func _locateMachosAndChangeToSDK26(for app: URL) async throws {
 		if let url = Bundle(url: app)?.executableURL {
-			LCPatchMachOForSDK26(app.appendingPathComponent(url.relativePath).relativePath)
+			let result = LCPatchMachOForSDK26(app.appendingPathComponent(url.relativePath).relativePath) ?? ""
+			_logPatch("Liquid Glass", result)
 		}
 	}
 	
@@ -446,10 +471,15 @@ extension SigningHandler {
 	private func _supportIPhoneDuo(for app: URL, info: NSDictionary) {
 		guard info["UIApplicationSceneManifest"] is [String: Any], let url = Bundle(url: app)?.executableURL else {
 			skippedIPhoneDuo = true
+			log("Left out iPhone Duo support, as iOS wouldn't open this app with it", .warning)
 			return
 		}
 		let result = LCPatchMachOForIPhoneDuo(url.path) ?? ""
-		Logger.signing.info("[\(self._uuid)] iPhone Duo: \(result)")
+		_logPatch("iPhone Duo", result)
+	}
+	
+	private func _logPatch(_ name: String, _ result: String) {
+		result.split(whereSeparator: \.isNewline).forEach { log("\(name): \($0)", .detail) }
 	}
 	
 	private func _locateCodeSignatureDirectories(for app: URL) async throws -> [URL] {
@@ -524,6 +554,7 @@ extension SigningHandler {
 		
 		_sharedGroup = groups.first
 		_allowedGroups = allowed
+		log("Added Fix Shared App Data, using \(groups.joined(separator: ", "))", .step)
 		file.values[SharedGroups.key] = groups
 		try _use(file)
 	}
@@ -545,6 +576,7 @@ extension SigningHandler {
 		guard EntitlementsFile(certificate: certificate)?.allows(groups, for: key) == true else {
 			throw KeychainSeparation.Failure.notAllowed
 		}
+		log("Gave it a keychain of its own", .step)
 		file.values[key] = groups
 		try _use(file)
 	}
@@ -689,7 +721,8 @@ enum SigningFileHandlerError: Error, LocalizedError {
 	case infoPlistNotFound
 	case missingCertifcate
 	case disinjectFailed
-	case signFailed
+	/// With why, if the signer said so.
+	case signFailed(String?)
 	
 	var errorDescription: String? {
 		switch self {
@@ -697,7 +730,7 @@ enum SigningFileHandlerError: Error, LocalizedError {
 		case .infoPlistNotFound: "Unable to locate info.plist path."
 		case .missingCertifcate: "No certificate was specified."
 		case .disinjectFailed: "Removing mach-O load paths failed."
-		case .signFailed: "Signing failed."
+		case .signFailed(let reason): ["Signing failed.", reason].compactMap { $0 }.joined(separator: " ")
 		}
 	}
 }

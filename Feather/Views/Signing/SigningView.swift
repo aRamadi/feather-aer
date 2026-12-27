@@ -22,6 +22,8 @@ struct SigningView: View {
 	@State private var _isImagePickerPresenting = false
 	@State private var _isSigning = false
 	@State private var _signingProgress = 0.0
+	/// The log on screen, in front of the options.
+	@State private var _logID: UUID?
 	@State private var _selectedPhoto: PhotosPickerItem? = nil
 	@State var appIcon: UIImage?
 	@State private var _extensions: [AppExtension] = []
@@ -107,6 +109,14 @@ struct SigningView: View {
 					.frame(height: 30)
 					.listRowBackground(EmptyView())
 			}
+			.disabled(_isSigning)
+			.overlay {
+				if let _logID {
+					InstallLogList(id: _logID, logs: .signing, bottom: 90)
+						.background(Color(uiColor: .systemGroupedBackground).ignoresSafeArea())
+						.transition(.opacity)
+				}
+			}
 			.overlay {
 				VStack(spacing: 0) {
 					Spacer()
@@ -117,6 +127,14 @@ struct SigningView: View {
 							Group {
 								if _isSigning {
 									_progressBar()
+								} else if _logID != nil {
+									Button {
+										_logID = nil
+									} label: {
+										NBSheetButton(title: .localized("Back to Options"), style: .prominent)
+											.padding()
+									}
+									.buttonStyle(.plain)
 								} else {
 									Button {
 										_start()
@@ -144,7 +162,8 @@ struct SigningView: View {
 				NBToolbarButton(
 					.localized("Reset"),
 					style: .text,
-					placement: .topBarTrailing
+					placement: .topBarTrailing,
+					isDisabled: _logID != nil
 				) {
 					_temporaryOptions = OptionsManager.shared.options
 					_optionsBeforeUse = nil
@@ -175,8 +194,8 @@ struct SigningView: View {
 				}
 			}
 			.onChange(of: _temporaryCertificate) { _ in _certificateChanged() }
-			.disabled(_isSigning)
 			.animation(.smooth, value: _isSigning)
+			.animation(.smooth, value: _logID)
 		}
 		.task {
 			await _history.importSignedApps()
@@ -589,6 +608,8 @@ extension SigningView {
 		generator.impactOccurred()
 		_signingProgress = 0
 		_isSigning = true
+		let logID = UUID()
+		_logID = logID
 		if _temporaryOptions.fixSharedGroups {
 			_temporaryOptions.sharedGroup = _sharedGroup(from: _allowedGroups())
 		}
@@ -598,6 +619,7 @@ extension SigningView {
 			using: _temporaryOptions,
 			icon: appIcon,
 			certificate: _selectedCert(),
+			logID: logID,
 			progress: { _signingProgress = max(_signingProgress, $0) },
 			notice: { message in
 				// Once this screen has closed, as it would close along with it.
@@ -610,11 +632,14 @@ extension SigningView {
 				let ok = UIAlertAction(title: .localized("Dismiss"), style: .cancel) { _ in
 					dismiss()
 				}
+				// Then the options can be changed to try again.
+				let showLog = UIAlertAction(title: .localized("Show Log"), style: .default)
+				_isSigning = false
 				
 				UIAlertController.showAlert(
 					title: "Error",
 					message: error.localizedDescription,
-					actions: [ok]
+					actions: [showLog, ok]
 				)
 			} else {
 				if

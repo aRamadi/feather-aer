@@ -242,6 +242,21 @@ int zsign(
 	return bRet ? 0 : -1;
 }
 
+void ZsignWithLog(
+	void(NS_NOESCAPE ^handler)(BOOL isError, NSString *message),
+	void(NS_NOESCAPE ^body)(void)
+) {
+	ZLog::Handler before = ZLog::SetHandler([&handler](bool isError, const char *message) {
+		@autoreleasepool {
+			NSString *text = [NSString stringWithUTF8String:message];
+			if (text) {
+				handler(isError, text);
+			}
+		}
+	});
+	body();
+	ZLog::SetHandler(before);
+}
 
 int checkCert(
 	NSString *prov,

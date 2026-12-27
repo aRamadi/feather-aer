@@ -136,6 +136,21 @@ struct InfoPlistPlan {
 		}
 	}
 	
+	/// What's different, for the log.
+	static func changes(from old: [String: Any], to new: [String: Any]) -> [String] {
+		Set(old.keys).union(new.keys).sorted().compactMap { key in
+			guard !isSame(old[key], new[key]) else { return nil }
+			switch new[key] {
+			case nil: return "removed \(key)"
+			case let text as String where text.count <= 80: return "\(key) is now \(text)"
+			// Before numbers, as `true` is one too.
+			case let number as NSNumber where CFGetTypeID(number) == CFBooleanGetTypeID(): return "\(key) is now \(number.boolValue ? "on" : "off")"
+			case let number as NSNumber: return "\(key) is now \(number)"
+			default: return old[key] == nil ? "added \(key)" : "changed \(key)"
+			}
+		}
+	}
+	
 	/// `isEqual` says that `true` is the same as 1, but iOS may not.
 	static func isSame(_ first: Any?, _ second: Any?) -> Bool {
 		guard let first, let second else { return first == nil && second == nil }

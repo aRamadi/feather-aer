@@ -3,10 +3,22 @@
 
 int ZLog::g_nLogLevel = ZLog::E_INFO;
 
+static thread_local ZLog::Handler t_fnHandler;
+
+ZLog::Handler ZLog::SetHandler(Handler fnHandler)
+{
+	std::swap(t_fnHandler, fnHandler);
+	return fnHandler;
+}
+
 void ZLog::_Print(const char* szLog, int nColor)
 {
 	if (g_nLogLevel <= E_NONE) {
 		return;
+	}
+
+	if (t_fnHandler) {
+		t_fnHandler(12 == nColor, szLog);
 	}
 
 #ifdef _WIN32

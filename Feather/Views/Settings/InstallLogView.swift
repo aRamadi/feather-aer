@@ -7,33 +7,73 @@ import SwiftUI
 import NimbleViews
 
 // MARK: - View
+/// The logs of signing and of installing, each with one for every app.
 struct InstallLogsView: View {
-	@ObservedObject private var _logs = InstallLogs.shared
+	private enum Kind: CaseIterable {
+		case signing, installing
+	}
+	
+	@State private var _kind = Kind.signing
 	
 	// MARK: Body
 	var body: some View {
-		NBList(.localized("Install Log")) {
+		NBList(.localized("Logs")) {
 			Section {
-				if _logs.all.isEmpty {
-					Text(.localized("Apps you install are listed here."))
-						.foregroundStyle(.secondary)
+				Picker(.localized("Logs"), selection: $_kind) {
+					Text(.localized("Signing")).tag(Kind.signing)
+					Text(.localized("Installing")).tag(Kind.installing)
 				}
-				ForEach(_logs.all) { log in
-					NavigationLink {
-						InstallLogView(id: log.id)
-					} label: {
-						_row(log)
+				.pickerStyle(.segmented)
+				.labelsHidden()
+				.listRowInsets(EdgeInsets())
+				.listRowBackground(Color.clear)
+			}
+			
+			switch _kind {
+			case .signing:
+				InstallLogsSection(
+					logs: .signing,
+					none: .localized("Apps you sign are listed here."),
+					footer: .localized("What happened the last 40 times you signed an app, with its tweaks.")
+				)
+			case .installing:
+				InstallLogsSection(
+					logs: .shared,
+					none: .localized("Apps you install are listed here."),
+					footer: .localized("What happened in your last 20 installs.")
+				)
+			}
+		}
+	}
+}
+
+private struct InstallLogsSection: View {
+	@ObservedObject var logs: InstallLogs
+	let none: String
+	let footer: String
+	
+	// MARK: Body
+	var body: some View {
+		Section {
+			if logs.all.isEmpty {
+				Text(verbatim: none)
+					.foregroundStyle(.secondary)
+			}
+			ForEach(logs.all) { log in
+				NavigationLink {
+					InstallLogView(id: log.id, logs: logs)
+				} label: {
+					_row(log)
+				}
+				.swipeActions {
+					Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
+						logs.delete(log)
 					}
-					.swipeActions {
-						Button(.localized("Delete"), systemImage: "trash", role: .destructive) {
-							_logs.delete(log)
-						}
-					}
 				}
-			} footer: {
-				if !_logs.all.isEmpty {
-					Text(.localized("What happened in your last 20 installs."))
-				}
+			}
+		} footer: {
+			if !logs.all.isEmpty {
+				Text(verbatim: footer)
 			}
 		}
 	}
@@ -59,48 +99,92 @@ struct InstallLogsView: View {
 }
 
 // MARK: - View
-/// One install's log. It updates while the install is going.
+/// One app's log. It updates while the app is being signed or installed.
 struct InstallLogView: View {
 	@Environment(\.dismiss) private var dismiss
-	@ObservedObject private var _logs = InstallLogs.shared
-	@State private var _hasCopied = false
 	
 	let id: UUID?
+	var logs: InstallLogs = .shared
 	/// Whether it's in a sheet of its own.
 	var isSheet = false
 	
 	// MARK: Body
 	var body: some View {
-		let log = _logs.all.first { $0.id == id }
+		InstallLogList(id: id, logs: logs)
+			.navigationTitle(logs.all.first { $0.id == id }?.name ?? .localized("Logs"))
+			.navigationBarTitleDisplayMode(.inline)
+			.toolbar {
+				if isSheet {
+					NBToolbarButton(.localized("Done"), style: .text, placement: .topBarTrailing) {
+						dismiss()
+					}
+				}
+			}
+	}
+}
+
+// MARK: - View
+struct InstallLogList: View {
+	@ObservedObject private var _logs: InstallLogs
+	@State private var _hasCopied = false
+	
+	private let _id: UUID?
+	/// Room for what's in front of the end of the list.
+	private let _bottom: CGFloat
+	
+	init(id: UUID?, logs: InstallLogs, bottom: CGFloat = 0) {
+		_id = id
+		_bottom = bottom
+		__logs = ObservedObject(wrappedValue: logs)
+	}
+	
+	// MARK: Body
+	var body: some View {
+		let log = _logs.all.first { $0.id == _id }
 		
-		NBList(log?.name ?? .localized("Install Log"), displayMode: .inline) {
-			if let log {
-				Section {
-					Button(_hasCopied ? .localized("Copied") : .localized("Copy Log"), systemImage: _hasCopied ? "checkmark" : "doc.on.doc") {
-						UIPasteboard.general.string = log.text
-						_hasCopied = true
-					}
-				} footer: {
-					Text(.localized("It has the app's bundle ID and groups, but not your Apple TV's name."))
+		ScrollViewReader { proxy in
+			List {
+				if let log {
+					_content(log)
 				}
-				
-				Section {
-					ForEach(log.lines.indices, id: \.self) { index in
-						_line(log.lines[index], in: log)
-					}
-				} footer: {
-					Text(verbatim: log.outcomeLabel)
+			}
+			.onChange(of: log?.lines.count) { count in
+				_hasCopied = false
+				// Follows along, but leaves a log alone that's being read.
+				if let count, count > 0, _id.map(_logs.running.contains) == true {
+					proxy.scrollTo(count - 1, anchor: .center)
+				}
+			}
+			// What went wrong is at the end.
+			.onChange(of: log?.outcome) { outcome in
+				if outcome == .failed, let log {
+					withAnimation { proxy.scrollTo(log.lines.count - 1, anchor: .center) }
 				}
 			}
 		}
-		.toolbar {
-			if isSheet {
-				NBToolbarButton(.localized("Done"), style: .text, placement: .topBarTrailing) {
-					dismiss()
-				}
+	}
+	
+	@ViewBuilder
+	private func _content(_ log: InstallLog) -> some View {
+		Section {
+			Button(_hasCopied ? .localized("Copied") : .localized("Copy Log"), systemImage: _hasCopied ? "checkmark" : "doc.on.doc") {
+				UIPasteboard.general.string = log.text
+				_hasCopied = true
 			}
+		} footer: {
+			Text(log.isSigning == true
+				 ? .localized("It has the app's bundle ID and groups, but not your certificate's name.")
+				 : .localized("It has the app's bundle ID and groups, but not your Apple TV's name."))
 		}
-		.onChange(of: log?.lines.count) { _ in _hasCopied = false }
+		
+		Section {
+			ForEach(log.lines.indices, id: \.self) { index in
+				_line(log.lines[index], in: log)
+			}
+		} footer: {
+			Text(verbatim: log.outcomeLabel)
+				.padding(.bottom, _bottom)
+		}
 	}
 	
 	@ViewBuilder
@@ -109,9 +193,52 @@ struct InstallLogView: View {
 			Text(verbatim: log.time(of: line))
 				.font(.caption.monospacedDigit())
 				.foregroundStyle(.secondary)
+			if let symbol = line.level?.symbol {
+				Image(systemName: symbol)
+					.font(.caption)
+					.foregroundStyle(line.level?.color ?? .primary)
+					.accessibilityLabel(line.level == .success ? .localized("Done") : line.level == .warning ? .localized("Warning") : .localized("Error"))
+			}
 			Text(verbatim: line.text)
 				.font(.footnote)
+				.foregroundStyle(line.level?.color ?? .primary)
 				.textSelection(.enabled)
+		}
+	}
+}
+
+// MARK: - View
+/// The last thing that happened, for where there's only room for one line.
+struct InstallLogLastLine: View {
+	@ObservedObject var logs: InstallLogs
+	let id: UUID?
+	
+	// MARK: Body
+	var body: some View {
+		Text(verbatim: logs.all.first { $0.id == id }?.lines.last?.text ?? " ")
+			.lineLimit(1)
+			.truncationMode(.middle)
+	}
+}
+
+// MARK: - Labels
+private extension InstallLog.Level {
+	var color: Color {
+		switch self {
+		case .step: .primary
+		case .detail: .secondary
+		case .success: .green
+		case .warning: .orange
+		case .error: .red
+		}
+	}
+	
+	var symbol: String? {
+		switch self {
+		case .step, .detail: nil
+		case .success: "checkmark.circle.fill"
+		case .warning: "exclamationmark.triangle.fill"
+		case .error: "xmark.octagon.fill"
 		}
 	}
 }
@@ -121,9 +248,17 @@ extension InstallLog {
 	var outcomeLabel: String {
 		switch outcome {
 		case .installed: .localized("Installed")
+		case .signed: .localized("Signed")
 		case .failed: .localized("Failed")
 		case .stopped: .localized("Stopped")
-		case nil: InstallManager.shared.installs.contains { $0.logID == id } ? .localized("In Progress") : .localized("Unfinished")
+		case nil: _isGoing ? .localized("In Progress") : .localized("Unfinished")
 		}
+	}
+	
+	@MainActor
+	private var _isGoing: Bool {
+		isSigning == true
+			? InstallLogs.signing.running.contains(id)
+			: InstallManager.shared.installs.contains { $0.logID == id }
 	}
 }

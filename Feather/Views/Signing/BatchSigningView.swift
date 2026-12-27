@@ -20,6 +20,13 @@ struct BatchSigningView: View {
 	@State private var _isLikeLastTime = true
 	/// What each app will be called once signed, by its place in the library.
 	@State private var _identifiers: [String: String] = [:]
+	/// The log of each app that was signed here, by its place in the library.
+	@State private var _logIDs: [String: UUID] = [:]
+	@State private var _shownLog: ShownLog?
+	
+	private struct ShownLog: Identifiable {
+		let id: UUID
+	}
 	
 	@FetchRequest(
 		entity: CertificatePair.entity(),
@@ -71,6 +78,9 @@ struct BatchSigningView: View {
 			.animation(.smooth, value: _signer.isSigning)
 		}
 		.interactiveDismissDisabled(_signer.isSigning)
+		.sheet(item: $_shownLog) { log in
+			NavigationStack { InstallLogView(id: log.id, logs: .signing, isSheet: true) }
+		}
 		.task {
 			await _history.importSignedApps()
 			_refresh()
@@ -135,11 +145,20 @@ extension BatchSigningView {
 							.truncationMode(.middle)
 						_detail(item, isClashing: clashes.contains(item.id))
 							.font(.caption)
+						if let logID = _logIDs[item.id], item.state != .waiting {
+							if case .signing = item.state {
+								InstallLogLastLine(logs: .signing, id: logID)
+									.font(.caption2)
+									.foregroundStyle(.secondary)
+							}
+							Button(.localized("Show Log")) { _shownLog = ShownLog(id: logID) }
+								.font(.caption)
+								.buttonStyle(.borderless)
+						}
 					}
 					Spacer()
 					_status(item.state)
 				}
-				.accessibilityElement(children: .combine)
 			}
 		}
 	}
@@ -229,6 +248,8 @@ extension BatchSigningView {
 			let certificate = _certificate(for: app)
 			var options = SigningSetup.options(for: app, certificate: certificate, usual: _optionsManager.options)
 			let record = _record(for: app)
+			let logID = UUID()
+			_logIDs[id] = nil
 			
 			if _isLikeLastTime, let record {
 				try SigningSetup.use(record, in: &options, certificate: certificate)
@@ -246,12 +267,14 @@ extension BatchSigningView {
 				)
 			}
 			
+			_logIDs[id] = logID
 			try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<Void, Error>) in
 				FR.signPackageFile(
 					app,
 					using: options,
 					icon: nil,
 					certificate: certificate,
+					logID: logID,
 					progress: progress,
 					notice: notice
 				) { error in

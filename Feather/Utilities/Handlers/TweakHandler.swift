@@ -20,6 +20,9 @@ class TweakHandler {
 	/// Extensions a tweak couldn't be added to. The app itself still works without it there.
 	private(set) var skippedExtensions: [String] = []
 
+	/// Called with what happens, for the log.
+	var log: (String, InstallLog.Level) -> Void = { _, _ in }
+
 	private let _app: URL
 	private var _options: Options
 	private var _urls: [URL]
@@ -39,8 +42,9 @@ class TweakHandler {
 		func addEllekit() async throws {
 			if let ellekitURL = Bundle.main.url(forResource: "ellekit", withExtension: "deb") {
 				self._urls.insert(ellekitURL, at: 0)
+				log("Adding ElleKit, which most tweaks need", .step)
 			} else {
-				Logger.misc.info("ellekit.deb not found in the app bundle")
+				log("ElleKit is missing from Feather, so tweaks that need it won't work", .warning)
 			}
 			
 			try _fileManager.createDirectoryIfNeeded(at: _app.appendingPathComponent("Frameworks"))
@@ -54,10 +58,11 @@ class TweakHandler {
 		// 	just return if it exists, should work fine
 		if _fileManager.fileExists(atPath: frameworksPath.path) {
 			if _options.experiment_replaceSubstrateWithEllekit {
-				Logger.misc.info("Attempting to replace Substrate with ElleKit")
+				log("Replacing the app's CydiaSubstrate with ElleKit", .step)
 				try _fileManager.removeFileIfNeeded(at: frameworksPath)
 				try await addEllekit()
 			} else {
+				log("The app already has CydiaSubstrate, so ElleKit isn't added", .detail)
 				return
 			}
 		} else {
@@ -83,6 +88,7 @@ class TweakHandler {
 		// it will extract then add a url, if theres no url, i.e.
 		// you haven't added a deb, it will skip
 		for url in _urls {
+			log("Tweak: \(url.lastPathComponent)", .step)
 			switch url.pathExtension.lowercased() {
 			case "dylib":
 				// It's moved into the app, and this one is kept for other apps.
@@ -125,8 +131,9 @@ class TweakHandler {
 			case "bundle":
 				let destinationURL = _app.appendingPathComponent(url.lastPathComponent)
 				try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
+				log("Added \(url.lastPathComponent)", .detail)
 			default:
-				Logger.misc.warning("Unsupported file type: \(url.lastPathComponent), skipping.")
+				log("Skipped \(url.lastPathComponent), which isn't something Feather can add", .warning)
 			}
 		}
 	}
@@ -171,14 +178,31 @@ class TweakHandler {
 			with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate"
 		)
 		// inject if there's a valid app main executable
-		guard Zsign.injectDyLib(
-			appExecutable: appexe.path,
-			with: "\(_options.injectPath.rawValue)\(injectFolder.rawValue)\(destinationURL.lastPathComponent)"
+		guard _inject(
+			into: appexe,
+			path: "\(_options.injectPath.rawValue)\(injectFolder.rawValue)\(destinationURL.lastPathComponent)"
 		) else {
 			throw TweakError.notInjected(url.lastPathComponent)
 		}
 
+		log("Added \(url.lastPathComponent), and the app loads it", .success)
 		_injectedDylibNames.append(destinationURL.lastPathComponent)
+	}
+	
+	/// Makes a program load a library, and logs why if it can't.
+	private func _inject(into executable: URL, path: String, failure: InstallLog.Level = .error) -> Bool {
+		var reasons: [String] = []
+		let isAdded = Zsign.logging { isError, message in
+			guard isError else { return }
+			reasons += SignerMessage.lines(from: message, isError: true).map(\.text)
+		} _: {
+			Zsign.injectDyLib(appExecutable: executable.path, with: path)
+		}
+		if !isAdded {
+			let reason = reasons.first ?? "The program couldn't be changed."
+			log("\(executable.lastPathComponent) can't load \(path): \(reason)", failure)
+		}
+		return isAdded
 	}
 	
 	// Inject imported framework dir
@@ -200,12 +224,13 @@ class TweakHandler {
 			with: "@rpath/CydiaSubstrate.framework/CydiaSubstrate"
 		)
 		// inject if there's a valid app main executable
-		guard Zsign.injectDyLib(
-			appExecutable: appexe.path,
-			with: "@executable_path/Frameworks/\(framework.lastPathComponent)/\(fexe.lastPathComponent)"
+		guard _inject(
+			into: appexe,
+			path: "@executable_path/Frameworks/\(framework.lastPathComponent)/\(fexe.lastPathComponent)"
 		) else {
 			throw TweakError.notInjected(framework.lastPathComponent)
 		}
+		log("Added \(framework.lastPathComponent), and the app loads it", .success)
 	}
 	
 	// Extracy imported deb file
@@ -279,6 +304,9 @@ class TweakHandler {
 			}
 			if _urlsToInject.count == found, let name = _debs[baseURL] {
 				throw TweakError.empty(name)
+			} else if let name = _debs[baseURL] {
+				let files = _urlsToInject[found...].map(\.lastPathComponent).joined(separator: ", ")
+				log("\(name) has \(files)", .detail)
 			}
 		}
 	}
@@ -319,7 +347,7 @@ class TweakHandler {
 			let extensionBundle = Bundle(url: extensionURL),
 			let extensionExecutable = extensionBundle.executableURL 
 		else {
-			Logger.misc.warning("Skipping \(extensionURL.lastPathComponent): couldn't read bundle")
+			log("Skipped \(extensionURL.lastPathComponent), which couldn't be read", .warning)
 			return
 		}
 		
@@ -339,15 +367,12 @@ class TweakHandler {
 			}
 		}
 		
-		let success = Zsign.injectDyLib(
-			appExecutable: extensionExecutable.path,
-			with: injectPath
-		)
+		let success = _inject(into: extensionExecutable, path: injectPath, failure: .warning)
 		
 		if success {
-			Logger.misc.info("Injected \(dylibName) into extension: \(extensionURL.lastPathComponent)")
+			log("\(extensionURL.lastPathComponent) loads \(dylibName) too", .detail)
 		} else {
-			Logger.misc.warning("Failed to inject into extension: \(extensionURL.lastPathComponent)")
+			log("\(dylibName) couldn't be added to \(extensionURL.lastPathComponent)", .warning)
 			if !skippedExtensions.contains(extensionURL.lastPathComponent) {
 				skippedExtensions.append(extensionURL.lastPathComponent)
 			}

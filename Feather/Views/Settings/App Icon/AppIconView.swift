@@ -39,6 +39,7 @@ struct AppIconView: View {
 	var sections: [String: [AltIcon]] = [
 		"Main": [
 			AltIcon(displayName: "Risha", author: "aRamadi", key: nil),
+			AltIcon(displayName: "Risha (Inverted)", author: "aRamadi", key: "RishaInverted"),
 			AltIcon(displayName: "Feather", author: "Samara", key: "V2"),
 			AltIcon(displayName: "Feather (macOS)", author: "Samara", key: "V2Mac"),
 			AltIcon(displayName: "Feather v1", author: "Samara", key: "V1"),

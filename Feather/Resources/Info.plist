@@ -84,6 +84,15 @@
 				<key>UIPrerenderedIcon</key>
 				<false/>
 			</dict>
+			<key>V2</key>
+			<dict>
+				<key>CFBundleIconFiles</key>
+				<array>
+					<string>V2</string>
+				</array>
+				<key>UIPrerenderedIcon</key>
+				<false/>
+			</dict>
 			<key>V2Mac</key>
 			<dict>
 				<key>CFBundleIconFiles</key>

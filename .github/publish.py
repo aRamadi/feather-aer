@@ -74,7 +74,7 @@ def make_source(info, size, changes, releases):
     versions.sort(key=lambda v: order(v["version"]), reverse=True)
 
     newest = versions[0]
-    icon = f"https://raw.githubusercontent.com/{REPO}/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png"
+    icon = f"https://raw.githubusercontent.com/{REPO}/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png"
     return {
         "name": "Risha",
         "identifier": "aer.feather.source",

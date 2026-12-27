@@ -176,7 +176,7 @@ final class SelfUpdater: ObservableObject {
 		}
 		// Only what's signed is needed.
 		defer { Storage.shared.deleteApp(for: imported) }
-		guard imported.identifier?.hasPrefix("thewonderofyou.Feather") == true else { throw Failure.wrongApp }
+		guard SelfUpdate.isRisha(imported.identifier) else { throw Failure.wrongApp }
 		
 		state = .signing(0)
 		var options = Options.defaultOptions

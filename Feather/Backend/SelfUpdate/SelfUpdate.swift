@@ -12,6 +12,15 @@ import NimbleExtensions
 enum SelfUpdate {
 	private static let _pendingKey = "Feather.selfUpdate.pending"
 	
+	/// Builds of Risha have one of these IDs, or one that starts with it. The second is from before 3.3.0.
+	private static let _identifiers = ["com.ramadi.risha", "thewonderofyou.Feather"]
+	
+	/// Whether it's the ID of a build of Risha, before it's signed.
+	static func isRisha(_ identifier: String?) -> Bool {
+		guard let identifier else { return false }
+		return _identifiers.contains { identifier.hasPrefix($0) }
+	}
+	
 	static func isCurrentApp(_ app: AppInfoPresentable) -> Bool {
 		app.identifier == Bundle.main.bundleIdentifier
 	}

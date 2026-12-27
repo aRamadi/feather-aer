@@ -47,10 +47,10 @@ struct SigningView: View {
 		certificates.first { $0.uuid == _temporaryCertificate }
 	}
 	
-	/// Whether this is a copy of Feather, and so could update the one in use.
+	/// Whether this is a copy of Risha, and so could update the one in use.
 	private var _isFeather: Bool {
 		app.identifier == Bundle.main.bundleIdentifier
-			|| app.identifier?.hasPrefix("thewonderofyou.Feather") == true
+			|| SelfUpdate.isRisha(app.identifier)
 	}
 	
 	/// The bundle identifier the selected certificate's profile was made for, or

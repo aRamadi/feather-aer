@@ -27,13 +27,19 @@ enum SigningSetup {
 	/// How an app was last signed with a certificate.
 	static func lastRecord(for app: AppInfoPresentable, certificate: CertificatePair?) -> SigningRecord? {
 		guard let certificate else { return nil }
-		return SigningHistory.shared.last(
+		let id = SigningRecord.id(of: certificate), name = SigningRecord.name(of: certificate)
+		let record = SigningHistory.shared.last(
 			identifier: app.identifier,
 			name: app.name,
 			isAppleTV: AppleTVCheck.isAppleTVApp(app),
-			certificateID: SigningRecord.id(of: certificate),
-			certificate: SigningRecord.name(of: certificate)
+			certificateID: id,
+			certificate: name
 		)
+		guard record == nil, SelfUpdate.isRisha(app.identifier) else { return record }
+		// It may have had its earlier name or ID then.
+		return SigningHistory.shared.all.first {
+			SelfUpdate.isRisha($0.appIdentifier) && $0.isFrom(certificateID: id, name: name)
+		}
 	}
 	
 	/// Without the same keychain, an update would lose its logins.

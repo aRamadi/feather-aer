@@ -258,7 +258,8 @@ static CGColorRef FRCreateCGColorFromHex(void) {
 			stringForKey:@"Feather.userTintColor"];
 
 	if (hex.length == 0) {
-		return UIColor.systemGreenColor.CGColor;
+		// The same as ThemeColor.standard.
+		hex = @"#14898F";
 	}
 
 	NSString *sanitized =

@@ -137,9 +137,18 @@ extension UpdateSettingsView {
 			}
 		} footer: {
 			Text(_certificates.isEmpty
-				? .localized("None of your certificates can update this copy of Risha. Import the one it was signed with.")
+				? _reasons()
 				: .localized("A new version is marked on the Settings tab. Nothing is installed until you tap Update."))
 		}
+	}
+	
+	/// Why there's no certificate to use, for each of them.
+	private func _reasons() -> String {
+		let reasons = Storage.shared.getAllCertificates().compactMap { certificate in
+			SelfUpdater.problem(with: certificate).map { "\(_name(certificate)): \($0)" }
+		}
+		return ([.localized("None of your certificates can update this copy of Risha. Import the one it was signed with.")] + reasons)
+			.joined(separator: "\n\n")
 	}
 	
 	@ViewBuilder

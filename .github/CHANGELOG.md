@@ -2,6 +2,12 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.4.2
+
+- Settings > Updates works again if your certificate's profile is for another ID than this copy of Risha has. It said none of your certificates could update it.
+- If none of them can, it says why for each one.
+- Risha has its own theme colors, from its icon: Risha, Risha Bright and Risha Sand. They take the place of Default, V2 and Berry.
+
 ## 3.4.1
 
 - Settings > App Icon only has Risha's own icons now. If you chose one of the others, it goes back to the default one.

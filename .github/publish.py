@@ -81,7 +81,7 @@ def make_source(info, size, changes, releases):
         "subtitle": "Builds of Risha",
         "website": SITE,
         "iconURL": icon,
-        "tintColor": "848ef9",
+        "tintColor": "14898f",
         "apps": [{
             "name": "Risha",
             "bundleIdentifier": info["CFBundleIdentifier"],
@@ -89,7 +89,7 @@ def make_source(info, size, changes, releases):
             "subtitle": "On-device signing application",
             "localizedDescription": "An on-device signer based on Feather, with Apple TV installs, background installs and self-updating.",
             "iconURL": icon,
-            "tintColor": "848ef9",
+            "tintColor": "14898f",
             "category": "utilities",
             "versions": versions,
             "version": newest["version"],

@@ -143,12 +143,33 @@ final class SelfUpdater: ObservableObject {
 	}
 	
 	// MARK: Installing
-	/// The ones that can update this copy, the selected one first.
+	/// The ones that can update this copy. Those that sign it just like it is now come first,
+	/// and then the selected one.
 	static func certificates() -> [CertificatePair] {
-		let usable = Storage.shared.getAllCertificates().filter {
-			!$0.revoked && ($0.expiration ?? .distantFuture) > Date() && SelfUpdate.canSign(with: $0)
+		let usable = Storage.shared.getAllCertificates()
+			.filter { !$0.revoked && !_isExpired($0) }
+			.map { (certificate: $0, fit: SelfUpdate.fit(of: $0)) }
+			.filter { $0.fit >= .allowed }
+		return [SelfUpdate.Fit.same, .allowed].flatMap { fit in
+			let fitting = usable.filter { $0.fit == fit }.map(\.certificate)
+			return fitting.filter { $0.uuid == SelectedCertificate.id } + fitting.filter { $0.uuid != SelectedCertificate.id }
 		}
-		return usable.filter { $0.uuid == SelectedCertificate.id } + usable.filter { $0.uuid != SelectedCertificate.id }
+	}
+	
+	/// Why a certificate can't update this copy, or `nil` if it can.
+	static func problem(with certificate: CertificatePair) -> String? {
+		if certificate.revoked { return .localized("It's revoked.") }
+		if _isExpired(certificate) { return .localized("It has expired.") }
+		switch SelfUpdate.fit(of: certificate) {
+		case .unreadable: return .localized("Its profile, or this copy's signature, couldn't be read.")
+		case .otherSigner: return .localized("It's from another team than the one that signed this copy.")
+		case .otherApp: return .localized("Its profile is for another app than the one this copy was signed with.")
+		case .allowed, .same: return nil
+		}
+	}
+	
+	private static func _isExpired(_ certificate: CertificatePair) -> Bool {
+		(certificate.expiration ?? .distantFuture) <= Date()
 	}
 	
 	/// Downloads and signs a version, ready to install over this one.

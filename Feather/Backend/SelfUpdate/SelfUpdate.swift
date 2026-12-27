@@ -39,13 +39,20 @@ enum SelfUpdate {
 			throw ServerInstallerError(description: .localized("Risha couldn't read which certificate it or the update was signed with."))
 		}
 		
-		guard currentIdentity == newIdentity else {
+		guard currentIdentity.isSameSigner(as: newIdentity) else {
 			throw ServerInstallerError(description: .localized("The update was signed by a different team than this copy of Risha, so iOS won't replace it. Sign it again with the certificate this copy was signed with."))
 		}
 	}
 	
-	/// Whether iOS would let Feather, signed with this, replace the copy in use.
-	static func canSign(with certificate: CertificatePair) -> Bool {
+	/// How well a certificate fits the copy in use.
+	enum Fit: Int, Comparable {
+		case unreadable, otherSigner, otherApp, allowed, same
+		
+		static func < (lhs: Fit, rhs: Fit) -> Bool { lhs.rawValue < rhs.rawValue }
+	}
+	
+	/// Whether iOS would let Risha, signed with this, replace the copy in use.
+	static func fit(of certificate: CertificatePair) -> Fit {
 		guard
 			let current = _identity(of: Bundle.main.bundleURL),
 			let identifier = Bundle.main.bundleIdentifier,
@@ -53,9 +60,22 @@ enum SelfUpdate {
 			let new = _identity(of: profile),
 			let allowed = profile.Entitlements?["application-identifier"]?.value as? String
 		else {
-			return false
+			return .unreadable
 		}
-		return current == new && allows(identifier, prefix: new.prefix, pattern: allowed)
+		guard current.isSameSigner(as: new) else { return .otherSigner }
+		return fit(of: identifier, signedFor: current.application, prefix: new.prefix, pattern: allowed)
+	}
+	
+	/// A profile for a single app can sign others too, and iOS installs them. They're still
+	/// signed for the profile's app then, and that's what iOS compares when it updates one.
+	/// - Parameters:
+	///   - application: What the copy in use is signed for, like `TEAM.com.example.app`.
+	///   - pattern: What the profile is for.
+	static func fit(of identifier: String, signedFor application: String, prefix: String, pattern: String) -> Fit {
+		// One for several apps gets the app's own ID when it's used.
+		let new = pattern.replacingOccurrences(of: "*", with: identifier)
+		if new == application || pattern == application { return .same }
+		return allows(identifier, prefix: prefix, pattern: pattern) ? .allowed : .otherApp
 	}
 	
 	/// - Parameter pattern: What a profile is for, like `TEAM.com.example.*`.
@@ -101,9 +121,15 @@ enum SelfUpdate {
 		}
 	}
 	
-	private struct Identity: Equatable {
+	private struct Identity {
 		let team: String
 		let prefix: String
+		/// The app it's signed for, which can be another one than it is.
+		let application: String
+		
+		func isSameSigner(as other: Identity) -> Bool {
+			team == other.team && prefix == other.prefix
+		}
 	}
 	
 	/// Read from the signature, which is always there, or else from the profile,
@@ -118,7 +144,7 @@ enum SelfUpdate {
 			let prefix = identifier.split(separator: ".").first
 		{
 			let team = entitlements["com.apple.developer.team-identifier"] as? String
-			return Identity(team: team ?? String(prefix), prefix: String(prefix))
+			return Identity(team: team ?? String(prefix), prefix: String(prefix), application: identifier)
 		}
 		
 		return CertificateReader(app.appendingPathComponent("embedded.mobileprovision")).decoded.flatMap { _identity(of: $0) }
@@ -132,7 +158,7 @@ enum SelfUpdate {
 		else {
 			return nil
 		}
-		return Identity(team: team, prefix: String(prefix))
+		return Identity(team: team, prefix: String(prefix), application: identifier)
 	}
 	
 	private static func _executableDigest(of app: URL) -> String? {

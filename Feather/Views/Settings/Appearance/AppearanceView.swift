@@ -28,8 +28,8 @@ struct AppearanceView: View {
 		(.localized("Big Description"), .localized("Adds the localized description of the app."))
 	]
 	
-	@AppStorage("Feather.userTintColor")
-	private var _selectedColorHex: String = "#848ef9"
+	@AppStorage(ThemeColor.key)
+	private var _selectedColorHex: String = ThemeColor.standard
 	
 	private var _tintColorBinding: Binding<Color> {
 		Binding(

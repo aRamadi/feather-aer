@@ -23,6 +23,7 @@ struct FeatherApp: App {
 	init() {
 		// Before the database, settings or logs are opened.
 		BackupManager.restoreIfNeeded()
+		ThemeColor.migrate()
 	}
 	
 	var body: some Scene {
@@ -60,7 +61,7 @@ struct FeatherApp: App {
 					UIApplication.topViewController()?.view.window?.overrideUserInterfaceStyle = style
 				}
 				
-				UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: UserDefaults.standard.string(forKey: "Feather.userTintColor") ?? "#848ef9"))
+				UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: UserDefaults.standard.string(forKey: ThemeColor.key) ?? ThemeColor.standard))
 				
 				AppIconView.resetIfRemoved()
 				SelfUpdate.reportResult()

@@ -17,8 +17,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "3.5.4",
+          "date": "2026-12-27T21:54:14Z",
+          "localizedDescription": "- Import from URL fills in a copied link to an .ipa by itself. iOS may ask if Risha can paste.\n- It also has a Paste button, which works without iOS asking.\n- You can leave out https:// when you type a link.\n- Risha's source has a permanent address in its repository. The one before it still works.",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/aer-3.5.4/Risha.ipa",
+          "size": 17836895,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "3.5.3",
-          "date": "2026-12-27T15:07:54Z",
+          "date": "2026-12-27T15:08:09Z",
           "localizedDescription": "Fixes from a review of the whole app:\n\n- A failed download no longer stays stuck in the list or keeps Risha running in the background, which used battery.\n- A damaged .deb or app shows an error instead of closing Risha.\n- A package with no app in it says so instead of doing nothing, and .IPA in capital letters works.\n- Clearing temporary files also clears those with spaces in their names.\n- Reset on the signing screen brings back your automatic tweaks and other usual options.\n- Extensions you add as tweaks lose their old signature first.\n- Exporting an app tells you if it didn't work.\n- Permissions with a number in them are signed correctly.\n- Leftover code and files are gone.",
           "downloadURL": "https://github.com/aRamadi/risha/releases/download/aer-3.5.3/Risha.ipa",
           "size": 17827222,
@@ -217,11 +225,11 @@
           "minOSVersion": "16.0"
         }
       ],
-      "version": "3.5.3",
-      "versionDate": "2026-12-27T15:07:54Z",
-      "versionDescription": "Fixes from a review of the whole app:\n\n- A failed download no longer stays stuck in the list or keeps Risha running in the background, which used battery.\n- A damaged .deb or app shows an error instead of closing Risha.\n- A package with no app in it says so instead of doing nothing, and .IPA in capital letters works.\n- Clearing temporary files also clears those with spaces in their names.\n- Reset on the signing screen brings back your automatic tweaks and other usual options.\n- Extensions you add as tweaks lose their old signature first.\n- Exporting an app tells you if it didn't work.\n- Permissions with a number in them are signed correctly.\n- Leftover code and files are gone.",
-      "downloadURL": "https://github.com/aRamadi/risha/releases/download/aer-3.5.3/Risha.ipa",
-      "size": 17827222,
+      "version": "3.5.4",
+      "versionDate": "2026-12-27T21:54:14Z",
+      "versionDescription": "- Import from URL fills in a copied link to an .ipa by itself. iOS may ask if Risha can paste.\n- It also has a Paste button, which works without iOS asking.\n- You can leave out https:// when you type a link.\n- Risha's source has a permanent address in its repository. The one before it still works.",
+      "downloadURL": "https://github.com/aRamadi/risha/releases/download/aer-3.5.4/Risha.ipa",
+      "size": 17836895,
       "appPermissions": {},
       "screenshotURLs": []
     }

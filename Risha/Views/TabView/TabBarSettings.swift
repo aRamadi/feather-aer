@@ -66,13 +66,12 @@ struct TabBarLabel: View {
 @available(iOS 26, *)
 private struct ShrinkingTabBar: ViewModifier {
 	let shrinks: Bool
-	@State private var _isScrollingUp = false
 	
 	func body(content: Content) -> some View {
 		content
-			.tabBarMinimizeBehavior(shrinks && !_isScrollingUp ? .onScrollDown : .never)
+			.tabBarMinimizeBehavior(shrinks ? .onScrollDown : .never)
 			.background {
-				if shrinks { ScrollDirectionReader { _isScrollingUp = $0 } }
+				if shrinks { ScrollUpReader { TabBarExpander.expand(in: $0) } }
 			}
 	}
 }

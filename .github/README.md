@@ -133,6 +133,7 @@ Risha is based on [Feather](https://github.com/claration/feather) by [Samara](ht
 - [Ksign](https://github.com/Nyasami/Ksign) - The idea for signing with the certificate's bundle ID.
 - [RyukSign](https://github.com/faroukbmiled/RyukSign) - Fix File Picker and iPhone Duo support are based on it, and the ideas for the Info.plist editor, storage screen and tab bar settings.
 - [Quill](https://github.com/NuzProjects/Quill) - The ideas for checking apps before signing, explaining install errors, asking before links add things, and updating in one tap.
+- [kara-ui](https://github.com/hzblj/kara-ui) - A way to bring back the tab bar when scrolling up.
 - [idevice](https://github.com/jkcoxson/idevice) - Backend for builds with this included, used for communication with `installd`, and for pairing with and installing to an Apple TV.
 - [Vapor](https://github.com/vapor/vapor) - A server-side Swift HTTP web framework.
 - [Zsign](https://github.com/zhlynn/zsign) - Allowing to sign on-device, reimplimented to work on other platforms such as iOS.

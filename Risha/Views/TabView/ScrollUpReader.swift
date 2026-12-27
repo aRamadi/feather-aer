@@ -1,16 +1,16 @@
 //
-//  ScrollDirectionReader.swift
+//  ScrollUpReader.swift
 //  Feather
 //
 
 import SwiftUI
 
-/// Tells which way the user is scrolling, anywhere in the window.
-struct ScrollDirectionReader: UIViewRepresentable {
-	/// Called with whether it's back up, each time that changes.
-	let onChange: (Bool) -> Void
+/// Tells when the user scrolls back up, anywhere in the window.
+struct ScrollUpReader: UIViewRepresentable {
+	/// Called each time they get a little further up.
+	let action: (UIWindow) -> Void
 	
-	func makeCoordinator() -> Coordinator { Coordinator() }
+	func makeCoordinator() -> Coordinator { Coordinator(action: action) }
 	
 	func makeUIView(context: Context) -> UIView {
 		let view = WindowView()
@@ -19,12 +19,25 @@ struct ScrollDirectionReader: UIViewRepresentable {
 		return view
 	}
 	
-	func updateUIView(_ view: UIView, context: Context) {
-		context.coordinator.onChange = onChange
-	}
+	func updateUIView(_ view: UIView, context: Context) {}
 	
 	static func dismantleUIView(_ view: UIView, coordinator: Coordinator) {
 		coordinator.attach(to: nil)
+	}
+	
+	/// Follows a finger, which moves down to scroll up.
+	struct Travel {
+		static let step: CGFloat = 20
+		/// The furthest up it's been since it last counted.
+		private var _top: CGFloat = 0
+		
+		/// - Returns: Whether it moved down by another step.
+		mutating func moved(to position: CGPoint) -> Bool {
+			_top = min(_top, position.y)
+			guard position.y - _top >= Self.step else { return false }
+			_top = position.y
+			return true
+		}
 	}
 	
 	private final class WindowView: UIView {
@@ -37,10 +50,8 @@ struct ScrollDirectionReader: UIViewRepresentable {
 	}
 	
 	final class Coordinator: NSObject, UIGestureRecognizerDelegate {
-		var onChange: (Bool) -> Void = { _ in }
-		private var _isUp: Bool?
-		/// Where the finger last turned around.
-		private var _turn: CGFloat = 0
+		private let _action: (UIWindow) -> Void
+		private var _travel = Travel()
 		private lazy var _pan: UIPanGestureRecognizer = {
 			let pan = UIPanGestureRecognizer(target: self, action: #selector(_moved))
 			// Everything else keeps working as if this wasn't there.
@@ -50,6 +61,10 @@ struct ScrollDirectionReader: UIViewRepresentable {
 			return pan
 		}()
 		
+		init(action: @escaping (UIWindow) -> Void) {
+			_action = action
+		}
+		
 		func attach(to window: UIWindow?) {
 			_pan.view?.removeGestureRecognizer(_pan)
 			window?.addGestureRecognizer(_pan)
@@ -58,17 +73,15 @@ struct ScrollDirectionReader: UIViewRepresentable {
 		func gestureRecognizer(_: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith _: UIGestureRecognizer) -> Bool { true }
 		
 		@objc private func _moved(_ pan: UIPanGestureRecognizer) {
-			let position = pan.translation(in: pan.view)
-			if pan.state == .began { _turn = 0 }
-			
-			// The finger moves down to scroll up. A little is needed, as nobody holds it still.
-			let distance = position.y - _turn
-			if _isUp == true, distance > 0 { _turn = position.y }
-			if _isUp == false, distance < 0 { _turn = position.y }
-			guard abs(distance) > 10, abs(position.y) > abs(position.x), _isUp != (distance > 0) else { return }
-			_isUp = distance > 0
-			_turn = position.y
-			onChange(distance > 0)
+			if pan.state == .began { _travel = Travel() }
+			guard
+				pan.state == .began || pan.state == .changed,
+				_travel.moved(to: pan.translation(in: pan.view)),
+				let window = pan.view as? UIWindow
+			else {
+				return
+			}
+			_action(window)
 		}
 	}
 }

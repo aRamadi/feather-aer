@@ -19,7 +19,7 @@ The section for a version is shown in Feather's source and on its release.
 - Tab bar settings, in Appearance: show or hide names, shrink while scrolling (iPhone with iOS 26 or later), and choose the tab Feather opens on.
 - Storage Used, in Settings: see what takes up space, delete the biggest apps and archives, and clear what isn't needed.
 - Ignore an app's updates by swiping left on it in the updates list.
-- About has new credits, sources and licenses. The repository and feedback links go to this fork.
+- About has new credits, sources and licenses. The repository and feedback links go to Feather AER.
 
 ## 2.20.0
 

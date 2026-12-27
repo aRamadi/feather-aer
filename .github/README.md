@@ -4,13 +4,13 @@
 
 # Feather AER
 
-A personal fork of [Feather](https://github.com/claration/feather), the on-device signer and installer for developer certificates.
+An on-device signer and installer for iPhone, iPad and Apple TV apps, using your own developer certificate. Based on [Feather](https://github.com/claration/feather).
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="demo-dark.png"><source media="(prefers-color-scheme: light)" srcset="demo-light.png"><img alt="Feather" src="demo-light.png"></picture></p>
 
 </div>
 
-This fork isn't affiliated with Feather's developers. Please report problems with it here, not to them.
+Feather AER is a separate project, and isn't affiliated with Feather's developers. Please report problems with it here, not to them.
 
 > [!NOTE]
 > Feather AER is a personal project, developed with AI assistance ("vibe coded") for the maintainer's own use. It's shared as is, without warranty. Back up anything important before you rely on it.
@@ -117,7 +117,7 @@ The IPA is saved as `packages/Feather.ipa`.
 
 ## Credits
 
-This is a fork of [Feather](https://github.com/claration/feather) by [Samara](https://github.com/claration) and its contributors, who made nearly all of it. If you like the app, please [sponsor them](https://github.com/sponsors/claration).
+Feather AER is based on [Feather](https://github.com/claration/feather) by [Samara](https://github.com/claration) and its contributors, who made nearly all of it. If you like the app, please [sponsor them](https://github.com/sponsors/claration).
 
 - [Ksign](https://github.com/Nyasami/Ksign) - The idea for signing with the certificate's bundle ID.
 - [RyukSign](https://github.com/faroukbmiled/RyukSign) - Fix File Picker and iPhone Duo support are based on it, and the ideas for the Info.plist editor, storage screen and tab bar settings.

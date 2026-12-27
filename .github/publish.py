@@ -75,7 +75,7 @@ def make_source(info, size, changes, releases):
     return {
         "name": "Feather AER",
         "identifier": "aer.feather.source",
-        "subtitle": "Builds of the feather-aer fork",
+        "subtitle": "Builds of Feather AER",
         "website": SITE,
         "iconURL": icon,
         "tintColor": "848ef9",
@@ -84,7 +84,7 @@ def make_source(info, size, changes, releases):
             "bundleIdentifier": info["CFBundleIdentifier"],
             "developerName": REPO.split("/")[0],
             "subtitle": "On-device signing application",
-            "localizedDescription": "A fork of Feather with Apple TV installs, background installs and self-updating.",
+            "localizedDescription": "An on-device signer based on Feather, with Apple TV installs, background installs and self-updating.",
             "iconURL": icon,
             "tintColor": "848ef9",
             "category": "utilities",

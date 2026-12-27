@@ -2,6 +2,10 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.5.1
+
+- The days left on your certificate are shown in your theme color instead of green. They still turn another color when it's about to expire.
+
 ## 3.5.0
 
 - Tweaks can now be .framework, .bundle and .appex files too, not only .dylib and .deb.

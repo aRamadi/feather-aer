@@ -17,7 +17,7 @@ extension Color {
 		case 30..<60:
 			return .yellow
 		default:
-			return .green
+			return .accentColor
 		}
 	}
 }

@@ -8,8 +8,6 @@ An on-device signer and installer for iPhone, iPad and Apple TV apps, using your
 
 *Risha* (ريشة) is Arabic for feather.
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="demo-dark.png"><source media="(prefers-color-scheme: light)" srcset="demo-light.png"><img alt="Risha" src="demo-light.png"></picture></p>
-
 </div>
 
 Risha was called Feather AER before 3.2.0. It's a separate project, and isn't affiliated with Feather's developers. Please report problems with it here, not to them.

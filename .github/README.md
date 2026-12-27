@@ -1,6 +1,6 @@
 <div align="center">
 
-<img title="Risha" alt="Risha" height="128" src="../Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png">
+<img title="Risha" alt="Risha" height="128" src="../Feather/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png">
 
 # Risha
 

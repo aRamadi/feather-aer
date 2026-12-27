@@ -21,7 +21,7 @@ REPO = os.environ["GITHUB_REPOSITORY"]
 SITE = f"https://github.com/{REPO}"
 # Not "v", which the original Feather's tags start with.
 PREFIX = "aer-"
-IPA = "Quill.ipa"
+IPA = "Risha.ipa"
 # What it was called before.
 OLD_IPA = "Feather.ipa"
 SOURCE = "app-repo.json"
@@ -76,14 +76,14 @@ def make_source(info, size, changes, releases):
     newest = versions[0]
     icon = f"https://raw.githubusercontent.com/{REPO}/main/Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png"
     return {
-        "name": "Quill",
+        "name": "Risha",
         "identifier": "aer.feather.source",
-        "subtitle": "Builds of Quill",
+        "subtitle": "Builds of Risha",
         "website": SITE,
         "iconURL": icon,
         "tintColor": "848ef9",
         "apps": [{
-            "name": "Quill",
+            "name": "Risha",
             "bundleIdentifier": info["CFBundleIdentifier"],
             "developerName": REPO.split("/")[0],
             "subtitle": "On-device signing application",
@@ -124,7 +124,7 @@ def main():
         return
 
     commit = os.environ["GITHUB_SHA"]
-    title = f"Quill {version}"
+    title = f"Risha {version}"
     is_newest = source["apps"][0]["version"] == version
 
     # A version that's built again replaces the one before it.

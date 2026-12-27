@@ -29,7 +29,7 @@ struct SettingsView: View {
 	}
 
     
-	private let _githubUrl = "https://github.com/aRamadi/quill"
+	private let _githubUrl = "https://github.com/aRamadi/risha"
     
 	// MARK: Body
 	var body: some View {

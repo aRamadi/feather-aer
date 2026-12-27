@@ -72,7 +72,7 @@ struct UpdatesView: View {
 					}
 					.disabled(_manager.isChecking)
 				} footer: {
-					Text(.localized("Only apps you downloaded from a source in Quill can be checked."))
+					Text(.localized("Only apps you downloaded from a source in Risha can be checked."))
 				}
 			}
 			.toolbar {

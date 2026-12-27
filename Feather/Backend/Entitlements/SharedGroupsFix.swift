@@ -21,7 +21,7 @@ enum SharedGroupsFix {
 			case .noAllowedGroup:
 				"Your certificate doesn't allow any shared groups, so the app's shared data can't be fixed. Turn off Fix Shared App Data to sign it."
 			case .missingLibrary:
-				"The library for Fix Shared App Data is missing from Quill."
+				"The library for Fix Shared App Data is missing from Risha."
 			case .notAdded(let name):
 				"Fix Shared App Data couldn't be added to \(name), which may not have room for it. Turn it off to sign the app."
 			}

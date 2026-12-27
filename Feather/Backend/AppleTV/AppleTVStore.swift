@@ -29,7 +29,7 @@ final class AppleTVStore: ObservableObject {
 	/// replaces the last one, so it can't be shared with someone else's device.
 	var hostName: String {
 		if let name = UserDefaults.standard.string(forKey: Self._hostNameKey) { return name }
-		let name = "Quill on \(UIDevice.current.model) \(UUID().uuidString.prefix(4))"
+		let name = "Risha on \(UIDevice.current.model) \(UUID().uuidString.prefix(4))"
 		UserDefaults.standard.set(name, forKey: Self._hostNameKey)
 		return name
 	}

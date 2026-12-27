@@ -1,19 +1,21 @@
 <div align="center">
 
-<img title="Quill" alt="Quill" height="128" src="../Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png">
+<img title="Risha" alt="Risha" height="128" src="../Feather/Resources/Assets.xcassets/AppIcon.appiconset/feather.png">
 
-# Quill
+# Risha
 
 An on-device signer and installer for iPhone, iPad and Apple TV apps, using your own developer certificate. Based on [Feather](https://github.com/claration/feather).
 
-<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="demo-dark.png"><source media="(prefers-color-scheme: light)" srcset="demo-light.png"><img alt="Quill" src="demo-light.png"></picture></p>
+*Risha* (ريشة) is Arabic for feather.
+
+<p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="demo-dark.png"><source media="(prefers-color-scheme: light)" srcset="demo-light.png"><img alt="Risha" src="demo-light.png"></picture></p>
 
 </div>
 
-Quill was called Feather AER before 3.2.0. It's a separate project, and isn't affiliated with Feather's developers. Please report problems with it here, not to them.
+Risha was called Feather AER before 3.2.0. It's a separate project, and isn't affiliated with Feather's developers. Please report problems with it here, not to them.
 
 > [!NOTE]
-> Quill is a personal project, developed with AI assistance ("vibe coded") for the maintainer's own use. It's shared as is, without warranty. Back up anything important before you rely on it.
+> Risha is a personal project, developed with AI assistance ("vibe coded") for the maintainer's own use. It's shared as is, without warranty. Back up anything important before you rely on it.
 
 ## What's different
 
@@ -22,13 +24,13 @@ Quill was called Feather AER before 3.2.0. It's a separate project, and isn't af
 - **Install tvOS apps over Wi-Fi.** Pair an Apple TV with the code on its screen, then install to it from the Library. It doesn't need a computer or a VPN.
 - **tvOS apps are labelled**, and show their icons in the wide Apple TV shape, in both Library and Sources.
 - **tvOS apps are detected automatically.** Only certificates with a tvOS profile are offered when signing them.
-- **Checks before installing.** Quill warns you if the app's profile has expired, isn't for tvOS, or doesn't include that Apple TV.
+- **Checks before installing.** Risha warns you if the app's profile has expired, isn't for tvOS, or doesn't include that Apple TV.
 
 ### Installing
 
-- **Fully Local works again.** It relied on backloop.dev, whose certificate was revoked. Quill now makes its own local certificate on your device, which you install and trust once. You can also use a certificate for your own domain. The local certificate and paired Apple TVs are kept through updates, even if you sign them another way.
+- **Fully Local works again.** It relied on backloop.dev, whose certificate was revoked. Risha now makes its own local certificate on your device, which you install and trust once. You can also use a certificate for your own domain. The local certificate and paired Apple TVs are kept through updates, even if you sign them another way.
 - **Installs run in the background.** Swipe the install sheet away and carry on. Each install shows its progress in a pill, and several can run at once.
-- **Quill can update itself.** Settings > Updates downloads, signs and installs a new version without losing your data, and can go back to an older one. It only checks by itself if you turn that on.
+- **Risha can update itself.** Settings > Updates downloads, signs and installs a new version without losing your data, and can go back to an older one. It only checks by itself if you turn that on.
 
 ### Signing
 
@@ -41,8 +43,8 @@ Quill was called Feather AER before 3.2.0. It's a separate project, and isn't af
 - **Sign Several Apps** at once from your Library, each the way it was signed last time.
 - **Info.plist editor.** Add, change or remove entries when you sign an app.
 - **Fix File Picker** and **Enable iPhone Duo Support** for apps that need them.
-- **Saved Tweaks** keeps your .dylib and .deb files in Quill, to choose from when you sign an app.
-- **Logs.** Watch each signing step live, including every tweak and any error. Each app you sign or install keeps its own log, with a button to copy it. Quill also warns you when an install stops making progress.
+- **Saved Tweaks** keeps your .dylib and .deb files in Risha, to choose from when you sign an app.
+- **Logs.** Watch each signing step live, including every tweak and any error. Each app you sign or install keeps its own log, with a button to copy it. Risha also warns you when an install stops making progress.
 - **Unique IDs** sign apps with an ID that starts with your certificate's, so more than one can be installed, and each can use its own shared group.
 - **Add Profile to Extensions** gives widgets, Top Shelf and other extensions the profile some need to find data they share with the app.
 - **Signing progress** is shown as a percentage.
@@ -53,7 +55,7 @@ Quill was called Feather AER before 3.2.0. It's a separate project, and isn't af
 ### Other changes
 
 - **Storage Used** shows what takes up space and clears what isn't needed.
-- **Tab bar settings** show or hide names, shrink the bar while scrolling, and choose the tab Quill opens on.
+- **Tab bar settings** show or hide names, shrink the bar while scrolling, and choose the tab Risha opens on.
 - The donation card is gone from Settings, and the version is labelled AER.
 
 > [!NOTE]
@@ -61,21 +63,21 @@ Quill was called Feather AER before 3.2.0. It's a separate project, and isn't af
 
 ## Download
 
-Add this source in Quill, under **Sources**. Every build updates it by itself:
+Add this source in Risha, under **Sources**. Every build updates it by itself:
 
 ```
-https://github.com/aRamadi/quill/releases/latest/download/app-repo.json
+https://github.com/aRamadi/risha/releases/latest/download/app-repo.json
 ```
 
-Or get `Quill.ipa` from the [latest release](https://github.com/aRamadi/quill/releases/latest). Sign it with your own certificate, as the builds aren't signed for any device.
+Or get `Risha.ipa` from the [latest release](https://github.com/aRamadi/risha/releases/latest). Sign it with your own certificate, as the builds aren't signed for any device.
 
 ## Setup
 
 ### Fully Local
 
-1. In Quill, open **Settings > Installation** and tap **Install Local Certificate**. Allow the download in Safari.
+1. In Risha, open **Settings > Installation** and tap **Install Local Certificate**. Allow the download in Safari.
 2. In the iPhone's Settings app, open **Profile Downloaded** and install it.
-3. Go to **General > About > Certificate Trust Settings** and turn on **Quill Local Root CA**. It's called **Feather Local Root CA** if you installed it before the app became Quill.
+3. Go to **General > About > Certificate Trust Settings** and turn on **Risha Local Root CA**. It's called **Feather Local Root CA** if you installed it before the app became Risha.
 
 The certificate is made on your device and only works for localhost addresses.
 
@@ -84,19 +86,19 @@ The certificate is made on your device and only works for localhost addresses.
 You need a certificate with a tvOS profile that includes your Apple TV's UDID. One for iPhone only won't work.
 
 1. On the Apple TV, open **Settings > Remotes and Devices > Remote App and Devices** and stay on that screen.
-2. In Quill, open **Settings > Installation > Apple TV**, tap your Apple TV and enter its code.
+2. In Risha, open **Settings > Installation > Apple TV**, tap your Apple TV and enter its code.
 3. Tap the paired Apple TV if you need to copy its UDID.
 4. Import and sign a tvOS app, tap **Install**, and choose the Apple TV.
 
-### Updating Quill
+### Updating Risha
 
 1. Open **Settings > Updates**. If there's a new version, tap **Update**.
-2. Quill downloads it and signs it with the same certificate as the copy you're using.
-3. Leave Quill open until it closes by itself.
+2. Risha downloads it and signs it with the same certificate as the copy you're using.
+3. Leave Risha open until it closes by itself.
 
-You can also import `Quill.ipa` and sign it yourself. Tap **Identifier > Update This Copy of Quill** before signing, so it replaces the copy you have.
+You can also import `Risha.ipa` and sign it yourself. Tap **Identifier > Update This Copy of Risha** before signing, so it replaces the copy you have.
 
-## Also in Quill
+## Also in Risha
 
 - Sign and install apps on your device, with no tracking or analytics.
 - Supports [AltStore](https://faq.altstore.io/distribute-your-apps/make-a-source#apps) repositories.
@@ -108,16 +110,16 @@ You can also import `Quill.ipa` and sign it yourself. Tap **Identifier > Update 
 You need a Mac with Xcode 26.
 
 ```bash
-git clone https://github.com/aRamadi/quill.git
-cd quill
+git clone https://github.com/aRamadi/risha.git
+cd risha
 make iphoneos
 ```
 
-The IPA is saved as `packages/Quill.ipa`.
+The IPA is saved as `packages/Risha.ipa`.
 
 ## Credits
 
-Quill is based on [Feather](https://github.com/claration/feather) by [Samara](https://github.com/claration) and its contributors, who made nearly all of it. If you like the app, please [sponsor them](https://github.com/sponsors/claration).
+Risha is based on [Feather](https://github.com/claration/feather) by [Samara](https://github.com/claration) and its contributors, who made nearly all of it. If you like the app, please [sponsor them](https://github.com/sponsors/claration).
 
 - [Ksign](https://github.com/Nyasami/Ksign) - The idea for signing with the certificate's bundle ID.
 - [RyukSign](https://github.com/faroukbmiled/RyukSign) - Fix File Picker and iPhone Duo support are based on it, and the ideas for the Info.plist editor, storage screen and tab bar settings.

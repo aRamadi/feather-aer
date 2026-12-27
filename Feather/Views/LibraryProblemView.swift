@@ -21,7 +21,7 @@ struct LibraryProblemView: View {
 				Image(systemName: "externaldrive.badge.exclamationmark")
 					.font(.system(size: 52))
 					.foregroundStyle(.orange)
-				Text(.localized("Quill Can't Open Your Library"))
+				Text(.localized("Risha Can't Open Your Library"))
 					.font(.title2.bold())
 				Text(_explanation)
 					.foregroundStyle(.secondary)

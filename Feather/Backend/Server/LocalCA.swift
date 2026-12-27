@@ -39,7 +39,7 @@ enum LocalCA {
 		let signingKey = P256.Signing.PrivateKey()
 		let key = X509.Certificate.PrivateKey(signingKey)
 		let name = try DistinguishedName {
-			CommonName("Quill Local Root CA")
+			CommonName("Risha Local Root CA")
 		}
 		let loopback = ASN1OctetString(contentBytes: [127, 0, 0, 1, 255, 255, 255, 255])
 		

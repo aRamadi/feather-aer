@@ -79,8 +79,8 @@ jobs:
       - name: Upload IPA
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Quill
-          path: packages/Quill.ipa
+          name: Risha
+          path: packages/Risha.ipa
           if-no-files-found: error
 
   # Separate, so that only this part can change the repository.
@@ -104,9 +104,9 @@ jobs:
       - name: Get IPA
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n Quill -D packages
+        run: gh run download "$GITHUB_RUN_ID" -R "$GITHUB_REPOSITORY" -n Risha -D packages
 
       - name: Publish the release and source
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python3 .github/publish.py packages/Quill.ipa
+        run: python3 .github/publish.py packages/Risha.ipa

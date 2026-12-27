@@ -43,7 +43,7 @@ struct AppleTVInstallView: View {
 							}
 						}
 					} footer: {
-						Text(.localized("Keep the Apple TV awake and on the same Wi-Fi. You can use Quill for other things while it installs."))
+						Text(.localized("Keep the Apple TV awake and on the same Wi-Fi. You can use Risha for other things while it installs."))
 					}
 				}
 				

@@ -27,11 +27,11 @@ enum SelfUpdate {
 			let currentIdentity = _identity(of: Bundle.main.bundleURL),
 			let newIdentity = _identity(of: new)
 		else {
-			throw ServerInstallerError(description: .localized("Quill couldn't read which certificate it or the update was signed with."))
+			throw ServerInstallerError(description: .localized("Risha couldn't read which certificate it or the update was signed with."))
 		}
 		
 		guard currentIdentity == newIdentity else {
-			throw ServerInstallerError(description: .localized("The update was signed by a different team than this copy of Quill, so iOS won't replace it. Sign it again with the certificate this copy was signed with."))
+			throw ServerInstallerError(description: .localized("The update was signed by a different team than this copy of Risha, so iOS won't replace it. Sign it again with the certificate this copy was signed with."))
 		}
 	}
 	
@@ -83,11 +83,11 @@ enum SelfUpdate {
 			guard let presenter = UIApplication.topViewController() else { return }
 			
 			let title: String = isUpdated
-				? .localized("Quill Updated")
-				: .localized("Quill Wasn't Updated")
+				? .localized("Risha Updated")
+				: .localized("Risha Wasn't Updated")
 			let message: String = isUpdated
 				? .localized("The new version is installed.")
-				: .localized("This is still the old version. iOS may not have finished yet, so close Quill, wait a minute, and open it again. If it hasn't changed, install the update again.")
+				: .localized("This is still the old version. iOS may not have finished yet, so close Risha, wait a minute, and open it again. If it hasn't changed, install the update again.")
 			UIAlertController.showAlertWithOk(presenter, title: title, message: message)
 		}
 	}

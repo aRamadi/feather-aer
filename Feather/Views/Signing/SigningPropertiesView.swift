@@ -55,12 +55,12 @@ struct SigningPropertiesView: View {
 			
 			if let currentIdentifier {
 				Section {
-					Button(.localized("Update This Copy of Quill"), systemImage: "arrow.triangle.2.circlepath") {
+					Button(.localized("Update This Copy of Risha"), systemImage: "arrow.triangle.2.circlepath") {
 						text = currentIdentifier
 					}
 					.disabled(text == currentIdentifier)
 				} footer: {
-					Text(verbatim: .localized("Signs it as %@, so installing it replaces the Quill you're using now and keeps its data. Use the certificate this copy was signed with.", arguments: currentIdentifier))
+					Text(verbatim: .localized("Signs it as %@, so installing it replaces the Risha you're using now and keeps its data. Use the certificate this copy was signed with.", arguments: currentIdentifier))
 				}
 			}
 		}

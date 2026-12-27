@@ -68,15 +68,15 @@ final class SelfUpdater: ObservableObject {
 			case .unavailable:
 				.localized("The list of versions couldn't be loaded. Try again later.")
 			case .noCertificate:
-				.localized("None of your certificates can update this copy of Quill. Import the one it was signed with, then try again.")
+				.localized("None of your certificates can update this copy of Risha. Import the one it was signed with, then try again.")
 			case .wrongApp:
-				.localized("The download isn't the version of Quill it should be, so it wasn't installed.")
+				.localized("The download isn't the version of Risha it should be, so it wasn't installed.")
 			}
 		}
 	}
 	
 	static let shared = SelfUpdater()
-	static let source = URL(string: "https://github.com/aRamadi/quill/releases/latest/download/app-repo.json")!
+	static let source = URL(string: "https://github.com/aRamadi/risha/releases/latest/download/app-repo.json")!
 	/// Off unless it's turned on.
 	static let checksKey = "Feather.updates.checksFeather"
 	static let checksAppsKey = "Feather.updates.checksApps"

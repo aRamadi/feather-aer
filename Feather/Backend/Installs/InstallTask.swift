@@ -96,8 +96,8 @@ final class InstallTask: ObservableObject, Identifiable {
 		}
 		
 		UIAlertController.showAlert(
-			title: .localized("Update Quill"),
-			message: .localized("This replaces the copy of Quill you're using. Tap Install when iOS asks, then keep Quill open. It closes by itself once iOS has the update, and your apps and certificates stay."),
+			title: .localized("Update Risha"),
+			message: .localized("This replaces the copy of Risha you're using. Tap Install when iOS asks, then keep Risha open. It closes by itself once iOS has the update, and your apps and certificates stay."),
 			actions: [
 				UIAlertAction(title: .localized("Update"), style: .default) { [weak self] _ in
 					self?._run()
@@ -348,7 +348,7 @@ final class InstallTask: ObservableObject, Identifiable {
 		))
 		
 		let method = appleTV != nil ? "Apple TV" : _isIdevice ? "idevice" : "server \(_serverMethod)"
-		_log("Quill \(Bundle.main.version), iOS \(UIDevice.current.systemVersion), method: \(method)")
+		_log("Risha \(Bundle.main.version), iOS \(UIDevice.current.systemVersion), method: \(method)")
 		
 		guard let url = Storage.shared.getAppDirectory(for: app) else {
 			_log("The app's files weren't found")
@@ -403,7 +403,7 @@ final class InstallTask: ObservableObject, Identifiable {
 				case .none:
 					break
 				case .paused(let seconds):
-					self._log("iOS paused Quill for \(seconds) seconds")
+					self._log("iOS paused Risha for \(seconds) seconds")
 				case .resumed:
 					self._log("It's making progress again")
 				case .stalled:

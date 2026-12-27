@@ -1,5 +1,5 @@
 name: Create Bug Report
-description: Report a bug or crash in Quill.
+description: Report a bug or crash in Risha.
 title: '[Bug] '
 labels:
   - bug

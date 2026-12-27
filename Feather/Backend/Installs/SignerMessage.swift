@@ -21,7 +21,7 @@ enum SignerMessage {
 		"Can't find TeamId": "The certificate's profile couldn't be read.",
 		"Can't read entitlements file": "The entitlements couldn't be read.",
 		"Can't find free space of LoadCommands": "There's no room in the program for more.",
-		"Unknown issuer hash": "The certificate wasn't issued by an Apple authority Quill knows."
+		"Unknown issuer hash": "The certificate wasn't issued by an Apple authority Risha knows."
 	]
 	
 	/// - Parameter folder: Where the app is while it's signed, which is left out.

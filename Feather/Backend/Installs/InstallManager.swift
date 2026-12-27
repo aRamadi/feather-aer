@@ -45,7 +45,7 @@ final class InstallManager: ObservableObject {
 		if active.contains(where: { $0.isSelfUpdate }) || (task.isSelfUpdate && !active.isEmpty) {
 			UIAlertController.showAlertWithOk(
 				title: .localized("Install"),
-				message: .localized("Quill closes when it updates itself, so that can't run alongside other installs. Wait for them to finish, then try again."),
+				message: .localized("Risha closes when it updates itself, so that can't run alongside other installs. Wait for them to finish, then try again."),
 				action: onBlocked
 			)
 			return nil

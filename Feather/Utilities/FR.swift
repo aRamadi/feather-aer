@@ -137,7 +137,7 @@ enum FR {
 			isSigning: true
 		))
 		let log = SigningLogWriter(id: id, logs: .signing)
-		log.add("Quill \(Bundle.main.version), iOS \(UIDevice.current.systemVersion)", .detail)
+		log.add("Risha \(Bundle.main.version), iOS \(UIDevice.current.systemVersion)", .detail)
 		return log
 	}
 	

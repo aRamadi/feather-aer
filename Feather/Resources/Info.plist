@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Quill uses your network to find your Apple TV and install apps on it.</string>
+	<string>Risha uses your network to find your Apple TV and install apps on it.</string>
 	<key>NSBonjourServices</key>
 	<array>
 		<string>_remotepairing._tcp</string>

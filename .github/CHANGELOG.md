@@ -4,8 +4,8 @@ The section for a version is shown in Feather's source and on its release.
 
 ## 3.2.0
 
-- Feather AER is now called Quill. It installs over the copy you have, and keeps your apps, certificates and settings.
-- Quill has its own project page, github.com/aRamadi/quill. Sources you've already added keep working.
+- Feather AER is now called Risha. It installs over the copy you have, and keeps your apps, certificates and settings.
+- Risha has its own project page, github.com/aRamadi/risha. Sources you've already added keep working.
 
 ## 3.1.0
 

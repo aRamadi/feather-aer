@@ -27,7 +27,7 @@ struct TweaksView: View {
 						}
 				}
 			} footer: {
-				Text(.localized("Add .dylib and .deb files here once, then choose them under Modify > Tweaks when you sign an app. They're also in Quill's Tweaks folder in Files."))
+				Text(.localized("Add .dylib and .deb files here once, then choose them under Modify > Tweaks when you sign an app. They're also in Risha's Tweaks folder in Files."))
 			}
 		}
 		.toolbar {

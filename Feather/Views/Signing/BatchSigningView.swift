@@ -215,7 +215,7 @@ extension BatchSigningView {
 			if _signer.isFinished, !_signer.signed.isEmpty {
 				Text(.localized("The signed apps are in your Library, ready to install."))
 			} else if _signer.isSigning {
-				Text(.localized("Keep Quill open until it's done."))
+				Text(.localized("Keep Risha open until it's done."))
 			}
 		}
 	}

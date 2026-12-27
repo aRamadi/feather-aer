@@ -11,7 +11,6 @@ import NimbleViews
 // MARK: - View
 struct SigningTweaksView: View {
 	@ObservedObject private var _library = TweakLibrary.shared
-	@State private var _isAddingPresenting = false
 	
 	@Binding var options: Options
 	
@@ -47,19 +46,10 @@ struct SigningTweaksView: View {
 					_row(tweak)
 				}
 			} footer: {
-				Text(.localized("Tap the ones to inject into this app. Tap + to add more, which are kept for other apps too."))
+				Text(.localized("Tap the ones to inject into this app. Tap + to add more, which are kept for other apps too. Settings > Tweaks sets which ones are added by themselves."))
 			}
 		}
-		.toolbar {
-			NBToolbarButton(
-				systemImage: "plus",
-				style: .icon,
-				placement: .topBarTrailing
-			) {
-				_isAddingPresenting = true
-			}
-		}
-		.addsTweaks(isPresented: $_isAddingPresenting) { added in
+		.addsTweaks(to: _library) { added in
 			options.injectionFiles += added.filter { !options.injectionFiles.contains($0) }
 		}
 		.onAppear {
@@ -85,7 +75,7 @@ extension SigningTweaksView {
 			}
 		} label: {
 			HStack {
-				TweakRowView(tweak: tweak)
+				TweakRowView(tweak: tweak, rule: _library.rules[tweak.name])
 				Spacer()
 				Image(systemName: isChosen ? "checkmark.circle.fill" : "circle")
 					.foregroundColor(isChosen ? .accentColor : .secondary)

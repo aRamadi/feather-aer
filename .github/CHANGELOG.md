@@ -2,6 +2,12 @@
 
 The section for a version is shown in Feather's source and on its release.
 
+## 3.5.0
+
+- Tweaks can now be .framework, .bundle and .appex files too, not only .dylib and .deb.
+- Add a .zip or a folder of tweaks, and it's kept as a group that's added to an app as one. You can also make your own groups.
+- Have a tweak added automatically to every iPhone and iPad app, or only to the apps you pick. Tap it in Settings > Tweaks.
+
 ## 3.4.2
 
 - Settings > Updates works again if your certificate's profile is for another ID than this copy of Risha has. It said none of your certificates could update it.

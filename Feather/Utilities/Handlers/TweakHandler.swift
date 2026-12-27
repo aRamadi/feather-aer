@@ -66,13 +66,25 @@ class TweakHandler {
 				return
 			}
 		} else {
-			guard !_urls.isEmpty else { return }
+			// Resources and extensions don't need it.
+			guard _urls.contains(where: { !["bundle", "appex"].contains($0.pathExtension.lowercased()) }) else { return }
 			try await addEllekit()
 		}
 	}
 
 	public func getInputFiles() async throws {
 		Logger.misc.info("Attempting to inject")
+		
+		_urls = _urls.flatMap { url -> [URL] in
+			guard TweakLibrary.kind(of: url) == .group else { return [url] }
+			let files = TweakLibrary.files(in: url)
+			if files.isEmpty {
+				log("\(url.lastPathComponent) is empty, so there's nothing to add from it", .warning)
+			} else {
+				log("\(url.lastPathComponent) has \(files.map(\.lastPathComponent).joined(separator: ", "))", .detail)
+			}
+			return files
+		}
 		
 		if !_options.experiment_replaceSubstrateWithEllekit {
 			guard !_urls.isEmpty else { return }
@@ -90,13 +102,16 @@ class TweakHandler {
 		for url in _urls {
 			log("Tweak: \(url.lastPathComponent)", .step)
 			switch url.pathExtension.lowercased() {
-			case "dylib":
+			case "framework" where url.lastPathComponent == "CydiaSubstrate.framework":
+				// Tweaks often come with one, which doesn't work without a jailbreak.
+				log("Left out \(url.lastPathComponent), as ElleKit takes its place", .detail)
+			case "dylib", "framework", "bundle", "appex":
 				// It's moved into the app, and this one is kept for other apps.
 				let folder = baseTmpDir.appendingPathComponent(UUID().uuidString)
 				try _fileManager.createDirectoryIfNeeded(at: folder)
 				let copy = folder.appendingPathComponent(url.lastPathComponent)
 				try _fileManager.copyItem(at: url, to: copy)
-				try await _handleDylib(at: copy)
+				try await _handleExtractedDirectoryContents(at: [copy], isChosen: true)
 			case "deb":
 				try await _handleDeb(at: url, baseTmpDir: baseTmpDir)
 			default:
@@ -119,23 +134,89 @@ class TweakHandler {
 	}
 	
 	// finally, handle extracted contents
-	private func _handleExtractedDirectoryContents(at urls: [URL]) async throws {
+	/// - Parameter isChosen: Whether they were chosen themselves, and so take the place of what the app has.
+	private func _handleExtractedDirectoryContents(at urls: [URL], isChosen: Bool = false) async throws {
 		for url in urls {
 			switch url.pathExtension.lowercased() {
 			case "dylib":
 				try await _handleDylib(at: url)
 			case "framework":
+				guard !isChosen || Bundle(url: url)?.executableURL != nil else {
+					throw TweakError.empty(url.lastPathComponent)
+				}
 				let destinationURL = _app.appendingPathComponent("Frameworks").appendingPathComponent(url.lastPathComponent)
-				try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
+				try _place(url, at: destinationURL, isReplacing: isChosen)
 				try await _handleDylib(framework: destinationURL)
 			case "bundle":
 				let destinationURL = _app.appendingPathComponent(url.lastPathComponent)
-				try _fileManager.moveFileIfNeeded(from: url, to: destinationURL)
-				log("Added \(url.lastPathComponent)", .detail)
+				try _place(url, at: destinationURL, isReplacing: isChosen)
+				log("Added \(url.lastPathComponent)", isChosen ? .success : .detail)
+			case "appex":
+				try _handleExtension(at: url)
 			default:
 				log("Skipped \(url.lastPathComponent), which isn't something Risha can add", .warning)
 			}
 		}
+	}
+	
+	private func _place(_ url: URL, at destination: URL, isReplacing: Bool) throws {
+		try _fileManager.createDirectoryIfNeeded(at: destination.deletingLastPathComponent())
+		if _fileManager.fileExists(atPath: destination.path) {
+			guard isReplacing else {
+				log("The app already has \(url.lastPathComponent), so its own is kept", .detail)
+				return
+			}
+			try _fileManager.removeItem(at: destination)
+			log("Replacing the \(url.lastPathComponent) the app already has", .detail)
+		}
+		try _fileManager.moveItem(at: url, to: destination)
+	}
+	
+	/// Adds an extension. iOS only installs it if its ID starts with the app's.
+	private func _handleExtension(at url: URL) throws {
+		let infoURL = url.appendingPathComponent("Info.plist")
+		guard
+			let info = NSDictionary(contentsOf: infoURL)?.mutableCopy() as? NSMutableDictionary,
+			let name = info["CFBundleExecutable"] as? String,
+			_fileManager.fileExists(atPath: url.appendingPathComponent(name).path)
+		else {
+			throw TweakError.empty(url.lastPathComponent)
+		}
+		guard
+			let app = NSDictionary(contentsOf: _app.appendingPathComponent("Info.plist"))?["CFBundleIdentifier"] as? String,
+			!app.isEmpty
+		else {
+			throw TweakError.notInjected(url.lastPathComponent)
+		}
+		
+		let destination = _app.appendingPathComponent("PlugIns").appendingPathComponent(url.lastPathComponent)
+		let taken = Set(_discoverAppExtensions()
+			.filter { $0.lastPathComponent != url.lastPathComponent }
+			.compactMap { NSDictionary(contentsOf: $0.appendingPathComponent("Info.plist"))?["CFBundleIdentifier"] as? String })
+		
+		let old = info["CFBundleIdentifier"] as? String ?? ""
+		var identifier = old
+		if !old.hasPrefix(app + ".") {
+			let last = old.split(separator: ".").last.map(String.init) ?? url.deletingPathExtension().lastPathComponent
+			let allowed = last.unicodeScalars.filter { $0.isASCII && ($0.properties.isAlphabetic || $0.properties.numericType != nil || $0 == "-") }
+			let suffix = String(String.UnicodeScalarView(allowed))
+			identifier = "\(app).\(suffix.isEmpty ? "extension" : suffix)"
+		}
+		let base = identifier
+		var number = 2
+		while taken.contains(identifier) {
+			identifier = "\(base)\(number)"
+			number += 1
+		}
+		info["CFBundleIdentifier"] = identifier
+		guard info.write(to: infoURL, atomically: true) else {
+			throw TweakError.notInjected(url.lastPathComponent)
+		}
+		// Which a .zip doesn't always keep.
+		try _fileManager.setAttributes([.posixPermissions: 0o755], ofItemAtPath: url.appendingPathComponent(name).path)
+		
+		try _place(url, at: destination, isReplacing: true)
+		log("Added \(url.lastPathComponent) as \(identifier)", .success)
 	}
 	
 	// Inject imported dylib file
@@ -473,7 +554,7 @@ enum TweakError: LocalizedError, Equatable {
 		case .empty(let name):
 			return .localized("The app wasn't signed, because there's nothing in this file that Risha can add:") + " \(name)"
 		case .unsupported(let name):
-			return .localized("The app wasn't signed, because this isn't a .dylib or .deb file:") + " \(name)"
+			return .localized("The app wasn't signed, because Risha can't add this kind of file:") + " \(name)"
 		}
 	}
 }

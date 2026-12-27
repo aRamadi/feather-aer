@@ -41,7 +41,7 @@ Risha was called Feather AER before 3.2.0. It's a separate project, and isn't af
 - **Sign Several Apps** at once from your Library, each the way it was signed last time.
 - **Info.plist editor.** Add, change or remove entries when you sign an app.
 - **Fix File Picker** and **Enable iPhone Duo Support** for apps that need them.
-- **Saved Tweaks** keeps your .dylib and .deb files in Risha, to choose from when you sign an app.
+- **Saved Tweaks** keeps your .dylib, .deb, .framework, .bundle and .appex files in Risha, to choose from when you sign an app. A .zip or folder of them becomes a group that's added as one, and any tweak can be added automatically to every app or to the ones you pick.
 - **Logs.** Watch each signing step live, including every tweak and any error. Each app you sign or install keeps its own log, with a button to copy it. Risha also warns you when an install stops making progress.
 - **Unique IDs** sign apps with an ID that starts with your certificate's, so more than one can be installed, and each can use its own shared group.
 - **Add Profile to Extensions** gives widgets, Top Shelf and other extensions the profile some need to find data they share with the app.
@@ -106,7 +106,7 @@ To move to a copy with another bundle ID, make a backup in the old one, save it 
 - Sign and install apps on your device, with no tracking or analytics.
 - Supports [AltStore](https://faq.altstore.io/distribute-your-apps/make-a-source#apps) repositories.
 - Change an app's name, icon, identifier, appearance and other options when signing.
-- Inject `.deb` and `.dylib` tweaks, using [Ellekit](https://github.com/tealbathingsuit/ellekit).
+- Inject `.deb`, `.dylib`, `.framework`, `.bundle` and `.appex` tweaks, using [Ellekit](https://github.com/tealbathingsuit/ellekit).
 
 ## Building
 

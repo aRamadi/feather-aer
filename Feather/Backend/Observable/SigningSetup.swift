@@ -21,7 +21,15 @@ enum SigningSetup {
 		if let name = app.name, let new = usual.displayNames[name] {
 			options.appName = new
 		}
+		addAutomaticTweaks(for: app, to: &options)
 		return options
+	}
+	
+	/// Adds the tweaks that are set to be added to an app by themselves.
+	static func addAutomaticTweaks(for app: AppInfoPresentable, to options: inout Options) {
+		options.injectionFiles += TweakLibrary.shared
+			.automatic(for: app.identifier, isAppleTV: AppleTVCheck.isAppleTVApp(app))
+			.filter { !options.injectionFiles.contains($0) }
 	}
 	
 	/// How an app was last signed with a certificate.

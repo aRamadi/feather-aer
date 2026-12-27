@@ -206,6 +206,7 @@ struct SigningView: View {
 			if !_didLoad {
 				_didLoad = true
 				_separateKeychainIfNeeded()
+				SigningSetup.addAutomaticTweaks(for: app, to: &_temporaryOptions)
 			}
 			
 			_groupUses = SigningSetup.groupUses()

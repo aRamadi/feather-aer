@@ -10,7 +10,7 @@ import Foundation
 import Security
 
 enum LocalCAKeychain {
-	private static let _item = PrivateItem(service: "Feather.LocalCA", account: "root")
+	static let item = PrivateItem(service: "Feather.LocalCA", account: "root")
 	private static let _lock = NSLock()
 	
 	/// Returns the stored root, creating it on first use.
@@ -20,11 +20,11 @@ enum LocalCAKeychain {
 		
 		do {
 			// Never replace the root on a read error, the user already trusts it.
-			if let data = try _item.read() {
+			if let data = try item.read() {
 				return try PropertyListDecoder().decode(LocalCA.Root.self, from: data)
 			}
 			let root = try LocalCA.makeRoot()
-			try _item.write(PropertyListEncoder().encode(root))
+			try item.write(PropertyListEncoder().encode(root))
 			return root
 		} catch let failure as PrivateItem.Failure {
 			throw _error(failure.status)

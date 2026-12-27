@@ -4,10 +4,11 @@ The section for a version is shown in Feather's source and on its release.
 
 ## 3.3.0
 
+- Settings > Backup saves everything to one password-protected file: certificates, sources, settings, signing history, logs, pairings, apps and tweaks. Apps and tweaks can be left out. Restore it in any copy of Risha, also one with another bundle ID.
 - Risha has its own icon, with dark and tinted versions. Settings > App Icon has an inverted one too, and still has the Feather one.
 - Risha's bundle ID is now com.ramadi.risha. Update from Settings > Updates and it replaces the copy you have, keeping its apps, certificates and settings.
 - If you're on 3.1.0 or older, install 3.2.0 first. Older versions don't recognise the new ID as an update.
-- If you sign it yourself with the new ID instead, it's installed next to the old copy, as a new app with nothing in it.
+- If you sign it yourself with the new ID instead, it's installed next to the old copy, as a new app with nothing in it. Make a backup in the old copy and restore it in the new one to move over.
 - Links that start with risha:// work, as well as the feather:// ones.
 
 ## 3.2.0

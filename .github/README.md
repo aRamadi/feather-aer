@@ -98,6 +98,12 @@ You can also import `Risha.ipa` and sign it yourself. Tap **Identifier > Update 
 
 The bundle ID changed to `com.ramadi.risha` in 3.3.0. If you're on 3.1.0 or older, install 3.2.0 first, as those versions don't recognise the new ID as an update.
 
+### Backing up and moving
+
+**Settings > Backup** saves everything Risha keeps to one encrypted file: certificates, sources, settings, signing history, logs, pairings, apps and tweaks. You can leave out apps and tweaks to keep it small.
+
+To move to a copy with another bundle ID, make a backup in the old one, save it outside Risha's own folder, and restore it in the new one. Delete the old copy only once you've checked that everything is there.
+
 ## Also in Risha
 
 - Sign and install apps on your device, with no tracking or analytics.

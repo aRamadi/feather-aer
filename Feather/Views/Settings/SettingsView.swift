@@ -89,6 +89,9 @@ struct SettingsView: View {
 				_directories()
                 
 				Section {
+					NavigationLink(destination: BackupView()) {
+						Label(.localized("Backup"), systemImage: "externaldrive")
+					}
 					NavigationLink(destination: StorageUsageView()) {
 						Label(.localized("Storage Used"), systemImage: "internaldrive")
 					}

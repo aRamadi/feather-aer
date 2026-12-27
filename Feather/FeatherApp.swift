@@ -20,6 +20,11 @@ struct FeatherApp: App {
 	@StateObject var installManager = InstallManager.shared
 	@StateObject var storage = Storage.shared
 	
+	init() {
+		// Before the database, settings or logs are opened.
+		BackupManager.restoreIfNeeded()
+	}
+	
 	var body: some Scene {
 		WindowGroup {
 			VStack {
@@ -58,6 +63,7 @@ struct FeatherApp: App {
 				UIApplication.topViewController()?.view.window?.tintColor = UIColor(Color(hex: UserDefaults.standard.string(forKey: "Feather.userTintColor") ?? "#848ef9"))
 				
 				SelfUpdate.reportResult()
+				BackupManager.reportResult()
 				SelfUpdater.shared.checkOnLaunch()
 			}
 		}

@@ -18,7 +18,7 @@ final class AppleTVStore: ObservableObject {
 	
 	@Published private(set) var records: [AppleTVRecord] = []
 	
-	private static let _item = PrivateItem(service: "Feather.AppleTV", account: "paired")
+	static let item = PrivateItem(service: "Feather.AppleTV", account: "paired")
 	private static let _hostNameKey = "Feather.appleTV.hostName"
 	
 	private init() {
@@ -45,7 +45,7 @@ final class AppleTVStore: ObservableObject {
 	
 	private static func _read() throws -> [AppleTVRecord] {
 		do {
-			guard let data = try _item.read() else { return [] }
+			guard let data = try item.read() else { return [] }
 			return try JSONDecoder().decode([AppleTVRecord].self, from: data)
 		} catch let failure as PrivateItem.Failure {
 			throw _error(failure.status)
@@ -54,7 +54,7 @@ final class AppleTVStore: ObservableObject {
 	
 	private func _write(_ new: [AppleTVRecord]) throws {
 		do {
-			try Self._item.write(JSONEncoder().encode(new))
+			try Self.item.write(JSONEncoder().encode(new))
 		} catch let failure as PrivateItem.Failure {
 			throw Self._error(failure.status)
 		}

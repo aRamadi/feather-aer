@@ -17,8 +17,16 @@
       "category": "utilities",
       "versions": [
         {
+          "version": "3.7.0",
+          "date": "2026-12-28T14:42:52Z",
+          "localizedDescription": "- Everything in the app is now named Risha, including its database, settings and local server. What you have is moved to the new names the first time it opens: apps, certificates, settings, the local certificate and paired Apple TVs. You don't have to install the local certificate again.\n- Older backups can still be restored.\n- Risha asks before going back to a version from before 3.7.0, as those can't find what's under the new names.",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.7.0/Risha.ipa",
+          "size": 17935336,
+          "minOSVersion": "16.0"
+        },
+        {
           "version": "3.6.1",
-          "date": "2026-12-27T23:01:34Z",
+          "date": "2026-12-27T23:01:50Z",
           "localizedDescription": "- Shrink While Scrolling works again. In 3.6.0 the tab bar could stay large until you reached the bottom of a page. It now shrinks as you scroll down, and comes back as soon as you scroll up.",
           "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.6.1/Risha.ipa",
           "size": 17916437,
@@ -241,11 +249,11 @@
           "minOSVersion": "16.0"
         }
       ],
-      "version": "3.6.1",
-      "versionDate": "2026-12-27T23:01:34Z",
-      "versionDescription": "- Shrink While Scrolling works again. In 3.6.0 the tab bar could stay large until you reached the bottom of a page. It now shrinks as you scroll down, and comes back as soon as you scroll up.",
-      "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.6.1/Risha.ipa",
-      "size": 17916437,
+      "version": "3.7.0",
+      "versionDate": "2026-12-28T14:42:52Z",
+      "versionDescription": "- Everything in the app is now named Risha, including its database, settings and local server. What you have is moved to the new names the first time it opens: apps, certificates, settings, the local certificate and paired Apple TVs. You don't have to install the local certificate again.\n- Older backups can still be restored.\n- Risha asks before going back to a version from before 3.7.0, as those can't find what's under the new names.",
+      "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.7.0/Risha.ipa",
+      "size": 17935336,
       "appPermissions": {},
       "screenshotURLs": []
     }

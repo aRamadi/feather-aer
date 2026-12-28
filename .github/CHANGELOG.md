@@ -2,6 +2,10 @@
 
 The section for a version is shown in Risha's source and on its release.
 
+## 3.6.2
+
+- Risha is now called Risha.app inside its package and in its logs, instead of Feather.app. Updates and your data aren't affected.
+
 ## 3.6.1
 
 - Shrink While Scrolling works again. In 3.6.0 the tab bar could stay large until you reached the bottom of a page. It now shrinks as you scroll down, and comes back as soon as you scroll up.

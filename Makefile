@@ -35,12 +35,12 @@ $(PLATFORMS):
 		$(XCODE_SETTINGS)
 
 	mkdir -p _build/Payload
-	cp -R _build/Applications/*.app _build/Payload/Feather.app
-	chmod -R 0755 _build/Payload/Feather.app
+	cp -R _build/Applications/*.app _build/Payload/Risha.app
+	chmod -R 0755 _build/Payload/Risha.app
 	@if [ "$@" = "iphoneos" ]; then \
-		codesign --force --sign - --timestamp=none _build/Payload/Feather.app; \
+		codesign --force --sign - --timestamp=none _build/Payload/Risha.app; \
 	else \
-		codesign --force --sign - --timestamp=none --entitlements "Risha/Supporting Files/Risha-Catalyst.entitlements" _build/Payload/Feather.app; \
+		codesign --force --sign - --timestamp=none --entitlements "Risha/Supporting Files/Risha-Catalyst.entitlements" _build/Payload/Risha.app; \
 	fi;
 
 	mkdir -p packages
@@ -48,5 +48,5 @@ $(PLATFORMS):
 	@if [ "$@" = "iphoneos" ]; then \
 		ditto -c -k --sequesterRsrc --keepParent _build/Payload "packages/Risha.ipa"; \
 	else \
-		ditto -c -k --sequesterRsrc --keepParent _build/Payload/Feather.app "packages/Risha_Catalyst.zip"; \
+		ditto -c -k --sequesterRsrc --keepParent _build/Payload/Risha.app "packages/Risha_Catalyst.zip"; \
 	fi

@@ -250,7 +250,7 @@ final class SelfUpdater: ObservableObject {
 					let folder = FileManager.default.temporaryDirectory
 						.appendingPathComponent("FeatherUpdate-\(UUID().uuidString)", isDirectory: true)
 					try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-					let file = folder.appendingPathComponent("Feather.ipa")
+					let file = folder.appendingPathComponent("Risha.ipa")
 					try FileManager.default.moveItem(at: location, to: file)
 					return file
 				})

@@ -1,6 +1,6 @@
 //
 //  StorageUsageView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI
@@ -24,7 +24,7 @@ final class StorageMeter: ObservableObject {
 	
 	func measure() async {
 		let known = _known()
-		let folders = StorageUsage.Folders.feather
+		let folders = StorageUsage.Folders.risha
 		usage = await Task.detached(priority: .userInitiated) { StorageUsage.measure(folders, known: known) }.value
 		free = try? URL.documentsDirectory
 			.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])
@@ -35,7 +35,7 @@ final class StorageMeter: ObservableObject {
 		guard !isBusy, !isInUse else { return }
 		isBusy = true
 		let known = _known()
-		let folders = StorageUsage.Folders.feather
+		let folders = StorageUsage.Folders.risha
 		ResetView.clearNetworkCache()
 		await Task.detached(priority: .userInitiated) {
 			for item in StorageUsage.disposable(in: folders, known: known) {
@@ -95,7 +95,7 @@ extension Int64 {
 }
 
 // MARK: - View
-/// What takes up space in Feather.
+/// What takes up space in Risha.
 struct StorageUsageView: View {
 	@StateObject private var _meter = StorageMeter()
 	@State private var _isAsking = false

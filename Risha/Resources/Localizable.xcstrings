@@ -1007,7 +1007,7 @@
       }
     },
     "About %@" : {
-      "comment" : "About Feather",
+      "comment" : "About Risha",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -1677,7 +1677,7 @@
         "cs" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Všechny soubory Featheru jsou v složce Dokumenty, zde jsou na ně rychlé odkazy."
+            "value" : "Všechny soubory Rishy jsou v složce Dokumenty, zde jsou na ně rychlé odkazy."
           }
         },
         "de" : {
@@ -1695,7 +1695,7 @@
         "id" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Semua berkas Feather berada di direktori dokumen, berikut beberapa tautan cepat ke berkas-berkas tersebut."
+            "value" : "Semua berkas Risha berada di direktori dokumen, berikut beberapa tautan cepat ke berkas-berkas tersebut."
           }
         },
         "it" : {
@@ -1725,7 +1725,7 @@
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Wszystkie pliki Feather znajdują się w katalogu dokumentów, oto szybkie odnośniki do nich."
+            "value" : "Wszystkie pliki Risha znajdują się w katalogu dokumentów, oto szybkie odnośniki do nich."
           }
         },
         "ru" : {
@@ -1743,7 +1743,7 @@
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tất cả các file của Feather có thể được tìm thấy trong ứng dụng Tệp, đây là một số liên kết nhanh đến chúng."
+            "value" : "Tất cả các file của Risha có thể được tìm thấy trong ứng dụng Tệp, đây là một số liên kết nhanh đến chúng."
           }
         },
         "zh-Hans" : {
@@ -6251,7 +6251,7 @@
       }
     },
     "Enjoying %@?" : {
-      "comment" : "Enjoying Feather?",
+      "comment" : "Enjoying Risha?",
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
@@ -13974,79 +13974,79 @@
         }
       }
     },
-    "Open an [issue](https://github.com/khcrysalis/Feather/issues) on GitHub if you want your source to be featured." : {
+    "Open an [issue](https://github.com/aRamadi/risha/issues) on GitHub if you want your source to be featured." : {
       "extractionState" : "manual",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "افتح [issues](https://github.com/khcrysalis/Feather/issues) على GitHub إذا كنت تريد أن يتم تمييز مصدرك."
+            "value" : "افتح [issues](https://github.com/aRamadi/risha/issues) على GitHub إذا كنت تريد أن يتم تمييز مصدرك."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Erstelle ein [Issue](https://github.com/khcrysalis/Feather/issues) auf GitHub wenn du deine Quelle aufgelistet haben möchtest."
+            "value" : "Erstelle ein [Issue](https://github.com/aRamadi/risha/issues) auf GitHub wenn du deine Quelle aufgelistet haben möchtest."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Open an [issue](https://github.com/khcrysalis/Feather/issues) on GitHub if you want your source to be featured."
+            "value" : "Open an [issue](https://github.com/aRamadi/risha/issues) on GitHub if you want your source to be featured."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apri un [problema](https://github.com/khcrysalis/Feather/issues) su GitHub se vuoi che la tua fonte sia consigliata."
+            "value" : "Apri un [problema](https://github.com/aRamadi/risha/issues) su GitHub se vuoi che la tua fonte sia consigliata."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ソースをおすすめに掲載したい場合は、GitHubで[issue](https://github.com/khcrysalis/Feather/issues)を開いてください。"
+            "value" : "ソースをおすすめに掲載したい場合は、GitHubで[issue](https://github.com/aRamadi/risha/issues)を開いてください。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소스가 소개되기를 원하신다면 GitHub에서 [이슈](https://github.com/khcrysalis/Feather/issues)를 등록해 주세요."
+            "value" : "소스가 소개되기를 원하신다면 GitHub에서 [이슈](https://github.com/aRamadi/risha/issues)를 등록해 주세요."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sukurkite [pranešimą](https://github.com/khcrysalis/Feather/issues) GitHub, jei norite, kad jūsų šaltinis būtų rekomenduojamas."
+            "value" : "Sukurkite [pranešimą](https://github.com/aRamadi/risha/issues) GitHub, jei norite, kad jūsų šaltinis būtų rekomenduojamas."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Otwórz [issue](https://github.com/khcrysalis/Feather/issues) na GitHubie, jeśli chcesz, aby Twoje źródło zostało wyróżnione."
+            "value" : "Otwórz [issue](https://github.com/aRamadi/risha/issues) na GitHubie, jeśli chcesz, aby Twoje źródło zostało wyróżnione."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Создайте [обращение](https://github.com/khcrysalis/Feather/issues) на GitHub, если хотите, чтобы ваш источник попал в рекомендуемые."
+            "value" : "Создайте [обращение](https://github.com/aRamadi/risha/issues) на GitHub, если хотите, чтобы ваш источник попал в рекомендуемые."
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaynağınızın öne çıkarılmasını istiyorsanız GitHub’da bir [sorun kaydı](https://github.com/khcrysalis/Feather/issues) açın."
+            "value" : "Kaynağınızın öne çıkarılmasını istiyorsanız GitHub’da bir [sorun kaydı](https://github.com/aRamadi/risha/issues) açın."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mở [issue](https://github.com/khcrysalis/Feather/issues) trên GitHub nếu bạn muốn nguồn của mình được giới thiệu."
+            "value" : "Mở [issue](https://github.com/aRamadi/risha/issues) trên GitHub nếu bạn muốn nguồn của mình được giới thiệu."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "开启一个[issue](https://github.com/khcrysalis/Feather/issues)"
+            "value" : "开启一个[issue](https://github.com/aRamadi/risha/issues)"
           }
         }
       }
@@ -19438,7 +19438,7 @@
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bağış yaparak desteğinizi gösterin! Eğer bağış yapamıyorsanız Feather’ı dilden dile yaymak da işe yarar!"
+            "value" : "Bağış yaparak desteğinizi gösterin! Eğer bağış yapamıyorsanız Risha’yı dilden dile yaymak da işe yarar!"
           }
         },
         "vi" : {

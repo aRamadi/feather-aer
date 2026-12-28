@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 10.04.2025.
 //
@@ -212,7 +212,7 @@ struct LibraryView: View {
 			) { result in
 				guard let urls = try? result.get() else { return }
 				for url in urls {
-					let id = "FeatherManualDownload_\(UUID().uuidString)"
+					let id = "RishaManualDownload_\(UUID().uuidString)"
 					let dl = downloadManager.startArchive(from: url, id: id)
 					downloadManager.handlePackageFile(url: url, dl: dl)
 				}
@@ -226,7 +226,7 @@ struct LibraryView: View {
 						guard !urls.isEmpty else { return }
 						
 						for url in urls {
-							let id = "FeatherManualDownload_\(UUID().uuidString)"
+							let id = "RishaManualDownload_\(UUID().uuidString)"
 							let dl = downloadManager.startArchive(from: url, id: id)
 							downloadManager.handlePackageFile(url: url, dl: dl)
 						}
@@ -237,10 +237,10 @@ struct LibraryView: View {
 			#endif
 			.sheet(isPresented: $_isDownloadingPresenting) {
 				ImportURLView { url in
-					_ = downloadManager.startDownload(from: url, id: "FeatherManualDownload_\(UUID().uuidString)")
+					_ = downloadManager.startDownload(from: url, id: "RishaManualDownload_\(UUID().uuidString)")
 				}
 			}
-			.onReceive(NotificationCenter.default.publisher(for: Notification.Name("Feather.installApp"))) { _ in
+			.onReceive(NotificationCenter.default.publisher(for: Notification.Name("Risha.installApp"))) { _ in
 				if let latest = _signedApps.first {
 					_selectedInstallAppPresenting = AnyApp(base: latest, appleTV: AppleTVCheck.isAppleTVApp(latest))
 				}

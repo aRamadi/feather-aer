@@ -1,6 +1,6 @@
 //
 //  SharedGroups.swift
-//  Feather
+//  Risha
 //
 
 import Foundation

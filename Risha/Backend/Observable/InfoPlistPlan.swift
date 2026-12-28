@@ -1,6 +1,6 @@
 //
 //  InfoPlistPlan.swift
-//  Feather
+//  Risha
 //
 
 import Foundation

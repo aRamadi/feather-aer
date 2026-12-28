@@ -13,7 +13,7 @@ An on-device signer and installer for iPhone, iPad and Apple TV apps, using your
 
 </div>
 
-Risha was called Feather AER before 3.2.0. It's a separate project, and isn't affiliated with Feather's developers. Please report problems with it here, not to them.
+It's a separate project, and isn't affiliated with the original's developers. Please report problems with it here, not to them.
 
 > [!NOTE]
 > Risha is a personal project, developed with AI assistance ("vibe coded") for the maintainer's own use. It's shared as is, without warranty. Back up anything important before you rely on it.
@@ -78,7 +78,7 @@ Or get `Risha.ipa` from the [latest release](https://github.com/aRamadi/risha/re
 
 1. In Risha, open **Settings > Installation** and tap **Install Local Certificate**. Allow the download in Safari.
 2. In the iPhone's Settings app, open **Profile Downloaded** and install it.
-3. Go to **General > About > Certificate Trust Settings** and turn on **Risha Local Root CA**. It's called **Feather Local Root CA** if you installed it before the app became Risha.
+3. Go to **General > About > Certificate Trust Settings** and turn on **Risha Local Root CA**.
 
 The certificate is made on your device and only works for localhost addresses.
 
@@ -137,11 +137,11 @@ Risha is based on [Feather](https://github.com/claration/feather) by [Samara](ht
 - [idevice](https://github.com/jkcoxson/idevice) - Backend for builds with this included, used for communication with `installd`, and for pairing with and installing to an Apple TV.
 - [Vapor](https://github.com/vapor/vapor) - A server-side Swift HTTP web framework.
 - [Zsign](https://github.com/zhlynn/zsign) - Allowing to sign on-device, reimplimented to work on other platforms such as iOS.
-- [Zsign-Package](https://github.com/khcrysalis/Zsign-Package) and [IDeviceKit](https://github.com/khcrysalis/IDeviceKit) - Swift packages for Zsign and idevice, included here with changes. The local certificate is also based on unfinished work from the Feather repository.
+- [Zsign-Package](https://github.com/khcrysalis/Zsign-Package) and [IDeviceKit](https://github.com/khcrysalis/IDeviceKit) - Swift packages for Zsign and idevice, included here with changes. The local certificate is also based on unfinished work from the original repository.
 - [LiveContainer](https://github.com/LiveContainer/LiveContainer) - Fixes/some help
 - [Nuke](https://github.com/kean/Nuke) - Image caching.
 - [Asspp](https://github.com/Lakr233/Asspp) - Some code for setting up the http server.
-- [plistworker](https://github.com/palera1n/plistworker) - Hosted on https://api.palera.in, This repository is the new repository for plistserver (now plistworker), the original repository is going to be abandoned due to the current owner not wanting to transfer because of the stars, even though I asked them to fork it in the first place, and it being primarily used for [Feather](https://github.com/claration/feather)'s userbase.
+- [plistworker](https://github.com/palera1n/plistworker) - Hosted on https://api.palera.in, This repository is the new repository for plistserver (now plistworker), the original repository is going to be abandoned due to the current owner not wanting to transfer because of the stars, even though I asked them to fork it in the first place.
 
 ## License
 

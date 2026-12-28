@@ -1,6 +1,6 @@
 //
 //  UpdateInstaller.swift
-//  Feather
+//  Risha
 //
 
 import CoreData
@@ -89,7 +89,7 @@ final class UpdateInstaller: ObservableObject {
 	private func _download(_ update: AppUpdate) async throws -> String {
 		let download = DownloadManager.shared.startDownload(
 			from: update.downloadURL,
-			id: "FeatherManualDownload_Update_\(update.localUUID)",
+			id: "RishaManualDownload_Update_\(update.localUUID)",
 			sourceProvenance: update.sourceProvenance
 		)
 		let progress = download.$progress.combineLatest(download.$unpackageProgress)

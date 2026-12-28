@@ -1,6 +1,6 @@
 //
 //  SigningOptionsDylibSharedView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 19.04.2025.
 //

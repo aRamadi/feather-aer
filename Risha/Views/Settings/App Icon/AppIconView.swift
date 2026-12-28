@@ -1,6 +1,6 @@
 //
 //  AppIconView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 19.06.2025.
 //
@@ -34,7 +34,7 @@ extension AppIconView {
 // MARK: - View
 struct AppIconView: View {
 	/// What was last chosen here, as iOS doesn't always tell.
-	static let chosenKey = "Feather.appIcon"
+	static let chosenKey = "Risha.appIcon"
 	
 	@State private var _current: String? = Self.current
 	@State private var _problem: String?

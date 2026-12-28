@@ -17,11 +17,11 @@ cd risha
 make iphoneos
 ```
 
-To edit it, open `Risha.xcodeproj`. The app's target, database and saved settings keep the name Feather, so that updates find what's already on a device.
+To edit it, open `Risha.xcodeproj`.
 
 ## Licenses
 
-- Risha, like Feather: GPL-3.0
+- Risha: GPL-3.0
 - AltSourceKit, NimbleKit, IDeviceKitten and Zsign: MIT
 
 Zsign and IDeviceKitten are kept in this repository, with changes that the original projects don't have.

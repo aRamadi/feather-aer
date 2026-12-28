@@ -1,6 +1,6 @@
 {
   "name": "Risha",
-  "identifier": "aer.feather.source",
+  "identifier": "com.ramadi.risha.source",
   "subtitle": "Builds of Risha",
   "website": "https://github.com/aRamadi/risha",
   "iconURL": "https://raw.githubusercontent.com/aRamadi/risha/main/Risha/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png",
@@ -11,7 +11,7 @@
       "bundleIdentifier": "com.ramadi.risha",
       "developerName": "aRamadi",
       "subtitle": "On-device signing application",
-      "localizedDescription": "An on-device signer based on Feather, with Apple TV installs, background installs and self-updating.",
+      "localizedDescription": "An on-device signer with Apple TV installs, background installs and self-updating.",
       "iconURL": "https://raw.githubusercontent.com/aRamadi/risha/main/Risha/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png",
       "tintColor": "14898f",
       "category": "utilities",
@@ -99,7 +99,7 @@
         {
           "version": "3.3.0",
           "date": "2026-12-27T05:46:54Z",
-          "localizedDescription": "- Settings > Backup saves everything to one password-protected file: certificates, sources, settings, signing history, logs, pairings, apps and tweaks. Apps and tweaks can be left out. Restore it in any copy of Risha, also one with another bundle ID.\n- Risha has its own icon, with dark and tinted versions. Settings > App Icon has an inverted one too, and still has the Feather one.\n- Risha's bundle ID is now com.ramadi.risha. Update from Settings > Updates and it replaces the copy you have, keeping its apps, certificates and settings.\n- If you're on 3.1.0 or older, install 3.2.0 first. Older versions don't recognise the new ID as an update.\n- If you sign it yourself with the new ID instead, it's installed next to the old copy, as a new app with nothing in it. Make a backup in the old copy and restore it in the new one to move over.\n- Links that start with risha:// work, as well as the feather:// ones.",
+          "localizedDescription": "- Settings > Backup saves everything to one password-protected file: certificates, sources, settings, signing history, logs, pairings, apps and tweaks. Apps and tweaks can be left out. Restore it in any copy of Risha, also one with another bundle ID.\n- Risha has its own icon, with dark and tinted versions. Settings > App Icon has an inverted one too.\n- Risha's bundle ID is now com.ramadi.risha. Update from Settings > Updates and it replaces the copy you have, keeping its apps, certificates and settings.\n- If you're on 3.1.0 or older, install 3.2.0 first. Older versions don't recognise the new ID as an update.\n- If you sign it yourself with the new ID instead, it's installed next to the old copy, as a new app with nothing in it. Make a backup in the old copy and restore it in the new one to move over.\n- Links that start with risha:// work.",
           "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.3.0/Risha.ipa",
           "size": 17998157,
           "minOSVersion": "16.0"
@@ -107,7 +107,7 @@
         {
           "version": "3.2.0",
           "date": "2026-12-27T05:30:35Z",
-          "localizedDescription": "- Feather AER is now called Risha. It installs over the copy you have, and keeps your apps, certificates and settings.\n- Risha has its own project page, github.com/aRamadi/risha. Sources you've already added keep working.",
+          "localizedDescription": "- The app is now called Risha. It installs over the copy you have, and keeps your apps, certificates and settings.\n- Risha has its own project page, github.com/aRamadi/risha. Sources you've already added keep working.",
           "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.2.0/Risha.ipa",
           "size": 15539433,
           "minOSVersion": "16.0"
@@ -115,16 +115,16 @@
         {
           "version": "3.1.0",
           "date": "2026-12-27T04:35:59Z",
-          "localizedDescription": "- Signing log: see each step live while an app is signed, with warnings and errors in color. It covers every tweak: what was in it, where it was added, and why if it couldn't be.\n- Each app you sign gets its own log. Find them in Settings > Logs, next to the install logs, or with Show Log when signing several apps.\n- If signing fails, you can read the log, go back to the options and try again.\n- An app that couldn't be signed is no longer added to the Library as if it was. Feather now says why, such as a certificate that couldn't be opened.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.1.0/Feather.ipa",
+          "localizedDescription": "- Signing log: see each step live while an app is signed, with warnings and errors in color. It covers every tweak: what was in it, where it was added, and why if it couldn't be.\n- Each app you sign gets its own log. Find them in Settings > Logs, next to the install logs, or with Show Log when signing several apps.\n- If signing fails, you can read the log, go back to the options and try again.\n- An app that couldn't be signed is no longer added to the Library as if it was. Risha now says why, such as a certificate that couldn't be opened.",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.1.0/Risha.ipa",
           "size": 15538190,
           "minOSVersion": "16.0"
         },
         {
           "version": "3.0.0",
           "date": "2026-12-27T04:31:03Z",
-          "localizedDescription": "- Updates, in Settings: check for a new Feather, read what changed, then download, sign and install it with one tap. You can also go back to an older version. Checking when Feather opens is off unless you turn it on.\n- Info.plist editor: when signing an app, open Modify > Info.plist to add, change or remove entries, pick background modes, or edit it as text.\n- Fix File Picker: a signing option for apps where nothing happens when you pick a file.\n- Enable iPhone Duo Support: a signing option that fills the unfolded screen. Apps that wouldn't open with it are signed without it, and you're told.\n- Signing options are grouped again, with a short explanation under the ones that need it.\n- Tab bar settings, in Appearance: show or hide names, shrink while scrolling (iPhone with iOS 26 or later), and choose the tab Feather opens on.\n- Storage Used, in Settings: see what takes up space, delete the biggest apps and archives, and clear what isn't needed.\n- Ignore an app's updates by swiping left on it in the updates list.\n- About has new credits, sources and licenses. The repository and feedback links go to this fork.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.0.0/Feather.ipa",
+          "localizedDescription": "- Updates, in Settings: check for a new Risha, read what changed, then download, sign and install it with one tap. You can also go back to an older version. Checking when Risha opens is off unless you turn it on.\n- Info.plist editor: when signing an app, open Modify > Info.plist to add, change or remove entries, pick background modes, or edit it as text.\n- Fix File Picker: a signing option for apps where nothing happens when you pick a file.\n- Enable iPhone Duo Support: a signing option that fills the unfolded screen. Apps that wouldn't open with it are signed without it, and you're told.\n- Signing options are grouped again, with a short explanation under the ones that need it.\n- Tab bar settings, in Appearance: show or hide names, shrink while scrolling (iPhone with iOS 26 or later), and choose the tab Risha opens on.\n- Storage Used, in Settings: see what takes up space, delete the biggest apps and archives, and clear what isn't needed.\n- Ignore an app's updates by swiping left on it in the updates list.\n- About has new credits, sources and licenses. The repository and feedback links go to this fork.",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-3.0.0/Risha.ipa",
           "size": 15496951,
           "minOSVersion": "16.0"
         },
@@ -132,15 +132,15 @@
           "version": "2.20.0",
           "date": "2026-12-27T04:10:16Z",
           "localizedDescription": "- Updates: the arrows button in your Library now lists every app with a newer version in its source. Update one or all of them. It also tells you which sources couldn't be checked.\n- Sign several apps at once: tap Edit in your Library, choose the apps, then tap Sign. Each app can be signed like last time, and one that fails doesn't stop the rest.\n- Downloads with the same file name no longer overwrite each other.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.20.0/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.20.0/Risha.ipa",
           "size": 15338516,
           "minOSVersion": "16.0"
         },
         {
           "version": "2.19.1",
           "date": "2026-12-27T04:14:37Z",
-          "localizedDescription": "- Feather no longer deletes your apps and certificates when its database can't be opened. It tells you what's wrong and lets you try again. Only you can choose to start over.\n- The certificate you selected stays selected when you add or delete others. After importing a renewed certificate, tap it to start using it.\n- Apps that aren't for Apple TV start with an iPhone & iPad certificate, even if an Apple TV one is selected.\n- If a tweak can't be added to an app, signing stops and tells you which one. If it's only an extension, the app is signed and you're told.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.19.1/Feather.ipa",
+          "localizedDescription": "- Risha no longer deletes your apps and certificates when its database can't be opened. It tells you what's wrong and lets you try again. Only you can choose to start over.\n- The certificate you selected stays selected when you add or delete others. After importing a renewed certificate, tap it to start using it.\n- Apps that aren't for Apple TV start with an iPhone & iPad certificate, even if an Apple TV one is selected.\n- If a tweak can't be added to an app, signing stops and tells you which one. If it's only an extension, the app is signed and you're told.",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.19.1/Risha.ipa",
           "size": 15285158,
           "minOSVersion": "16.0"
         },
@@ -148,7 +148,7 @@
           "version": "2.19.0",
           "date": "2026-12-27T04:08:56Z",
           "localizedDescription": "- Saved tweaks: add .dylib and .deb files once in Settings > Tweaks, then tap the ones to inject when signing.\n- Signing an app again with a newer copy of a tweak replaces the old one.\n- With a wildcard certificate, the app and each extension are signed with their own ID. This fixes changing the icon inside some apps. Other certificates sign as before.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.19.0/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.19.0/Risha.ipa",
           "size": 15270436,
           "minOSVersion": "16.0"
         },
@@ -156,15 +156,15 @@
           "version": "2.17.0",
           "date": "2026-12-26T23:41:15Z",
           "localizedDescription": "- Install Log, in Settings and on the install sheet, lists each step of an install with its time, what the Apple TV reports, and any error. You can copy it to share.\n- A warning when an install makes no progress for two minutes.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.17.0/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.17.0/Risha.ipa",
           "size": 15237550,
           "minOSVersion": "16.0"
         },
         {
           "version": "2.16.1",
           "date": "2026-12-26T23:13:57Z",
-          "localizedDescription": "- Fixed importing apps shared or opened from other apps, such as Telegram, when nothing happened after Feather opened. If it still can't, it says why.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.16.1/Feather.ipa",
+          "localizedDescription": "- Fixed importing apps shared or opened from other apps, such as Telegram, when nothing happened after Risha opened. If it still can't, it says why.",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.16.1/Risha.ipa",
           "size": 15204692,
           "minOSVersion": "16.0"
         },
@@ -172,15 +172,15 @@
           "version": "2.16.0",
           "date": "2026-12-26T23:08:32Z",
           "localizedDescription": "- Separate Keychain, in signing Properties, keeps an app's saved logins apart from other apps signed with the same certificate. It stays on for updates of apps signed with it. Turning it on for an app you already have signs you out of it once.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.16.0/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.16.0/Risha.ipa",
           "size": 15199374,
           "minOSVersion": "16.0"
         },
         {
           "version": "2.14.0",
           "date": "2026-12-26T23:00:54Z",
-          "localizedDescription": "- Unique IDs: sign an app with an ID that starts with your certificate's, so more than one can be installed. It's in Identifier and under Fix Shared App Data.\n- Choose which shared group each app uses. Feather picks one that no other app has, and remembers it for updates.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.14.0/Feather.ipa",
+          "localizedDescription": "- Unique IDs: sign an app with an ID that starts with your certificate's, so more than one can be installed. It's in Identifier and under Fix Shared App Data.\n- Choose which shared group each app uses. Risha picks one that no other app has, and remembers it for updates.",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.14.0/Risha.ipa",
           "size": 15158897,
           "minOSVersion": "16.0"
         },
@@ -188,7 +188,7 @@
           "version": "2.13.1",
           "date": "2026-12-26T22:31:12Z",
           "localizedDescription": "- Fix Shared App Data also changes the group in the app's Info.plist and other property lists, which some apps use to find it.\n- Fix Shared App Data signs the app with only the group it uses, and not every group your certificate allows.\n- Fix Shared App Data is on the main signing screen, with the app's groups and what each will become.\n- Removed Force the App's Shared Groups, as those apps don't install.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.13.1/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.13.1/Risha.ipa",
           "size": 15149160,
           "minOSVersion": "16.0"
         },
@@ -196,7 +196,7 @@
           "version": "2.13.0",
           "date": "2026-12-26T22:06:39Z",
           "localizedDescription": "- Fix Shared App Data, in signing Properties, makes an app and its extensions share data through a group your certificate allows. Try it if widgets or Top Shelf stay empty after signing.\n- Force the App's Shared Groups, for testing, signs with the app's own groups even if your certificate doesn't allow them.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.13.0/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.13.0/Risha.ipa",
           "size": 15136947,
           "minOSVersion": "16.0"
         },
@@ -204,7 +204,7 @@
           "version": "2.12.2",
           "date": "2026-12-26T21:54:26Z",
           "localizedDescription": "- The signing screen lists an app's extensions, such as widgets and Top Shelf, and shows whether each gets your certificate's profile.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.12.2/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.12.2/Risha.ipa",
           "size": 15129367,
           "minOSVersion": "16.0"
         },
@@ -212,7 +212,7 @@
           "version": "2.12.1",
           "date": "2026-12-26T21:38:50Z",
           "localizedDescription": "- Add Profile to Extensions, in signing Properties, puts your certificate's profile in widgets, Top Shelf and other extensions. Some need it to find the data they share with the app.\n- The entitlements screen shows which shared groups an app uses, and whether your certificate allows them.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.12.1/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.12.1/Risha.ipa",
           "size": 15122288,
           "minOSVersion": "16.0"
         },
@@ -220,7 +220,7 @@
           "version": "2.12.0",
           "date": "2026-12-26T21:16:25Z",
           "localizedDescription": "- Edit an app's entitlements when signing it, in Modify > Entitlements. Anything your certificate doesn't allow is marked.\n- Save entitlements as presets, and use them with other apps.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.12.0/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.12.0/Risha.ipa",
           "size": 15108903,
           "minOSVersion": "16.0"
         },
@@ -228,7 +228,7 @@
           "version": "2.11.3",
           "date": "2026-12-26T19:41:01Z",
           "localizedDescription": "- Swiping and deleting tvOS apps in Library is smoother.\n- Deleting any large app is instant, with its files removed in the background.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.11.3/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.11.3/Risha.ipa",
           "size": 15053859,
           "minOSVersion": "16.0"
         },
@@ -236,7 +236,7 @@
           "version": "2.11.2",
           "date": "2026-12-26T19:31:15Z",
           "localizedDescription": "- Installs are faster and need less space: apps go to iOS straight from their files, without being packaged first.\n- If installs fail or get stuck, turn on Compatible Installs in Settings > Installation to go back to the old way.",
-          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.11.2/Feather.ipa",
+          "downloadURL": "https://github.com/aRamadi/risha/releases/download/Risha-2.11.2/Risha.ipa",
           "size": 15053941,
           "minOSVersion": "16.0"
         }

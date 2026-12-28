@@ -1,6 +1,6 @@
 //
 //  SigningView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 14.04.2025.
 //
@@ -50,7 +50,7 @@ struct SigningView: View {
 	}
 	
 	/// Whether this is a copy of Risha, and so could update the one in use.
-	private var _isFeather: Bool {
+	private var _isRisha: Bool {
 		app.identifier == Bundle.main.bundleIdentifier
 			|| SelfUpdate.isRisha(app.identifier)
 	}
@@ -256,7 +256,7 @@ extension SigningView {
 					initialValue: _temporaryOptions.appIdentifier ?? (app.identifier ?? ""),
 					certificateIdentifier: _certificateIdentifier(),
 					uniqueIdentifier: _uniqueIdentifier(),
-					currentIdentifier: _isFeather ? Bundle.main.bundleIdentifier : nil,
+					currentIdentifier: _isRisha ? Bundle.main.bundleIdentifier : nil,
 					bindingValue: $_temporaryOptions.appIdentifier
 				)
 			}
@@ -646,7 +646,7 @@ extension SigningView {
 				
 				if _temporaryOptions.post_installAppAfterSigned {
 					DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-						NotificationCenter.default.post(name: Notification.Name("Feather.installApp"), object: nil)
+						NotificationCenter.default.post(name: Notification.Name("Risha.installApp"), object: nil)
 					}
 				}
 				dismiss()

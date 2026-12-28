@@ -1,6 +1,6 @@
 //
 //  TweaksView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI
@@ -8,7 +8,7 @@ import UniformTypeIdentifiers
 import NimbleViews
 
 // MARK: - View
-/// The tweaks kept in Feather.
+/// The tweaks kept in Risha.
 struct TweaksView: View {
 	@ObservedObject private var _library = TweakLibrary.shared
 	

@@ -1,6 +1,6 @@
 //
 //  LocalCA.swift
-//  Feather
+//  Risha
 //
 //  Issues the certificates used by the "Fully Local" install server.
 //
@@ -15,7 +15,7 @@ import X509
 /// The root is name constrained to `localhost`, so even if its key leaked it
 /// could not be used to impersonate a real website to the device trusting it.
 enum LocalCA {
-	static let hostname = "feather.localhost"
+	static let hostname = "risha.localhost"
 	
 	private static let _day: TimeInterval = 60 * 60 * 24
 	/// Reissue the server certificate when it has less than this left.
@@ -73,7 +73,7 @@ enum LocalCA {
 	
 	// MARK: Server certificate
 	/// Returns the server certificate in `directory`, issuing a new one if it is
-	/// missing, about to expire, or was not issued by `root`.
+	/// missing, about to expire, for another name, or was not issued by `root`.
 	static func serverCertificate(
 		in directory: URL,
 		root: Root,
@@ -127,12 +127,14 @@ enum LocalCA {
 			let pemString = try? String(contentsOf: pem, encoding: .utf8),
 			let certificate = try? X509.Certificate(pemEncoded: crtString),
 			let key = try? X509.Certificate.PrivateKey(pemEncoded: pemString),
-			let rootCertificate = try? root.certificate()
+			let rootCertificate = try? root.certificate(),
+			let names = try? certificate.extensions.subjectAlternativeNames
 		else {
 			return false
 		}
 		
 		return certificate.publicKey == key.publicKey
+			&& names.contains(GeneralName.dnsName(hostname))
 			&& rootCertificate.publicKey.isValidSignature(certificate.signature, for: certificate)
 			&& certificate.notValidBefore <= now
 			&& certificate.notValidAfter > now.addingTimeInterval(_renewalWindow)

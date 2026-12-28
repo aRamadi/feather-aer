@@ -1,6 +1,6 @@
 //
 //  LibraryInfoView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 14.04.2025.
 //

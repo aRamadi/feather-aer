@@ -1,12 +1,12 @@
 //
-//  SigningHistory+Feather.swift
-//  Feather
+//  SigningHistory+App.swift
+//  Risha
 //
 
 import Foundation
 
 extension SigningHistory {
-	private static let _didImportKey = "Feather.signingHistoryDidImport"
+	private static let _didImportKey = "Risha.signingHistoryDidImport"
 	
 	/// Adds the apps signed before there was a history, from their signatures. Only once, so
 	/// that those deleted from the history don't come back.
@@ -60,7 +60,7 @@ extension SigningHistory {
 		var record = record
 		record.keychainGroups = file.values[SigningRecord.keychainKey] as? [String] ?? []
 		record.sharedGroups = file.values[SharedGroups.key] as? [String] ?? []
-		record.isFixed = info[SharedGroupsFix.infoKey] != nil
+		record.isFixed = SharedGroupsFix.groups(in: info) != nil
 		return record
 	}
 }

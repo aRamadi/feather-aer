@@ -1,6 +1,6 @@
 //
 //  ScrollUpReader.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

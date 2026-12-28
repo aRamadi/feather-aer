@@ -1,6 +1,6 @@
 //
 //  AppleTVIconDrawing.swift
-//  Feather
+//  Risha
 //
 
 import Accelerate

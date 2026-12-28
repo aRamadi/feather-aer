@@ -21,11 +21,9 @@ import zipfile
 
 REPO = os.environ["GITHUB_REPOSITORY"]
 SITE = f"https://github.com/{REPO}"
-# Not "v", which the original Feather's tags start with.
+# Not "v", which the original project's tags start with.
 PREFIX = "Risha-"
 IPA = "Risha.ipa"
-# What it was called before.
-OLD_IPA = "Feather.ipa"
 SOURCE = "source.json"
 OLD_SOURCE = "app-repo.json"
 
@@ -63,12 +61,12 @@ def plain(text):
 def make_source(info, size, changes, releases):
     version = info["CFBundleShortVersionString"]
 
-    def entry(version, date, size, changes, name=IPA):
+    def entry(version, date, size, changes):
         return {
             "version": version,
             "date": date,
             "localizedDescription": plain(changes),
-            "downloadURL": f"{SITE}/releases/download/{PREFIX}{version}/{name}",
+            "downloadURL": f"{SITE}/releases/download/{PREFIX}{version}/{IPA}",
             "size": size,
             "minOSVersion": info["MinimumOSVersion"],
         }
@@ -77,17 +75,17 @@ def make_source(info, size, changes, releases):
     versions = [entry(version, now, size, changes)]
     for release in releases:
         other = release["tag_name"].removeprefix(PREFIX)
-        ipa = next((a for a in release["assets"] if a["name"] in (IPA, OLD_IPA)), None)
+        ipa = next((a for a in release["assets"] if a["name"] == IPA), None)
         if release["draft"] or not release["tag_name"].startswith(PREFIX) or other == version or not ipa:
             continue
-        versions.append(entry(other, release["published_at"], ipa["size"], release["body"] or "", ipa["name"]))
+        versions.append(entry(other, release["published_at"], ipa["size"], release["body"] or ""))
     versions.sort(key=lambda v: order(v["version"]), reverse=True)
 
     newest = versions[0]
     icon = f"https://raw.githubusercontent.com/{REPO}/main/Risha/Resources/Assets.xcassets/AppIcon.appiconset/Risha-Any.png"
     return {
         "name": "Risha",
-        "identifier": "aer.feather.source",
+        "identifier": "com.ramadi.risha.source",
         "subtitle": "Builds of Risha",
         "website": SITE,
         "iconURL": icon,
@@ -97,7 +95,7 @@ def make_source(info, size, changes, releases):
             "bundleIdentifier": info["CFBundleIdentifier"],
             "developerName": REPO.split("/")[0],
             "subtitle": "On-device signing application",
-            "localizedDescription": "An on-device signer based on Feather, with Apple TV installs, background installs and self-updating.",
+            "localizedDescription": "An on-device signer with Apple TV installs, background installs and self-updating.",
             "iconURL": icon,
             "tintColor": "14898f",
             "category": "utilities",

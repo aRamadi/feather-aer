@@ -1,6 +1,6 @@
 //
 //  TemporaryFiles.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -54,10 +54,10 @@ struct TemporaryFile: Identifiable, Equatable {
 	
 	static func kind(of name: String) -> Kind {
 		let kinds: [(String, Kind)] = [
-			("FeatherImport_", .importing), ("FeatherSigning_", .signing), ("FeatherInstall_", .installing),
-			("FeatherTweak_", .tweak), ("FeatherShared_", .shared), ("Backup-", .backup), ("Deleted-", .deleted),
-			("CFNetworkDownload_", .download), ("FeatherDownloads", .download), ("FeatherUpdate-", .update),
-			("FeatherEntitlements-", .entitlements),
+			("RishaImport_", .importing), ("RishaSigning_", .signing), ("RishaInstall_", .installing),
+			("RishaTweak_", .tweak), ("RishaShared_", .shared), ("Backup-", .backup), ("Deleted-", .deleted),
+			("CFNetworkDownload_", .download), ("RishaDownloads", .download), ("RishaUpdate-", .update),
+			("RishaEntitlements-", .entitlements),
 		]
 		if let kind = kinds.first(where: { name.hasPrefix($0.0) })?.1 { return kind }
 		if name.hasSuffix(SharedFile.inboxSuffix) { return .picked }

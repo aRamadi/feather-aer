@@ -1,6 +1,6 @@
 //
 //  LocalCAKeychain.swift
-//  Feather
+//  Risha
 //
 //  Keeps the local root (key and certificate) out of the documents directory,
 //  which is visible in the Files app.
@@ -10,7 +10,7 @@ import Foundation
 import Security
 
 enum LocalCAKeychain {
-	static let item = PrivateItem(service: "Feather.LocalCA", account: "root")
+	static let item = PrivateItem(service: "Risha.LocalCA", account: "root", oldService: OldNames.localCA)
 	private static let _lock = NSLock()
 	
 	/// Returns the stored root, creating it on first use.

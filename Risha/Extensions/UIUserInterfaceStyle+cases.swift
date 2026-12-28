@@ -1,6 +1,6 @@
 //
 //  UIUserInterfaceStyle+cases.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 14.06.2025.
 //

@@ -1,6 +1,6 @@
 //
 //  Backup.swift
-//  Feather
+//  Risha
 //
 
 import CoreData
@@ -11,7 +11,7 @@ enum Backup {
 	static let fileExtension = "rishabackup"
 	static let minimumPassword = 8
 	/// Only about the copy they were set in.
-	static let skippedSettings = ["Feather.selfUpdate.pending", BackupRestore.resultKey, "Feather.appIcon"]
+	static let skippedSettings = ["Risha.selfUpdate.pending", BackupRestore.resultKey, "Risha.appIcon"]
 	
 	struct Contents: Codable, Equatable {
 		/// Imported and signed apps, and archives.
@@ -33,7 +33,7 @@ enum Backup {
 		var support = URL.applicationSupportDirectory
 		/// Where a backup is unpacked.
 		var work = URL.libraryDirectory
-		var database = "Feather.sqlite"
+		var database = OldNames.database(in: .applicationSupportDirectory)
 		
 		static let apps = ["Signed", "Unsigned"]
 		static let archives = "Archives"

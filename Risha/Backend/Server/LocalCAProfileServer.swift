@@ -1,6 +1,6 @@
 //
 //  LocalCAProfileServer.swift
-//  Feather
+//  Risha
 //
 //  Serves the public root certificate over loopback HTTP, so that Safari can
 //  offer to install it. iOS has no API for an app to do this itself.
@@ -11,7 +11,7 @@ import Network
 
 final class LocalCAProfileServer {
 	private let _der: Data
-	private let _queue = DispatchQueue(label: "Feather.LocalCAProfileServer")
+	private let _queue = DispatchQueue(label: "Risha.LocalCAProfileServer")
 	private var _listener: NWListener?
 	
 	init(der: Data) {
@@ -30,7 +30,7 @@ final class LocalCAProfileServer {
 			switch state {
 			case .ready:
 				guard let port = listener?.port?.rawValue else { return }
-				result = .success(URL(string: "http://127.0.0.1:\(port)/FeatherLocalCA.cer")!)
+				result = .success(URL(string: "http://127.0.0.1:\(port)/RishaLocalCA.cer")!)
 			case .failed(let error):
 				result = .failure(error)
 			default:
@@ -49,7 +49,7 @@ final class LocalCAProfileServer {
 					return
 				}
 				
-				let isCertificate = data.starts(with: Data("GET /FeatherLocalCA.cer ".utf8))
+				let isCertificate = data.starts(with: Data("GET /RishaLocalCA.cer ".utf8))
 				let body = isCertificate ? _der : Data()
 				let head = [
 					isCertificate ? "HTTP/1.1 200 OK" : "HTTP/1.1 404 Not Found",

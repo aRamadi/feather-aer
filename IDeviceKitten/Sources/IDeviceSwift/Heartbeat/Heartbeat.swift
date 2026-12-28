@@ -1,6 +1,6 @@
 //
 //  Heartbeat.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 23.04.2025.
 //
@@ -71,7 +71,7 @@ public class HeartbeatManager {
 	}
 	
 	/// Returns (idevice) pairing file path
-	/// - Returns: `Documents/Feather/pairingFile.plist`
+	/// - Returns: `Documents/Risha/pairingFile.plist`
 	static public func pairingFile() -> String {
 		FileManager.default.urls(for: .documentDirectory, in: .userDomainMask).first!.appendingPathComponent("pairingFile.plist").relativePath
 	}

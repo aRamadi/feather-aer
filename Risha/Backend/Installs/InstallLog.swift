@@ -1,6 +1,6 @@
 //
 //  InstallLog.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -33,7 +33,7 @@ struct InstallLog: Codable, Identifiable, Equatable {
 	/// What not to put in the log, as it may be shared, and what to say instead.
 	var privateName: String?
 	var lines: [Line] = []
-	/// `nil` while it's going, or if Feather closed before the end.
+	/// `nil` while it's going, or if Risha closed before the end.
 	var outcome: Outcome?
 	/// Whether it's about signing instead of installing.
 	var isSigning: Bool?
@@ -78,14 +78,14 @@ struct InstallLog: Codable, Identifiable, Equatable {
 struct StallWatch {
 	enum Event: Equatable {
 		case none
-		/// iOS paused Feather for this many seconds, so nothing could happen.
+		/// iOS paused Risha for this many seconds, so nothing could happen.
 		case paused(Int)
 		case stalled
 		case resumed
 	}
 	
 	let limit: TimeInterval
-	/// Checks further apart than this mean Feather wasn't running.
+	/// Checks further apart than this mean Risha wasn't running.
 	let longestGap: TimeInterval
 	private(set) var isStalled = false
 	
@@ -133,13 +133,13 @@ final class InstallLogs: ObservableObject {
 	)
 	
 	@Published private(set) var all: [InstallLog] = []
-	/// Those that aren't done, and haven't been since Feather opened.
+	/// Those that aren't done, and haven't been since Risha opened.
 	private(set) var running: Set<UUID> = []
 	
 	let limit: Int
 	
 	private let _file: URL
-	private let _queue = DispatchQueue(label: "Feather.installLogs", qos: .utility)
+	private let _queue = DispatchQueue(label: "Risha.installLogs", qos: .utility)
 	private let _unsaved = Unsaved()
 	
 	/// What's still to be written. While one version is being written, only the newest of

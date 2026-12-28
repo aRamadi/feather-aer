@@ -1,6 +1,6 @@
 //
-//  FeatherApp.swift
-//  Feather
+//  RishaApp.swift
+//  Risha
 //
 //  Created by samara on 10.04.2025.
 //
@@ -11,7 +11,7 @@ import IDeviceSwift
 import OSLog
 
 @main
-struct FeatherApp: App {
+struct RishaApp: App {
 	@UIApplicationDelegateAdaptor(AppDelegate.self) var appDelegate
 	
 	let heartbeat = HeartbeatManager.shared
@@ -23,6 +23,8 @@ struct FeatherApp: App {
 	init() {
 		// Before the database, settings or logs are opened.
 		BackupManager.restoreIfNeeded()
+		// After restoring, as an older backup has the old names too.
+		OldNames.replace()
 		ThemeColor.migrate()
 	}
 	
@@ -58,7 +60,7 @@ struct FeatherApp: App {
 			}
 			// dear god help me
 			.onAppear {
-				if let style = UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: "Feather.userInterfaceStyle")) {
+				if let style = UIUserInterfaceStyle(rawValue: UserDefaults.standard.integer(forKey: "Risha.userInterfaceStyle")) {
 					UIApplication.topViewController()?.view.window?.overrideUserInterfaceStyle = style
 				}
 				
@@ -73,9 +75,9 @@ struct FeatherApp: App {
 	}
 	
 	private func _handleURL(_ url: URL) {
-		// Links made for Feather work too.
-		if ["risha", "feather"].contains(url.scheme?.lowercased()) {
-			/// feather://import-certificate?p12=<base64>&mobileprovision=<base64>&password=<base64>
+		// Many websites have links that start with the second one.
+		if ["risha", OldNames.linkScheme].contains(url.scheme?.lowercased()) {
+			/// risha://import-certificate?p12=<base64>&mobileprovision=<base64>&password=<base64>
 			if url.host == "import-certificate" {
 				guard
 					let components = URLComponents(url: url, resolvingAgainstBaseURL: false),
@@ -137,7 +139,7 @@ struct FeatherApp: App {
 				
 				return
 			}
-			/// feather://export-certificate?callback_template=<template>
+			/// risha://export-certificate?callback_template=<template>
 			/// ?callback_template=: This is how we callback to the application requesting the certificate, this will be a url scheme
 			/// 	example: livecontainer%3A%2F%2Fcertificate%3Fcert%3D%24%28BASE64_CERT%29%26password%3D%24%28PASSWORD%29
 			/// 	decoded: livecontainer://certificate?cert=$(BASE64_CERT)&password=$(PASSWORD)
@@ -154,7 +156,7 @@ struct FeatherApp: App {
 				
 				FR.exportCertificateAndOpenUrl(using: callbackTemplate)
 			}
-			/// feather://source/<url>
+			/// risha://source/<url>
 			if let fullPath = url.validatedScheme(after: "/source/") {
 				Task { @MainActor in
 					guard await UIAlertController.confirm(
@@ -165,7 +167,7 @@ struct FeatherApp: App {
 					FR.handleSource(fullPath) { }
 				}
 			}
-			/// feather://install/<url.ipa>
+			/// risha://install/<url.ipa>
 			if
 				let fullPath = url.validatedScheme(after: "/install/"),
 				let downloadURL = URL(string: fullPath)
@@ -212,9 +214,6 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 				return DataLoader(configuration: config)
 			}()
 			let dataCache = try? DataCache(name: "com.ramadi.risha.datacache") // disk cache
-			// What it was called before 3.3.0. Everything in it is downloaded again when it's needed.
-			let oldCache = URL.cachesDirectory.appendingPathComponent("thewonderofyou.Feather.datacache")
-			DispatchQueue.global(qos: .utility).async { try? FileManager.default.removeItem(at: oldCache) }
 			let imageCache = Nuke.ImageCache() // memory cache
 			dataCache?.sizeLimit = 500 * 1024 * 1024
 			imageCache.costLimit = 100 * 1024 * 1024
@@ -246,7 +245,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 	private func _addDefaultCertificates() {
 		guard
 			Storage.shared.problem == nil,
-			UserDefaults.standard.bool(forKey: "feather.didImportDefaultCertificates") == false,
+			UserDefaults.standard.bool(forKey: "risha.didImportDefaultCertificates") == false,
 			let signingAssetsURL = Bundle.main.url(forResource: "signing-assets", withExtension: nil)
 		else {
 			return
@@ -289,7 +288,7 @@ class AppDelegate: NSObject, UIApplicationDelegate {
 					
 				}
 			}
-			UserDefaults.standard.set(true, forKey: "feather.didImportDefaultCertificates")
+			UserDefaults.standard.set(true, forKey: "risha.didImportDefaultCertificates")
 		} catch {
 			Logger.misc.error("Failed to list signing-assets: \(error)")
 		}

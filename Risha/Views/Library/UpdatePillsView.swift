@@ -1,6 +1,6 @@
 //
 //  UpdatePillsView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

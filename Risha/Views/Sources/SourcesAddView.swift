@@ -1,6 +1,6 @@
 //
 //  SourcesAddView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 1.05.2025.
 //
@@ -36,7 +36,7 @@ struct SourcesAddView: View {
 	
 	@State var recommendedSourcesData: [(url: URL, data: ASRepository)] = []
 	let recommendedSources: [URL] = [
-		"https://raw.githubusercontent.com/claration/Feather/refs/heads/main/app-repo.json",
+		"https://raw.githubusercontent.com/aRamadi/risha/refs/heads/main/source.json",
 		"https://raw.githubusercontent.com/Aidoku/Aidoku/altstore/apps.json",
 		"https://github.com/chachillie/Flycast-iOS/raw/main/flycast-ios.json",
 		"https://xitrix.github.io/iTorrent/AltStore.json",

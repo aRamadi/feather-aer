@@ -15,9 +15,9 @@ jobs:
     runs-on: macos-26-intel
     timeout-minutes: 45
     env:
-      COMPILED: /Users/runner/feather-compiled
+      COMPILED: /Users/runner/risha-compiled
       # The same folder every time, or the compiled code wouldn't match.
-      WORK: /Users/runner/feather-build
+      WORK: /Users/runner/risha-build
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

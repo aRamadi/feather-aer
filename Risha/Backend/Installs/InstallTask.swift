@@ -1,6 +1,6 @@
 //
 //  InstallTask.swift
-//  Feather
+//  Risha
 //
 //  One app being installed or archived. It's owned by `InstallManager` rather
 //  than by the sheet showing it, so it carries on when that's closed.
@@ -53,9 +53,9 @@ final class InstallTask: ObservableObject, Identifiable {
 		self.identifier = app.identifier ?? ""
 		self.isSharing = isSharing
 		self.appleTV = appleTV
-		self._isIdevice = appleTV == nil && defaults.integer(forKey: "Feather.installationMethod") == 1
-		self._serverMethod = defaults.integer(forKey: "Feather.serverMethod")
-		self._useShareSheet = defaults.bool(forKey: "Feather.useShareSheetForArchiving")
+		self._isIdevice = appleTV == nil && defaults.integer(forKey: "Risha.installationMethod") == 1
+		self._serverMethod = defaults.integer(forKey: "Risha.serverMethod")
+		self._useShareSheet = defaults.bool(forKey: "Risha.useShareSheetForArchiving")
 		self.isSelfUpdate = appleTV == nil && !isSharing && !_isIdevice && SelfUpdate.isCurrentApp(app)
 		self.viewModel = InstallerStatusViewModel(isIdevice: _isIdevice || appleTV != nil)
 		self.logID = isSharing ? nil : UUID()
@@ -388,7 +388,7 @@ final class InstallTask: ObservableObject, Identifiable {
 			"Signed for: \(file.values["application-identifier"] as? String ?? "none")",
 			"Shared groups: \(list(SharedGroups.key))",
 			"Keychain groups: \(list(SigningRecord.keychainKey))",
-			"Fix Shared App Data: \(info[SharedGroupsFix.infoKey] != nil ? "on" : "off")"
+			"Fix Shared App Data: \(SharedGroupsFix.groups(in: info) != nil ? "on" : "off")"
 		]
 	}
 	

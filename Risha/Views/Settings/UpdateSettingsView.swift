@@ -1,18 +1,18 @@
 //
 //  UpdateSettingsView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI
 import NimbleViews
 
 // MARK: - View
-/// Updates for Feather itself, and how the apps in the library are checked.
+/// Updates for Risha itself, and how the apps in the library are checked.
 struct UpdateSettingsView: View {
 	@ObservedObject private var _updater = SelfUpdater.shared
 	@ObservedObject private var _apps = UpdateManager.shared
 	
-	@AppStorage(SelfUpdater.checksKey) private var _checksFeather = false
+	@AppStorage(SelfUpdater.checksKey) private var _checksRisha = false
 	@AppStorage(SelfUpdater.checksAppsKey) private var _checksApps = false
 	/// Empty for the best one.
 	@State private var _certificate = ""
@@ -23,7 +23,7 @@ struct UpdateSettingsView: View {
 	// MARK: Body
 	var body: some View {
 		NBList(.localized("Updates")) {
-			_feather()
+			_risha()
 			_options()
 			_library()
 		}
@@ -44,12 +44,12 @@ struct UpdateSettingsView: View {
 // MARK: - Extension: View
 extension UpdateSettingsView {
 	@ViewBuilder
-	private func _feather() -> some View {
+	private func _risha() -> some View {
 		NBSection("Risha") {
 			LabeledContent(.localized("Installed"), value: _updater.current)
 			
 			if let release = _updater.newest {
-				FeatherReleaseView(release: release)
+				RishaReleaseView(release: release)
 				_installButton(release)
 				if _updater.skipped == release.version {
 					Button(.localized("Stop Skipping This Version")) { _updater.setSkipped(nil) }
@@ -79,7 +79,7 @@ extension UpdateSettingsView {
 			
 			if !_updater.releases.isEmpty {
 				NavigationLink(.localized("All Versions")) {
-					FeatherReleasesView { _installButton($0) }
+					RishaReleasesView { _installButton($0) }
 				}
 			}
 		} footer: {
@@ -88,11 +88,14 @@ extension UpdateSettingsView {
 	}
 	
 	@ViewBuilder
-	private func _installButton(_ release: FeatherRelease) -> some View {
+	private func _installButton(_ release: RishaRelease) -> some View {
 		switch _updater.state {
 		case .idle:
 			Button {
-				_install(release)
+				Task {
+					guard await _confirm(release) else { return }
+					_install(release)
+				}
 			} label: {
 				switch release.change(from: _updater.current) {
 				case .update: Label(.localized("Update"), systemImage: "arrow.down.circle")
@@ -126,7 +129,7 @@ extension UpdateSettingsView {
 	@ViewBuilder
 	private func _options() -> some View {
 		Section {
-			Toggle(.localized("Check When Risha Opens"), isOn: $_checksFeather)
+			Toggle(.localized("Check When Risha Opens"), isOn: $_checksRisha)
 			if _certificates.count > 1 {
 				Picker(.localized("Certificate"), selection: $_certificate) {
 					Text(.localized("Automatic")).tag("")
@@ -178,7 +181,16 @@ extension UpdateSettingsView {
 		certificate.nickname ?? Storage.shared.getProvisionFileDecoded(for: certificate)?.Name ?? .localized("Unknown")
 	}
 	
-	private func _install(_ release: FeatherRelease) {
+	private func _confirm(_ release: RishaRelease) async -> Bool {
+		if release.canReadData { return true }
+		return await UIAlertController.confirm(
+			title: .localized("Go Back to %@?", arguments: release.version),
+			message: .localized("Versions before 3.7.0 can't find your apps, certificates and settings. They're kept, and are back when you update again."),
+			action: .localized("Go Back")
+		)
+	}
+	
+	private func _install(_ release: RishaRelease) {
 		Task {
 			UIApplication.shared.isIdleTimerDisabled = true
 			defer { UIApplication.shared.isIdleTimerDisabled = false }
@@ -194,8 +206,8 @@ extension UpdateSettingsView {
 }
 
 // MARK: - View
-private struct FeatherReleaseView: View {
-	let release: FeatherRelease
+private struct RishaReleaseView: View {
+	let release: RishaRelease
 	
 	var body: some View {
 		VStack(alignment: .leading, spacing: 6) {
@@ -216,10 +228,10 @@ private struct FeatherReleaseView: View {
 }
 
 // MARK: - View
-private struct FeatherReleasesView<Install: View>: View {
+private struct RishaReleasesView<Install: View>: View {
 	@ObservedObject private var _updater = SelfUpdater.shared
 	@State private var _open: String?
-	@ViewBuilder let install: (FeatherRelease) -> Install
+	@ViewBuilder let install: (RishaRelease) -> Install
 	
 	var body: some View {
 		NBList(.localized("All Versions"), displayMode: .inline) {
@@ -229,7 +241,7 @@ private struct FeatherReleasesView<Install: View>: View {
 						get: { _open == release.id },
 						set: { _open = $0 ? release.id : nil }
 					)) {
-						FeatherReleaseView(release: release)
+						RishaReleaseView(release: release)
 						install(release)
 					} label: {
 						HStack {

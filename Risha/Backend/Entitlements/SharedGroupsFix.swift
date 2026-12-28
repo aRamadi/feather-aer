@@ -1,6 +1,6 @@
 //
 //  SharedGroupsFix.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -28,9 +28,14 @@ enum SharedGroupsFix {
 		}
 	}
 	
-	static let infoKey = "FeatherSharedGroups"
+	private static let _infoKey = "RishaSharedGroups"
 	/// Short, as programs can have very little room for another library.
 	private static let _name = "FSG.dylib"
+	
+	/// The groups an app that was fixed uses, or `nil` if it wasn't.
+	static func groups(in info: NSDictionary) -> [String]? {
+		(info[_infoKey] ?? info[OldNames.sharedGroupsKey]) as? [String]
+	}
 	
 	/// The groups in some entitlements that an app can ask for by name.
 	static func usableGroups(in entitlements: [String: Any]) -> [String] {
@@ -102,7 +107,8 @@ enum SharedGroupsFix {
 			throw Failure.notAdded(bundle.lastPathComponent)
 		}
 		try library.write(to: bundle.appendingPathComponent(_name))
-		info[infoKey] = groups
+		info[OldNames.sharedGroupsKey] = nil
+		info[_infoKey] = groups
 		try info.write(to: infoURL)
 	}
 }

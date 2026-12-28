@@ -1,6 +1,6 @@
 //
 //  SourcesCellView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 1.05.2025.
 //

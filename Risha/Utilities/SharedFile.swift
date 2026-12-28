@@ -1,11 +1,11 @@
 //
 //  SharedFile.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
 
-/// A file another app shared with Feather, or opened in it.
+/// A file another app shared with Risha, or opened in it.
 enum SharedFile {
 	static func isPackage(_ url: URL) -> Bool {
 		url.isFileURL && ["ipa", "tipa"].contains(url.pathExtension.lowercased())
@@ -19,7 +19,7 @@ enum SharedFile {
 		let hasAccess = url.startAccessingSecurityScopedResource()
 		defer { if hasAccess { url.stopAccessingSecurityScopedResource() } }
 		
-		let folder = directory.appendingPathComponent("FeatherShared_\(UUID().uuidString)", isDirectory: true)
+		let folder = directory.appendingPathComponent("RishaShared_\(UUID().uuidString)", isDirectory: true)
 		try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 		let destination = folder
 			.appendingPathComponent(url.deletingPathExtension().lastPathComponent)
@@ -48,7 +48,7 @@ enum SharedFile {
 	/// The system's own copies are in a folder with this at the end of its name.
 	static let inboxSuffix = "Inbox"
 	
-	/// Deletes a copy the system made for Feather. Never the other app's file.
+	/// Deletes a copy the system made for Risha. Never the other app's file.
 	static func removeFromInbox(_ url: URL, home: URL = URL(fileURLWithPath: NSHomeDirectory())) {
 		let folder = url.deletingLastPathComponent().resolvingSymlinksInPath()
 		guard

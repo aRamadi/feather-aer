@@ -1,6 +1,6 @@
 //
 //  ResetView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 19.06.2025.
 //

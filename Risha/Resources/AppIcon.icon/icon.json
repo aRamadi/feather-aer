@@ -29,11 +29,11 @@
           ],
           "glass" : true,
           "hidden" : false,
-          "image-name" : "Feather.svg",
-          "name" : "Feather"
+          "image-name" : "Risha.svg",
+          "name" : "Risha"
         }
       ],
-      "name" : "Feather",
+      "name" : "Risha",
       "shadow" : {
         "kind" : "neutral",
         "opacity" : 0.15

@@ -1,16 +1,16 @@
 //
 //  TabBarSettings.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI
 import NimbleViews
 
-/// How the tab bar looks, and which tab Feather opens on.
+/// How the tab bar looks, and which tab Risha opens on.
 enum TabBarSettings {
-	static let showsNamesKey = "Feather.tabBar.showsNames"
-	static let shrinksKey = "Feather.tabBar.shrinks"
-	static let launchKey = "Feather.tabBar.launch"
+	static let showsNamesKey = "Risha.tabBar.showsNames"
+	static let shrinksKey = "Risha.tabBar.shrinks"
+	static let launchKey = "Risha.tabBar.launch"
 	
 	static var launchTab: TabEnum {
 		let saved = UserDefaults.standard.string(forKey: launchKey).flatMap(TabEnum.init)

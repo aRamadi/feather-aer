@@ -1,6 +1,6 @@
 //
 //  SigningHandler.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 17.04.2025.
 //
@@ -46,7 +46,7 @@ final class SigningHandler: NSObject {
 		self._options = options
 		self._chosenOptions = options
 		self._uniqueWorkDir = _fileManager.temporaryDirectory
-			.appendingPathComponent("FeatherSigning_\(_uuid)", isDirectory: true)
+			.appendingPathComponent("RishaSigning_\(_uuid)", isDirectory: true)
 		super.init()
 	}
 	
@@ -278,7 +278,7 @@ final class SigningHandler: NSObject {
 	}
 	
 	private func _directory() async throws -> URL {
-		// Documents/Feather/Signed/\(UUID)
+		// Documents/Risha/Signed/\(UUID)
 		_fileManager.signed(_uuid)
 	}
 	

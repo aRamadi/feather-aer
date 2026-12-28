@@ -17,7 +17,7 @@
                BuildableIdentifier = "primary"
                BlueprintIdentifier = "3379C1B82DA869A1004372DA"
                BuildableName = "Risha.app"
-               BlueprintName = "Feather"
+               BlueprintName = "Risha"
                ReferencedContainer = "container:Risha.xcodeproj">
             </BuildableReference>
          </BuildActionEntry>
@@ -46,7 +46,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "3379C1B82DA869A1004372DA"
             BuildableName = "Risha.app"
-            BlueprintName = "Feather"
+            BlueprintName = "Risha"
             ReferencedContainer = "container:Risha.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
@@ -63,7 +63,7 @@
             BuildableIdentifier = "primary"
             BlueprintIdentifier = "3379C1B82DA869A1004372DA"
             BuildableName = "Risha.app"
-            BlueprintName = "Feather"
+            BlueprintName = "Risha"
             ReferencedContainer = "container:Risha.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>

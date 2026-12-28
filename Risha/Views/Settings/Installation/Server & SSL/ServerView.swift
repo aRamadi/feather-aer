@@ -1,6 +1,6 @@
 //
 //  ServerView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 6.05.2025.
 //
@@ -12,8 +12,8 @@ import NimbleViews
 struct ServerView: View {
 	@Environment(\.scenePhase) private var _scenePhase
 	
-	@AppStorage("Feather.ipFix") private var _ipFix: Bool = false
-	@AppStorage("Feather.serverMethod") private var _serverMethod: Int = 0
+	@AppStorage("Risha.ipFix") private var _ipFix: Bool = false
+	@AppStorage("Risha.serverMethod") private var _serverMethod: Int = 0
 	@AppStorage(ServerInstaller.useCustomDomainKey) private var _useCustomDomain: Bool = true
 	
 	@AppStorage(ServerInstaller.compatibleKey) private var _compatible: Bool = false
@@ -70,7 +70,7 @@ struct ServerView: View {
 						}
 					}
 				} footer: {
-					Text(.localized("1. Tap Install Local Certificate and allow the download in Safari.\n2. In the Settings app, open Profile Downloaded and install it.\n3. Go to General > About > Certificate Trust Settings and turn on Risha Local Root CA. It's called Feather Local Root CA if you installed it before Feather AER became Risha.\n\nIt's made on this device, and can only be used for localhost addresses."))
+					Text(.localized("1. Tap Install Local Certificate and allow the download in Safari.\n2. In the Settings app, open Profile Downloaded and install it.\n3. Go to General > About > Certificate Trust Settings and turn on Risha Local Root CA. It's called Risha Local Root CA if you installed it before Risha AER became Risha.\n\nIt's made on this device, and can only be used for localhost addresses."))
 				}
 			}
 		}

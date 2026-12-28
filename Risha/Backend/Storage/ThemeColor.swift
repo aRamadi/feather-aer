@@ -1,13 +1,13 @@
 //
 //  ThemeColor.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
 
 /// The color that buttons and the like have.
 enum ThemeColor {
-	static let key = "Feather.userTintColor"
+	static let key = "Risha.userTintColor"
 	/// From the icon, but light enough to be read in dark mode too.
 	static let standard = "#14898F"
 	static let bright = "#1CB5B8"

@@ -1,6 +1,6 @@
 //
 //  AppleTVCheck.swift
-//  Feather
+//  Risha
 //
 
 import Foundation

@@ -1,6 +1,6 @@
 //
 //  FRAppIconView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 18.04.2025.
 //
@@ -77,8 +77,8 @@ struct FRAppIconView: View {
 	@StateObject private var loader = FRAppIconLoader()
 	
 	@AppStorage(ThemeColor.key) private var selectedColorHex: String = ThemeColor.standard
-	@AppStorage("Feather.shouldTintIcons") private var shouldTintIcons: Bool = false
-	@AppStorage("Feather.shouldChangeIconsBasedOffStyle") private var shouldChangeIconsBasedOffStyle: Bool = false
+	@AppStorage("Risha.shouldTintIcons") private var shouldTintIcons: Bool = false
+	@AppStorage("Risha.shouldChangeIconsBasedOffStyle") private var shouldChangeIconsBasedOffStyle: Bool = false
 	
 	init(app: AppInfoPresentable? = nil, size: CGFloat = 87) {
 		self.app = app

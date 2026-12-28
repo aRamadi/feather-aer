@@ -1,6 +1,6 @@
 //
 //  ServerInstaller+SSL.swift
-//  Feather
+//  Risha
 //
 //  Created by samsam on 10/6/26.
 //
@@ -17,9 +17,9 @@ struct ServerInstallerError: LocalizedError, CustomStringConvertible {
 
 // MARK: - Class extension: Certificates
 extension ServerInstaller {
-	static let useCustomDomainKey = "Feather.useCustomDomain"
+	static let useCustomDomainKey = "Risha.useCustomDomain"
 	/// Installs the way it was done before, packaging first and only using HTTPS.
-	static let compatibleKey = "Feather.compatibleInstalls"
+	static let compatibleKey = "Risha.compatibleInstalls"
 	
 	struct ServerCertificate {
 		let hostname: String

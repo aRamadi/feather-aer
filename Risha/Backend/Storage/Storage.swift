@@ -1,6 +1,6 @@
 //
 //  Persistence.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 10.04.2025.
 //
@@ -13,17 +13,19 @@ final class Storage: ObservableObject {
 	static let shared = Storage()
 	let container: NSPersistentContainer
 	
-	private let _name: String = "Feather"
+	static let name = "Risha"
 	
 	/// Why the database couldn't be opened. Nothing is saved until it is.
 	@Published private(set) var problem: StoreLoader.Problem?
 
 	init(inMemory: Bool = false) {
-		container = NSPersistentContainer(name: _name)
+		container = NSPersistentContainer(name: Self.name)
 
 		if inMemory {
 			container.persistentStoreDescriptions.first?.url =
 				URL(fileURLWithPath: "/dev/null")
+		} else if let store = container.persistentStoreDescriptions.first, let folder = store.url?.deletingLastPathComponent() {
+			store.url = folder.appendingPathComponent(OldNames.database(in: folder))
 		}
 		
 		container.persistentStoreDescriptions.first?.shouldMigrateStoreAutomatically = true

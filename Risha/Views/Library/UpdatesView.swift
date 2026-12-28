@@ -1,6 +1,6 @@
 //
 //  UpdatesView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI
@@ -175,7 +175,7 @@ extension UpdatesView {
 		guard _current(update) == nil else { return }
 		_ = _downloads.startDownload(
 			from: update.downloadURL,
-			id: "FeatherManualDownload_Update_\(update.localUUID)",
+			id: "RishaManualDownload_Update_\(update.localUUID)",
 			sourceProvenance: update.sourceProvenance
 		)
 	}

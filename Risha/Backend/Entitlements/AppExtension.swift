@@ -1,6 +1,6 @@
 //
 //  AppExtension.swift
-//  Feather
+//  Risha
 //
 
 import Foundation

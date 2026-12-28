@@ -1,6 +1,6 @@
 //
 //  EntitlementsTextView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

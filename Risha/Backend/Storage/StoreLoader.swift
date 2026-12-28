@@ -1,6 +1,6 @@
 //
 //  StoreLoader.swift
-//  Feather
+//  Risha
 //
 
 import CoreData
@@ -15,7 +15,7 @@ enum StoreLoader {
 	}
 	
 	/// - Returns: What went wrong, or `nil` if it opened. If it didn't, an empty one in memory
-	///   takes its place so the rest of Feather has something to read.
+	///   takes its place so the rest of Risha has something to read.
 	static func load(_ container: NSPersistentContainer) -> Problem? {
 		var failure: Error?
 		container.loadPersistentStores { _, error in

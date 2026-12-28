@@ -1,6 +1,6 @@
 //
 //  InstallPillsView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

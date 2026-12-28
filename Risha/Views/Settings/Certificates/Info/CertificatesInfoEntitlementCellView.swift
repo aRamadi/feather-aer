@@ -1,6 +1,6 @@
 //
 //  CertificatesInfoEntitlementCellView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 27.04.2025.
 //

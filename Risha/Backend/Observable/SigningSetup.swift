@@ -1,6 +1,6 @@
 //
 //  SigningSetup.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -66,7 +66,7 @@ enum SigningSetup {
 		let current = _edited(options) ?? profile
 		if let file = record.entitlements(from: current, profile: profile) {
 			let url = FileManager.default.temporaryDirectory
-				.appendingPathComponent("FeatherEntitlements-\(UUID().uuidString)")
+				.appendingPathComponent("RishaEntitlements-\(UUID().uuidString)")
 				.appendingPathExtension("entitlements")
 			try file.xml().write(to: url, options: .atomic)
 			options.appEntitlementsFile = url

@@ -1,6 +1,6 @@
 //
 //  TweakLibrary.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -67,11 +67,11 @@ enum TweakLibraryError: LocalizedError, Equatable {
 	}
 }
 
-/// Tweaks kept in Feather, to inject without having to find them in Files every time.
+/// Tweaks kept in Risha, to inject without having to find them in Files every time.
 /// They're plain files and folders, so they can be added and removed in Files as well.
 final class TweakLibrary: ObservableObject {
 	static let shared = TweakLibrary(defaults: .standard)
-	private static let _rulesKey = "Feather.tweakRules"
+	private static let _rulesKey = "Risha.tweakRules"
 	
 	/// Only changed on the main thread.
 	@Published private(set) var all: [SavedTweak] = []
@@ -206,7 +206,7 @@ final class TweakLibrary: ObservableObject {
 	
 	/// Only takes the tweaks from it, wherever they are in there.
 	private func _makeGroup(from file: URL, at new: URL) throws {
-		let unpacked = _fileManager.temporaryDirectory.appendingPathComponent("FeatherTweak_\(UUID().uuidString)", isDirectory: true)
+		let unpacked = _fileManager.temporaryDirectory.appendingPathComponent("RishaTweak_\(UUID().uuidString)", isDirectory: true)
 		defer { try? _fileManager.removeItem(at: unpacked) }
 		
 		var source = file

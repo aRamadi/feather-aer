@@ -1,6 +1,6 @@
 //
 //  UpdateManager.swift
-//  Feather
+//  Risha
 //
 //  Created by Dominic on 24.05.2026.
 //
@@ -36,7 +36,7 @@ final class UpdateManager: ObservableObject {
 	
 	private let _dataService = NBFetchService()
 	
-	nonisolated private static let _ignoredKey = "Feather.updates.ignored"
+	nonisolated private static let _ignoredKey = "Risha.updates.ignored"
 	/// Apps whose updates aren't shown, and what they're called.
 	@Published private(set) var ignored: [String: String]
 	

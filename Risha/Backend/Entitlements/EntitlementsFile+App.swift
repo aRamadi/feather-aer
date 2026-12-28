@@ -1,6 +1,6 @@
 //
-//  EntitlementsFile+Feather.swift
-//  Feather
+//  EntitlementsFile+App.swift
+//  Risha
 //
 
 import Foundation

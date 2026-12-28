@@ -1,6 +1,6 @@
 //
 //  FilePickerFix.m
-//  Feather
+//  Risha
 //
 //  Added to apps signed with Fix File Picker. Signed with another certificate, some apps
 //  can't read the files you pick, and nothing happens. This has iOS give the app copies

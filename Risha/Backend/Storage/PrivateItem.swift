@@ -1,6 +1,6 @@
 //
 //  PrivateItem.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -18,6 +18,8 @@ struct PrivateItem {
 	
 	let service: String
 	let account: String
+	/// What it was saved as before.
+	var oldService: String?
 	var directory = URL.applicationSupportDirectory.appendingPathComponent("Private")
 	
 	private var _file: URL { directory.appendingPathComponent(service) }
@@ -33,6 +35,18 @@ struct PrivateItem {
 	/// The saved data, or `nil` if there isn't any. Throws if there may be some that
 	/// can't be read right now, so that it isn't mistaken for there being none.
 	func read() throws -> Data? {
+		let old = oldService.map { PrivateItem(service: $0, account: account, directory: directory) }
+		if let data = try _read() {
+			old?._delete()
+			return data
+		}
+		guard let old, let data = try old.read() else { return nil }
+		// Only once it's saved again.
+		if (try? write(data)) != nil { old._delete() }
+		return data
+	}
+	
+	private func _read() throws -> Data? {
 		// The file comes first, as a keychain item from an earlier signing can be old.
 		if let data = try? Data(contentsOf: _file) {
 			if (try? _readKeychain()) != data { try? _writeKeychain(data) }
@@ -62,6 +76,11 @@ struct PrivateItem {
 			}
 			try _writeKeychain(data)
 		}
+	}
+	
+	private func _delete() {
+		try? FileManager.default.removeItem(at: _file)
+		SecItemDelete(_query as CFDictionary)
 	}
 	
 	// MARK: File

@@ -1,6 +1,6 @@
 //
 //  SharedGroupsFix.m
-//  Feather
+//  Risha
 //
 //  Added to apps signed with Fix Shared App Data. The system only lets an app use the
 //  app groups its certificate allows, so when the app asks for any other, this asks for
@@ -64,7 +64,7 @@ static void Replace(Class type, SEL name, void *replacement, void *original) {
 
 __attribute__((constructor)) static void Start(void) {
 	@autoreleasepool {
-		NSArray *groups = [NSBundle.mainBundle objectForInfoDictionaryKey:@"FeatherSharedGroups"];
+		NSArray *groups = [NSBundle.mainBundle objectForInfoDictionaryKey:@"RishaSharedGroups"];
 		if (![groups isKindOfClass:NSArray.class] || groups.count == 0) {
 			return;
 		}

@@ -1,6 +1,6 @@
 //
 //  SigningEntitlementsView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 20.04.2025.
 //
@@ -371,7 +371,7 @@ extension SigningEntitlementsView {
 		}
 		
 		let url = bindingValue ?? FileManager.default.temporaryDirectory
-			.appendingPathComponent("FeatherEntitlements-\(UUID().uuidString)")
+			.appendingPathComponent("RishaEntitlements-\(UUID().uuidString)")
 			.appendingPathExtension("entitlements")
 		do {
 			try _file.xml().write(to: url, options: .atomic)

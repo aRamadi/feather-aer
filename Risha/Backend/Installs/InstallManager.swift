@@ -1,6 +1,6 @@
 //
 //  InstallManager.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI
@@ -41,7 +41,7 @@ final class InstallManager: ObservableObject {
 		let task = InstallTask(app: app, isSharing: isSharing, appleTV: appleTV)
 		let active = installs.filter { $0.isActive }
 		
-		// Feather quits at the end of an update, which would cut off the others.
+		// Risha quits at the end of an update, which would cut off the others.
 		if active.contains(where: { $0.isSelfUpdate }) || (task.isSelfUpdate && !active.isEmpty) {
 			UIAlertController.showAlertWithOk(
 				title: .localized("Install"),

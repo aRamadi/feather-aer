@@ -1,11 +1,11 @@
 //
 //  StorageUsage.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
 
-/// How much space the things Feather keeps take.
+/// How much space the things Risha keeps take.
 struct StorageUsage: Equatable {
 	enum Kind: CaseIterable {
 		case signed, imported, archives, tweaks, certificates, caches, temporary, leftovers, other
@@ -23,7 +23,7 @@ struct StorageUsage: Equatable {
 		/// The ones that all of the above are in.
 		var all: [URL]
 		
-		static var feather: Folders {
+		static var risha: Folders {
 			let files = FileManager.default
 			return Folders(
 				signed: files.signed,

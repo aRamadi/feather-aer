@@ -1,6 +1,6 @@
 //
 //  DylibHandler.swift
-//  feather
+//  Risha
 //
 //  Created by samara on 8/17/24.
 //  Copyright (c) 2024 Samara M (khcrysalis)
@@ -92,7 +92,7 @@ class TweakHandler {
 
 		try await _checkEllekit()
 
-		let baseTmpDir = _fileManager.temporaryDirectory.appendingPathComponent("FeatherTweak_\(UUID().uuidString)")
+		let baseTmpDir = _fileManager.temporaryDirectory.appendingPathComponent("RishaTweak_\(UUID().uuidString)")
 		try _fileManager.createDirectoryIfNeeded(at: baseTmpDir)
 		defer { try? _fileManager.removeItem(at: baseTmpDir) }
 		

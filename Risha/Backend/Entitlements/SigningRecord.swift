@@ -1,6 +1,6 @@
 //
 //  SigningRecord.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -125,7 +125,7 @@ struct SigningRecord: Codable, Identifiable, Equatable {
 final class SigningHistory: ObservableObject {
 	static let shared = SigningHistory()
 	
-	private static let _key = "Feather.signingHistory"
+	private static let _key = "Risha.signingHistory"
 	
 	/// Only changed on the main thread.
 	@Published private(set) var all: [SigningRecord] = []

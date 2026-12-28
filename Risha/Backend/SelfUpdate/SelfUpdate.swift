@@ -1,8 +1,8 @@
 //
 //  SelfUpdate.swift
-//  Feather
+//  Risha
 //
-//  Lets Feather install a new version over itself.
+//  Lets Risha install a new version over itself.
 //
 
 import UIKit
@@ -10,10 +10,10 @@ import CryptoKit
 import NimbleExtensions
 
 enum SelfUpdate {
-	private static let _pendingKey = "Feather.selfUpdate.pending"
+	private static let _pendingKey = "Risha.selfUpdate.pending"
 	
 	/// Builds of Risha have one of these IDs, or one that starts with it. The second is from before 3.3.0.
-	private static let _identifiers = ["com.ramadi.risha", "thewonderofyou.Feather"]
+	private static let _identifiers = ["com.ramadi.risha", OldNames.identifier]
 	
 	/// Whether it's the ID of a build of Risha, before it's signed.
 	static func isRisha(_ identifier: String?) -> Bool {
@@ -84,7 +84,7 @@ enum SelfUpdate {
 		return pattern.hasSuffix("*") ? full.hasPrefix(pattern.dropLast()) : full == pattern
 	}
 	
-	/// Closes Feather, so that iOS can replace it.
+	/// Closes Risha, so that iOS can replace it.
 	@MainActor
 	static func finish(_ app: AppInfoPresentable) {
 		if
@@ -96,7 +96,7 @@ enum SelfUpdate {
 		UIApplication.shared.suspend()
 	}
 	
-	/// Says whether the last update worked, the next time Feather is opened.
+	/// Says whether the last update worked, the next time Risha is opened.
 	@MainActor
 	static func reportResult() {
 		guard let expected = UserDefaults.standard.string(forKey: _pendingKey) else { return }

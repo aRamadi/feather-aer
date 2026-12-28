@@ -1,6 +1,6 @@
 //
 //  AppleTVView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

@@ -1,6 +1,6 @@
 //
 //  MachOUtils.h
-//  Feather
+//  Risha
 //
 //  Created by samara on 12.06.2025.
 //

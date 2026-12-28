@@ -1,6 +1,6 @@
 //
 //  InfoPlistView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

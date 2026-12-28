@@ -1,6 +1,6 @@
 //
 //  AppleTVStore.swift
-//  Feather
+//  Risha
 //
 //  The Apple TVs that have been paired. A pairing includes a private key, so they
 //  aren't kept in the documents directory, which is visible in Files.
@@ -18,8 +18,8 @@ final class AppleTVStore: ObservableObject {
 	
 	@Published private(set) var records: [AppleTVRecord] = []
 	
-	static let item = PrivateItem(service: "Feather.AppleTV", account: "paired")
-	private static let _hostNameKey = "Feather.appleTV.hostName"
+	static let item = PrivateItem(service: "Risha.AppleTV", account: "paired", oldService: OldNames.appleTV)
+	private static let _hostNameKey = "Risha.appleTV.hostName"
 	
 	private init() {
 		records = (try? Self._read()) ?? []

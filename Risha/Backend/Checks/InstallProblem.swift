@@ -1,6 +1,6 @@
 //
 //  InstallProblem.swift
-//  Feather
+//  Risha
 //
 //  Based on an idea, and some of the error names, from Quill by NuzFlameV2 (GPL-3.0):
 //  https://github.com/NuzProjects/Quill

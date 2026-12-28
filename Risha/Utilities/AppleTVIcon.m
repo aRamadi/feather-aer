@@ -1,6 +1,6 @@
 //
 //  AppleTVIcon.m
-//  Feather
+//  Risha
 //
 
 #import "AppleTVIcon.h"
@@ -163,7 +163,7 @@ static CGImageRef FRCreateIconFromCatalog(NSURL *url, NSArray<NSString *> *iconN
 }
 
 /// There while an icon is being read. If it's still there the next time, then doing
-/// so made Feather quit, so this version doesn't read any more of them.
+/// so made Risha quit, so this version doesn't read any more of them.
 static NSURL *FRMarker(void) {
 	NSURL *caches = [NSFileManager.defaultManager URLsForDirectory:NSCachesDirectory inDomains:NSUserDomainMask].firstObject;
 	NSString *version = NSBundle.mainBundle.infoDictionary[@"CFBundleShortVersionString"] ?: @"0";

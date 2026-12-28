@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds the library Feather adds to apps for Fix Shared App Data, for iPhone and Apple TV.
-# It's compressed so that it isn't seen as part of Feather's own code.
+# Builds the library Risha adds to apps for Fix Shared App Data, for iPhone and Apple TV.
+# It's compressed so that it isn't seen as part of Risha's own code.
 set -euo pipefail
 
 cd "$(dirname "$0")"

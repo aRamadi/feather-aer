@@ -1,6 +1,6 @@
 //
 //  Storage+Shared.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 17.04.2025.
 //
@@ -33,7 +33,7 @@ extension Storage {
 	}
 	
 	/// Some apps have thousands of files, which take a while to delete. Moving them
-	/// aside is instant, and what's left there is cleared when Feather next opens.
+	/// aside is instant, and what's left there is cleared when Risha next opens.
 	private func _removeInBackground(_ url: URL) {
 		let fileManager = FileManager.default
 		let aside = fileManager.temporaryDirectory.appendingPathComponent("Deleted-\(UUID().uuidString)")

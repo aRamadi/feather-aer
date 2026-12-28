@@ -1,6 +1,6 @@
 //
 //  EntitlementPresets.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -15,7 +15,7 @@ struct EntitlementPreset: Codable, Identifiable, Equatable {
 final class EntitlementPresets: ObservableObject {
 	static let shared = EntitlementPresets()
 	
-	private static let _key = "Feather.entitlementPresets"
+	private static let _key = "Risha.entitlementPresets"
 	
 	@Published private(set) var all: [EntitlementPreset] = []
 	

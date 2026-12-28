@@ -1,6 +1,6 @@
 //
 //  UIImage+AppleTV.swift
-//  Feather
+//  Risha
 //
 
 import CoreGraphics

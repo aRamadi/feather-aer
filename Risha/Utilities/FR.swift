@@ -1,6 +1,6 @@
 //
 //  FR.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 22.04.2025.
 //
@@ -25,7 +25,7 @@ enum FR {
 					if let error { _showImportError(error, for: url) }
 				}
 			} catch {
-				// If this just opened Feather, there may be nothing to show it on yet.
+				// If this just opened Risha, there may be nothing to show it on yet.
 				try? await Task.sleep(nanoseconds: 500_000_000)
 				_showImportError(error, for: url)
 			}

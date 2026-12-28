@@ -1,6 +1,6 @@
 //
 //  LibraryAppIconView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 11.04.2025.
 //
@@ -267,7 +267,7 @@ extension LibraryCellView {
 	private func _startUpdateDownload(_ update: AppUpdate) {
 		_ = DownloadManager.shared.startDownload(
 			from: update.downloadURL,
-			id: "FeatherManualDownload_Update_\(update.localUUID)",
+			id: "RishaManualDownload_Update_\(update.localUUID)",
 			sourceProvenance: update.sourceProvenance
 		)
 	}

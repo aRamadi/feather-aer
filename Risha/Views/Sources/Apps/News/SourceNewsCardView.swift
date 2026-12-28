@@ -1,6 +1,6 @@
 //
 //  SourceNewsCardView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 3.05.2025.
 //

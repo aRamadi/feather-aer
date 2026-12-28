@@ -1,6 +1,6 @@
 //
 //  SelectedCertificate.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -8,9 +8,9 @@ import Foundation
 /// The certificate to sign with, remembered by what it is rather than its place in
 /// the list, which changes when others are added or deleted.
 enum SelectedCertificate {
-	static let key = "feather.selectedCertID"
+	static let key = "risha.selectedCertID"
 	/// Its place in the list, as it was remembered before.
-	static let oldKey = "feather.selectedCert"
+	static let oldKey = "risha.selectedCert"
 	
 	static var id: String? {
 		get { UserDefaults.standard.string(forKey: key).flatMap { $0.isEmpty ? nil : $0 } }

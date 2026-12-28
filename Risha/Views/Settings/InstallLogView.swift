@@ -1,6 +1,6 @@
 //
 //  InstallLogView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

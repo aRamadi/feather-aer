@@ -1,6 +1,6 @@
 //
 //  LinkTarget.swift
-//  Feather
+//  Risha
 //
 
 import Foundation

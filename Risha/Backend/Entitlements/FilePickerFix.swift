@@ -1,13 +1,13 @@
 //
 //  FilePickerFix.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
 import Zsign
 
-/// A library Feather comes with and adds to apps. It's compressed so that it isn't seen
-/// as part of Feather's own code.
+/// A library Risha comes with and adds to apps. It's compressed so that it isn't seen
+/// as part of Risha's own code.
 enum AddedLibrary {
 	static func data(from url: URL?) -> Data? {
 		guard let url, let compressed = NSData(contentsOf: url) else { return nil }

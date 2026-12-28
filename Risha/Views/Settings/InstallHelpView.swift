@@ -1,6 +1,6 @@
 //
 //  InstallHelpView.swift
-//  Feather
+//  Risha
 //
 
 import SwiftUI

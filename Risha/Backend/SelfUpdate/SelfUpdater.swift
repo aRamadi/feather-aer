@@ -1,14 +1,14 @@
 //
 //  SelfUpdater.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
 import CoreData
 import AltSourceKit
 
-/// A version of Feather that can be installed.
-struct FeatherRelease: Identifiable, Equatable {
+/// A version of Risha that can be installed.
+struct RishaRelease: Identifiable, Equatable {
 	enum Change {
 		case update, reinstall, downgrade
 	}
@@ -30,12 +30,17 @@ struct FeatherRelease: Identifiable, Equatable {
 		}
 	}
 	
+	/// Before 3.7.0, everything was kept under other names, which those versions still look for.
+	var canReadData: Bool {
+		version.compare("3.7.0", options: .numeric) != .orderedAscending
+	}
+	
 	/// Newest first.
-	static func all(in repository: ASRepository) -> [FeatherRelease] {
+	static func all(in repository: ASRepository) -> [RishaRelease] {
 		(repository.apps.first?.versions ?? [])
 			.compactMap { version in
 				version.downloadURL.map {
-					FeatherRelease(
+					RishaRelease(
 						version: version.version,
 						date: version.date?.date,
 						notes: version.localizedDescription,
@@ -48,7 +53,7 @@ struct FeatherRelease: Identifiable, Equatable {
 	}
 }
 
-/// Finds new versions of Feather, then downloads and signs them.
+/// Finds new versions of Risha, then downloads and signs them.
 @MainActor
 final class SelfUpdater: ObservableObject {
 	enum State: Equatable {
@@ -78,11 +83,11 @@ final class SelfUpdater: ObservableObject {
 	static let shared = SelfUpdater()
 	static let source = URL(string: "https://raw.githubusercontent.com/aRamadi/risha/refs/heads/main/source.json")!
 	/// Off unless it's turned on.
-	static let checksKey = "Feather.updates.checksFeather"
-	static let checksAppsKey = "Feather.updates.checksApps"
-	private static let _skippedKey = "Feather.updates.skipped"
+	static let checksKey = "Risha.updates.checksRisha"
+	static let checksAppsKey = "Risha.updates.checksApps"
+	private static let _skippedKey = "Risha.updates.skipped"
 	
-	@Published private(set) var releases: [FeatherRelease] = []
+	@Published private(set) var releases: [RishaRelease] = []
 	@Published private(set) var isChecking = false
 	@Published private(set) var problem: String?
 	@Published private(set) var state = State.idle
@@ -91,7 +96,7 @@ final class SelfUpdater: ObservableObject {
 	let current = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
 	private var _progress: NSKeyValueObservation?
 	
-	var newest: FeatherRelease? {
+	var newest: RishaRelease? {
 		releases.first.flatMap { $0.change(from: current) == .update ? $0 : nil }
 	}
 	
@@ -132,7 +137,7 @@ final class SelfUpdater: ObservableObject {
 			let request = URLRequest(url: Self.source, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 30)
 			let (data, response) = try await URLSession.shared.data(for: request)
 			guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.unavailable }
-			let found = FeatherRelease.all(in: try JSONDecoder().decode(ASRepository.self, from: data))
+			let found = RishaRelease.all(in: try JSONDecoder().decode(ASRepository.self, from: data))
 			guard !found.isEmpty else { throw Failure.unavailable }
 			releases = found
 		} catch is DecodingError {
@@ -173,7 +178,7 @@ final class SelfUpdater: ObservableObject {
 	}
 	
 	/// Downloads and signs a version, ready to install over this one.
-	func prepare(_ release: FeatherRelease, certificate id: String?) async throws -> Signed? {
+	func prepare(_ release: RishaRelease, certificate id: String?) async throws -> Signed? {
 		guard state == .idle else { return nil }
 		defer {
 			state = .idle
@@ -248,7 +253,7 @@ final class SelfUpdater: ObservableObject {
 					guard let location, (response as? HTTPURLResponse)?.statusCode == 200 else { throw Failure.unavailable }
 					// It's deleted as soon as this returns.
 					let folder = FileManager.default.temporaryDirectory
-						.appendingPathComponent("FeatherUpdate-\(UUID().uuidString)", isDirectory: true)
+						.appendingPathComponent("RishaUpdate-\(UUID().uuidString)", isDirectory: true)
 					try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 					let file = folder.appendingPathComponent("Risha.ipa")
 					try FileManager.default.moveItem(at: location, to: file)

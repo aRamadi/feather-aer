@@ -1,6 +1,6 @@
 //
 //  AppearanceView.swift
-//  Feather
+//  Risha
 //
 //  Created by samara on 7.05.2025.
 //
@@ -12,16 +12,16 @@ import UIKit
 // MARK: - View
 // dear god help me
 struct AppearanceView: View {
-	@AppStorage("Feather.userInterfaceStyle")
+	@AppStorage("Risha.userInterfaceStyle")
 	private var _userIntefacerStyle: Int = UIUserInterfaceStyle.unspecified.rawValue
 	
-	@AppStorage("Feather.shouldTintIcons")
+	@AppStorage("Risha.shouldTintIcons")
 	private var _shouldTintIcons: Bool = false
 	
-	@AppStorage("Feather.shouldChangeIconsBasedOffStyle")
+	@AppStorage("Risha.shouldChangeIconsBasedOffStyle")
 	private var _shouldChangeIconsBasedOffStyle: Bool = false
 	
-	@AppStorage("Feather.storeCellAppearance")
+	@AppStorage("Risha.storeCellAppearance")
 	private var _storeCellAppearance: Int = 0
 	private let _storeCellAppearanceMethods: [(name: String, desc: String)] = [
 		(.localized("Standard"), .localized("Default style for the app, only includes subtitle.")),

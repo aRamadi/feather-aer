@@ -2,9 +2,15 @@
 
 The section for a version is shown in Risha's source and on its release.
 
+## 3.7.0
+
+- Everything in the app is now named Risha, including its database, settings and local server. What you have is moved to the new names the first time it opens: apps, certificates, settings, the local certificate and paired Apple TVs. You don't have to install the local certificate again.
+- Older backups can still be restored.
+- Risha asks before going back to a version from before 3.7.0, as those can't find what's under the new names.
+
 ## 3.6.2
 
-- Risha is now called Risha.app inside its package and in its logs, instead of Feather.app. Updates and your data aren't affected.
+- Risha is now called Risha.app inside its package and in its logs. Updates and your data aren't affected.
 
 ## 3.6.1
 
@@ -71,15 +77,15 @@ Fixes from a review of the whole app:
 ## 3.3.0
 
 - Settings > Backup saves everything to one password-protected file: certificates, sources, settings, signing history, logs, pairings, apps and tweaks. Apps and tweaks can be left out. Restore it in any copy of Risha, also one with another bundle ID.
-- Risha has its own icon, with dark and tinted versions. Settings > App Icon has an inverted one too, and still has the Feather one.
+- Risha has its own icon, with dark and tinted versions. Settings > App Icon has an inverted one too.
 - Risha's bundle ID is now com.ramadi.risha. Update from Settings > Updates and it replaces the copy you have, keeping its apps, certificates and settings.
 - If you're on 3.1.0 or older, install 3.2.0 first. Older versions don't recognise the new ID as an update.
 - If you sign it yourself with the new ID instead, it's installed next to the old copy, as a new app with nothing in it. Make a backup in the old copy and restore it in the new one to move over.
-- Links that start with risha:// work, as well as the feather:// ones.
+- Links that start with risha:// work.
 
 ## 3.2.0
 
-- Feather AER is now called Risha. It installs over the copy you have, and keeps your apps, certificates and settings.
+- The app is now called Risha. It installs over the copy you have, and keeps your apps, certificates and settings.
 - Risha has its own project page, github.com/aRamadi/risha. Sources you've already added keep working.
 
 ## 3.1.0
@@ -87,19 +93,19 @@ Fixes from a review of the whole app:
 - Signing log: see each step live while an app is signed, with warnings and errors in color. It covers every tweak: what was in it, where it was added, and why if it couldn't be.
 - Each app you sign gets its own log. Find them in Settings > Logs, next to the install logs, or with Show Log when signing several apps.
 - If signing fails, you can read the log, go back to the options and try again.
-- An app that couldn't be signed is no longer added to the Library as if it was. Feather now says why, such as a certificate that couldn't be opened.
+- An app that couldn't be signed is no longer added to the Library as if it was. Risha now says why, such as a certificate that couldn't be opened.
 
 ## 3.0.0
 
-- Updates, in Settings: check for a new Feather, read what changed, then download, sign and install it with one tap. You can also go back to an older version. Checking when Feather opens is off unless you turn it on.
+- Updates, in Settings: check for a new Risha, read what changed, then download, sign and install it with one tap. You can also go back to an older version. Checking when Risha opens is off unless you turn it on.
 - Info.plist editor: when signing an app, open Modify > Info.plist to add, change or remove entries, pick background modes, or edit it as text.
 - Fix File Picker: a signing option for apps where nothing happens when you pick a file.
 - Enable iPhone Duo Support: a signing option that fills the unfolded screen. Apps that wouldn't open with it are signed without it, and you're told.
 - Signing options are grouped again, with a short explanation under the ones that need it.
-- Tab bar settings, in Appearance: show or hide names, shrink while scrolling (iPhone with iOS 26 or later), and choose the tab Feather opens on.
+- Tab bar settings, in Appearance: show or hide names, shrink while scrolling (iPhone with iOS 26 or later), and choose the tab Risha opens on.
 - Storage Used, in Settings: see what takes up space, delete the biggest apps and archives, and clear what isn't needed.
 - Ignore an app's updates by swiping left on it in the updates list.
-- About has new credits, sources and licenses. The repository and feedback links go to Feather AER.
+- About has new credits, sources and licenses. The repository and feedback links go to Risha.
 
 ## 2.20.0
 
@@ -109,7 +115,7 @@ Fixes from a review of the whole app:
 
 ## 2.19.1
 
-- Feather no longer deletes your apps and certificates when its database can't be opened. It tells you what's wrong and lets you try again. Only you can choose to start over.
+- Risha no longer deletes your apps and certificates when its database can't be opened. It tells you what's wrong and lets you try again. Only you can choose to start over.
 - The certificate you selected stays selected when you add or delete others. After importing a renewed certificate, tap it to start using it.
 - Apps that aren't for Apple TV start with an iPhone & iPad certificate, even if an Apple TV one is selected.
 - If a tweak can't be added to an app, signing stops and tells you which one. If it's only an extension, the app is signed and you're told.
@@ -124,7 +130,7 @@ Fixes from a review of the whole app:
 
 - Last Signed With follows the certificate you've selected, and only shows how the app was signed with that one. If you change certificate, what you used from the history is undone.
 - Signing History is grouped by certificate.
-- Feather remembers the shared group an app uses with each certificate.
+- Risha remembers the shared group an app uses with each certificate.
 
 ## 2.17.0
 
@@ -133,7 +139,7 @@ Fixes from a review of the whole app:
 
 ## 2.16.1
 
-- Fixed importing apps shared or opened from other apps, such as Telegram, when nothing happened after Feather opened. If it still can't, it says why.
+- Fixed importing apps shared or opened from other apps, such as Telegram, when nothing happened after Risha opened. If it still can't, it says why.
 
 ## 2.16.0
 
@@ -147,7 +153,7 @@ Fixes from a review of the whole app:
 ## 2.14.0
 
 - Unique IDs: sign an app with an ID that starts with your certificate's, so more than one can be installed. It's in Identifier and under Fix Shared App Data.
-- Choose which shared group each app uses. Feather picks one that no other app has, and remembers it for updates.
+- Choose which shared group each app uses. Risha picks one that no other app has, and remembers it for updates.
 
 ## 2.13.1
 

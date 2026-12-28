@@ -1,6 +1,6 @@
 //
 //  BackupRestore.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -11,7 +11,7 @@ import Foundation
 /// put back if it fails.
 struct BackupRestore {
 	/// Set after restoring, to tell how it went.
-	static let resultKey = "Feather.backup.result"
+	static let resultKey = "Risha.backup.result"
 	
 	var folders = Backup.Folders()
 	

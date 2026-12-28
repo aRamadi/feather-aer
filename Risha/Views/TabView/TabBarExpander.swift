@@ -1,6 +1,6 @@
 //
 //  TabBarExpander.swift
-//  Feather
+//  Risha
 //
 //  Going through the scroll interaction is based on kara-ui by hzblj (MIT):
 //  https://github.com/hzblj/kara-ui

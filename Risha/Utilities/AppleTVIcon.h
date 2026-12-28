@@ -1,6 +1,6 @@
 //
 //  AppleTVIcon.h
-//  Feather
+//  Risha
 //
 
 #ifndef AppleTVIcon_h

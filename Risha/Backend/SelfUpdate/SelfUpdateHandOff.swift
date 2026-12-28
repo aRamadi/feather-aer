@@ -1,6 +1,6 @@
 //
 //  SelfUpdateHandOff.swift
-//  Feather
+//  Risha
 //
 //  Works out when iOS has the whole package, and so no longer needs us.
 //
@@ -14,7 +14,7 @@ final class SelfUpdateHandOff: @unchecked Sendable {
 	private let _size: Int
 	private let _settle: TimeInterval
 	private let _onReady: @MainActor () -> Void
-	private let _queue = DispatchQueue(label: "Feather.SelfUpdateHandOff")
+	private let _queue = DispatchQueue(label: "Risha.SelfUpdateHandOff")
 	
 	private var _delivered = IndexSet()
 	private var _interrupted: [Range<Int>] = []

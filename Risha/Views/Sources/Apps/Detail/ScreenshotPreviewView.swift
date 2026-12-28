@@ -1,6 +1,6 @@
 //
 //  ScreenshotPreviewView.swift
-//  Feather
+//  Risha
 //
 //  Created by Nagata Asami on 2/8/25.
 //

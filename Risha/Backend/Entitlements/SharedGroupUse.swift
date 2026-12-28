@@ -1,6 +1,6 @@
 //
 //  SharedGroupUse.swift
-//  Feather
+//  Risha
 //
 
 import Foundation
@@ -13,7 +13,7 @@ struct SharedGroupUse: Codable, Equatable {
 	let name: String?
 	let group: String
 	
-	private static let _key = "Feather.sharedGroupUses"
+	private static let _key = "Risha.sharedGroupUses"
 	
 	static var saved: [SharedGroupUse] {
 		UserDefaults.standard.data(forKey: _key)
@@ -40,7 +40,7 @@ struct SharedGroupUse: Codable, Equatable {
 	init?(signed app: URL) {
 		guard
 			let info = NSDictionary(contentsOf: app.appendingPathComponent("Info.plist")),
-			let group = (info[SharedGroupsFix.infoKey] as? [String])?.first
+			let group = SharedGroupsFix.groups(in: info)?.first
 		else {
 			return nil
 		}

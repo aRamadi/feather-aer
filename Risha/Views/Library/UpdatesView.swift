@@ -22,6 +22,11 @@ struct UpdatesView: View {
 	/// Which version of an app each one in the library is.
 	@FetchRequest(entity: AppSourceMetadata.entity(), sortDescriptors: []) private var _metadata: FetchedResults<AppSourceMetadata>
 	
+	/// Without the ones that were picked in a source.
+	private var _updating: [UpdateInstaller.Item] {
+		_installer.items.filter { !$0.isNew }
+	}
+	
 	private var _apps: [AppInfoPresentable] {
 		_signed.map { $0 as AppInfoPresentable } + _imported.map { $0 as AppInfoPresentable }
 	}
@@ -29,13 +34,13 @@ struct UpdatesView: View {
 	// MARK: Body
 	var body: some View {
 		let updates = _manager.available(metadata: Array(_metadata))
-			.filter { update in !_installer.items.contains { $0.id == update.id } }
+			.filter { update in !_updating.contains { $0.id == update.id } }
 		
 		NBNavigationView(.localized("Updates"), displayMode: .inline) {
 			List {
-				if !_installer.items.isEmpty {
+				if !_updating.isEmpty {
 					Section {
-						ForEach(_installer.items) { item in
+						ForEach(_updating) { item in
 							HStack(spacing: 14) {
 								_label(item.update)
 								Spacer()
@@ -65,7 +70,7 @@ struct UpdatesView: View {
 					} footer: {
 						Text(.localized("Update downloads an app, signs it like last time and installs it. Hold an app to only download it, or swipe left to ignore its updates."))
 					}
-				} else if _installer.items.isEmpty, !_manager.isChecking, _manager.lastCheckedDate != nil {
+				} else if _updating.isEmpty, !_manager.isChecking, _manager.lastCheckedDate != nil {
 					Label(.localized("No Updates Found"), systemImage: "checkmark.circle")
 						.foregroundStyle(.secondary)
 				}
@@ -116,7 +121,7 @@ struct UpdatesView: View {
 			}
 			.refreshable { await _check() }
 			.animation(.smooth, value: updates)
-			.animation(.smooth, value: _installer.items.map(\.id))
+			.animation(.smooth, value: _updating.map(\.id))
 		}
 		.task {
 			// Opening this again soon after doesn't need to load every source again.

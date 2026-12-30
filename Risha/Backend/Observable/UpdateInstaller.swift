@@ -8,7 +8,7 @@ import UIKit
 import IDeviceSwift
 import NimbleExtensions
 
-/// Downloads an app's new version, signs it like last time, and installs it.
+/// Downloads an app or its new version, signs it like last time, and installs it.
 @MainActor
 final class UpdateInstaller: ObservableObject {
 	enum State: Equatable {
@@ -20,6 +20,10 @@ final class UpdateInstaller: ObservableObject {
 	struct Item: Identifiable, Equatable {
 		let update: AppUpdate
 		var state: State
+		/// The download's own ID, if it's shown somewhere else too.
+		var downloadID: String?
+		/// Whether it was picked in a source, rather than being an update for an app in the library.
+		var isNew = false
 		var id: String { update.id }
 	}
 	
@@ -36,24 +40,64 @@ final class UpdateInstaller: ObservableObject {
 	}
 	
 	static let shared = UpdateInstaller()
+	/// Whether apps from a source are also signed and installed. They're only downloaded if it isn't set.
+	static let installsDownloadsKey = "Risha.installsDownloads"
 	
 	@Published private(set) var items: [Item] = []
 	/// Apps are signed one after the other, as it takes a lot of memory.
 	private var _signing: Task<Void, Never>?
 	
 	func start(_ update: AppUpdate) {
-		guard !items.contains(where: { $0.id == update.id }) else { return }
-		items.append(Item(update: update, state: .downloading(0)))
+		_start(Item(update: update, state: .downloading(0)))
+	}
+	
+	/// Downloads an app from a source, and does the rest too if that's turned on.
+	/// - Parameter id: The download's, so that its progress can be shown.
+	func get(_ url: URL, id: String, name: String, from source: SourceAppProvenance?) {
+		guard
+			UserDefaults.standard.bool(forKey: Self.installsDownloadsKey),
+			let source,
+			// Settings > Updates installs that over this copy, after checking that it can.
+			!SelfUpdate.isRisha(source.sourceAppIdentifier)
+		else {
+			_ = DownloadManager.shared.startDownload(from: url, id: id, sourceProvenance: source)
+			return
+		}
+		let app = AppUpdate(
+			id: id,
+			localUUID: "",
+			localVersion: nil,
+			remoteVersion: source.sourceAppVersion ?? "",
+			appName: name,
+			bundleIdentifier: source.sourceAppIdentifier,
+			downloadURL: url,
+			sourceURL: source.sourceRepositoryURL,
+			sourceProvenance: source
+		)
+		_start(Item(update: app, state: .downloading(0), downloadID: id, isNew: true))
+	}
+	
+	private func _start(_ item: Item) {
+		guard !items.contains(where: {
+			// Picking it in a source while it's being updated would sign it twice.
+			$0.id == item.id || (item.isNew && $0.update.downloadURL == item.update.downloadURL)
+		}) else { return }
+		items.append(item)
+		let update = item.update
 		Task {
-			defer { items.removeAll { $0.id == update.id } }
+			defer { items.removeAll { $0.id == item.id } }
+			var isDownloaded = false
 			do {
-				try await _run(update)
+				try await _run(item) { isDownloaded = true }
 			} catch is CancellationError {
 				return
 			} catch {
+				let hint: String = .localized("It's in your Library, so you can sign it there.")
 				UIAlertController.showAlertWithOk(
-					title: .localized("%@ Wasn't Updated", arguments: update.appName),
-					message: error.localizedDescription
+					title: item.isNew
+						? .localized("%@ Wasn't Installed", arguments: update.appName)
+						: .localized("%@ Wasn't Updated", arguments: update.appName),
+					message: error.localizedDescription + (item.isNew && isDownloaded ? "\n\n" + hint : "")
 				)
 			}
 		}
@@ -65,15 +109,17 @@ final class UpdateInstaller: ObservableObject {
 	}
 	
 	// MARK: Steps
-	private func _run(_ update: AppUpdate) async throws {
+	private func _run(_ item: Item, downloaded: () -> Void) async throws {
+		let update = item.update
 		// Before downloading something that can't be signed.
 		let old = _app(update.localUUID)
 		if let old, _plan(for: old, update: update, isAppleTV: AppleTVCheck.isAppleTVApp(old)).certificate == nil {
 			throw Failure.noCertificate
 		}
 		
-		let id = try await _download(update)
+		let id = try await _download(item)
 		guard let new = _app(id) else { throw Failure.notFound }
+		downloaded()
 		
 		_set(.waiting, for: update)
 		let last = _signing
@@ -86,10 +132,11 @@ final class UpdateInstaller: ObservableObject {
 		await _install(signed)
 	}
 	
-	private func _download(_ update: AppUpdate) async throws -> String {
+	private func _download(_ item: Item) async throws -> String {
+		let update = item.update
 		let download = DownloadManager.shared.startDownload(
 			from: update.downloadURL,
-			id: "RishaManualDownload_Update_\(update.localUUID)",
+			id: item.downloadID ?? "RishaManualDownload_Update_\(update.localUUID)",
 			sourceProvenance: update.sourceProvenance
 		)
 		let progress = download.$progress.combineLatest(download.$unpackageProgress)
@@ -191,8 +238,8 @@ final class UpdateInstaller: ObservableObject {
 				UIAlertController.showAlertWithOk(
 					title: app.name,
 					message: paired.isEmpty
-						? .localized("The new version is signed and in your Library. Pair an Apple TV in Settings > Installation to install it.")
-						: .localized("The new version is signed and in your Library. Tap Install there to choose an Apple TV.")
+						? .localized("It's signed and in your Library. Pair an Apple TV in Settings > Installation to install it.")
+						: .localized("It's signed and in your Library. Tap Install there to choose an Apple TV.")
 				)
 				return
 			}

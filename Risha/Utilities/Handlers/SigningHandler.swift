@@ -132,6 +132,9 @@ final class SigningHandler: NSObject {
 			skippedExtensions += skipped.filter { !skippedExtensions.contains($0) }
 		}
 		
+		// After the tweaks, as those can bring extensions too.
+		try BundleRepair.repair(movedAppPath).forEach { log($0, .step) }
+		
 		// iOS "26" (19) needs special treatment
 		try await _locateMachosAndFixupArm64eSlice(for: movedAppPath)
 		

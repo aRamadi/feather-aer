@@ -11,6 +11,7 @@ import NimbleViews
 // MARK: - View
 struct ConfigurationView: View {
 	@StateObject private var _optionsManager = OptionsManager.shared
+	@AppStorage(UpdateInstaller.installsDownloadsKey) private var _installsDownloads = false
 	@State var isRandomAlertPresenting = false
 	@State var randomString = ""
 	
@@ -36,6 +37,16 @@ struct ConfigurationView: View {
 				Text(.localized("This allows you to set rules for automatically replacing the Bundle ID/Display Name when signing an app."))
 			}
 			SigningOptionsView(options: $_optionsManager.options)
+			
+			Section {
+				Toggle(isOn: $_installsDownloads) {
+					Label(.localized("Sign and Install After Download"), systemImage: "square.and.arrow.down.on.square")
+				}
+			} header: {
+				Text(.localized("Apps From Sources"))
+			} footer: {
+				Text(.localized("Get downloads an app, signs it like last time and installs it. If you never signed it before, it gets your default certificate and the options above. Apps you import yourself are only added to the Library."))
+			}
 		}
 		.toolbar {
 			NBToolbarMenu(

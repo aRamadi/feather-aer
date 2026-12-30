@@ -84,6 +84,46 @@ bool ZBundle::GetSignFolderInfo(const string& strFolder, jvalue& jvNode, bool bG
 	return true;
 }
 
+// Metal's shader caches are Mach-O files too, but for the GPU. They have no room for a
+// signature and don't need one, so they're only listed, like any other file.
+static bool IsForGPU(uint32_t uCPUType)
+{
+	uint32_t uType = uCPUType & 0x00ffffff; // without whether it's 64-bit
+	return uType >= 19 && uType <= 23; // Apple, AMD, Intel, NVIDIA and AIR
+}
+
+static bool IsProgram(FILE* fp)
+{
+	uint32_t arrHeader[2] = { 0 }; // the magic, then the CPU type or how many there are
+	if (2 != fread(arrHeader, sizeof(uint32_t), 2, fp)) {
+		return false;
+	}
+
+	switch (arrHeader[0]) {
+	case MH_MAGIC:
+	case MH_MAGIC_64:
+		return !IsForGPU(arrHeader[1]);
+	case MH_CIGAM:
+	case MH_CIGAM_64:
+		return !IsForGPU(LE(arrHeader[1]));
+	case FAT_MAGIC:
+	case FAT_CIGAM:
+	{
+		bool bSwap = FAT_CIGAM == arrHeader[0];
+		uint32_t uCount = bSwap ? LE(arrHeader[1]) : arrHeader[1];
+		fat_arch arch;
+		for (uint32_t i = 0; i < uCount && 1 == fread(&arch, sizeof(arch), 1, fp); i++) {
+			if (IsForGPU(bSwap ? LE((uint32_t)arch.cputype) : (uint32_t)arch.cputype)) {
+				return false;
+			}
+		}
+		return true;
+	}
+	default:
+		return false;
+	}
+}
+
 bool ZBundle::GetObjectsToSign(const string& strFolder, jvalue& jvInfo)
 {
 	vector<string> allBundles;
@@ -135,12 +175,7 @@ bool ZBundle::GetObjectsToSign(const string& strFolder, jvalue& jvInfo)
 			fp = fopen(strPath.c_str(), "rb");
 #endif
 			if (fp) {
-				uint32_t magic = 0;
-				if (1 == fread(&magic, sizeof(magic), 1, fp)) {
-					bMachO = (magic == MH_MAGIC || magic == MH_CIGAM ||
-							  magic == MH_MAGIC_64 || magic == MH_CIGAM_64 ||
-							  magic == FAT_MAGIC || magic == FAT_CIGAM);
-				}
+				bMachO = IsProgram(fp);
 				fclose(fp);
 			}
 		}

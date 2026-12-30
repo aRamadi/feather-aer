@@ -2,6 +2,12 @@
 
 The section for a version is shown in Risha's source and on its release.
 
+## 3.8.0
+
+- **Sign and install in one tap.** With "Sign and Install After Download" on, Get in a source downloads an app, signs it and opens the install. It's off until you turn it on in Settings > Signing Options.
+- Risha fills in the version and name of an extension that has none when it signs an app. iOS can refuse to install an app without them.
+- Metal shader caches in an app are left alone when it's signed. They were taken for programs before, which put errors in the log.
+
 ## 3.7.0
 
 - Everything in the app is now named Risha, including its database, settings and local server. What you have is moved to the new names the first time it opens: apps, certificates, settings, the local certificate and paired Apple TVs. You don't have to install the local certificate again.

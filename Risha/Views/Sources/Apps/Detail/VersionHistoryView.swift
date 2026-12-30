@@ -43,10 +43,11 @@ struct VersionHistoryView: View {
 					.contextMenu {
 						if let downloadURL = version.downloadURL {
 							Button {
-								_ = DownloadManager.shared.startDownload(
-									from: downloadURL,
+								UpdateInstaller.shared.get(
+									downloadURL,
 									id: app.currentUniqueId,
-									sourceProvenance: SourceAppProvenance(
+									name: app.currentName,
+									from: SourceAppProvenance(
 										sourceURL: sourceURL,
 										repository: source,
 										app: app,
